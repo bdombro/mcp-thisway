@@ -1,4 +1,4 @@
-import type { McpRemoteConfig, SourceView } from "@runelay/shared";
+import type { McpRemoteConfig, SourceView } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { translate, translateError } from "@/lib/i18n";
 import { openPendingTab, sendTab } from "@/lib/oauth-tab";
@@ -26,6 +26,7 @@ export const useSourceActions = (name: string) => {
     patchList((sources) => sources.map((source) => (source.name === updated.name ? updated : source)));
 
   const refreshSummary = () => queryClient.invalidateQueries({ queryKey: sourcesSummaryQuery.queryKey });
+  const refreshTools = () => queryClient.invalidateQueries({ queryKey: ["sources", name, "tools"] });
 
   const toggle = useMutation({
     mutationFn: (enabled: boolean) => updateSource(name, { enabled }),
@@ -33,6 +34,8 @@ export const useSourceActions = (name: string) => {
       patchList((sources) => sources.map((source) => (source.name === name ? { ...source, enabled } : source))),
     onSuccess: (updated) => {
       replaceInList(updated);
+      queryClient.setQueryData(["sources", name], updated);
+      refreshTools();
       toast(translate(updated.enabled ? "sources.toasts.activated" : "sources.toasts.paused", { name }));
     },
     onError: (error, _enabled, previous) => {
@@ -62,6 +65,7 @@ export const useSourceActions = (name: string) => {
     onSuccess: (updated) => {
       replaceInList(updated);
       queryClient.setQueryData(["sources", name], updated);
+      refreshTools();
       toast(
         translate("sources.toasts.tested", { name, status: translate(STATUS_LABEL[updated.status]).toLowerCase() }),
         updated.status === "ok" ? "success" : "info",
@@ -92,6 +96,7 @@ export const useSourceActions = (name: string) => {
     onSuccess: (updated) => {
       replaceInList(updated);
       queryClient.setQueryData(["sources", name], updated);
+      refreshTools();
       if (updated.status === "ok") toast(translate("sources.toasts.connected", { name }));
       else
         toast(

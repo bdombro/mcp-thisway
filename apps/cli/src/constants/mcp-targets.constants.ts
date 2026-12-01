@@ -93,7 +93,7 @@ export const mcpTargetsFor = (home: string, dirs: McpTargetDirs = {}): McpTarget
   ];
 };
 
-export const MCP_TARGETS = mcpTargetsFor(cliEnv.RUNELAY_HOME, {
+export const MCP_TARGETS = mcpTargetsFor(cliEnv.MCP_THISWAY_HOME, {
   configHome: cliEnv.XDG_CONFIG_HOME,
   kimiHome: cliEnv.KIMI_CODE_HOME,
 });

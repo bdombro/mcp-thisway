@@ -6,7 +6,7 @@ import {
   type CreatedApiKeyView,
   ok,
   type Result,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import {
   deleteApiKeyRow,
   findApiKeyIdsByName,

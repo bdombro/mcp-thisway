@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cliEnv } from "@/config/env";
 import { manualMemoryStepsFor, nativeMemoryTargetsFor } from "@/constants/agent-memory.constants";
 import { agentSpecsFor } from "@/constants/agent-report.constants";
-import { TOML_RUNELAY_HEADER } from "@/constants/clients.constants";
+import { TOML_MCP_THISWAY_HEADER } from "@/constants/clients.constants";
 import { mcpTargetsFor } from "@/constants/mcp-targets.constants";
 import { isMcpTargetInstalled, readMcpRegistration } from "@/services/mcp-registration.service";
 import { inspectNativeMemory, installedManualSteps } from "@/services/native-memory.service";
@@ -17,7 +17,7 @@ import type {
 import type { McpRegistration } from "@/types/mcp-target.types";
 
 export const defaultAgentReportInput = (): AgentReportInput => ({
-  home: cliEnv.RUNELAY_HOME,
+  home: cliEnv.MCP_THISWAY_HOME,
   which: (command) => Bun.which(command),
   dirs: { configHome: cliEnv.XDG_CONFIG_HOME, kimiHome: cliEnv.KIMI_CODE_HOME },
 });
@@ -27,9 +27,9 @@ const readRegistration = ({ mcpFile, mcpFormat }: AgentSpec): McpRegistration =>
   try {
     const content = readFileSync(mcpFile, "utf8");
     if (mcpFormat === "toml")
-      return { registered: content.split("\n").some((line) => line.trim() === TOML_RUNELAY_HEADER), message: null };
+      return { registered: content.split("\n").some((line) => line.trim() === TOML_MCP_THISWAY_HEADER), message: null };
     const parsed = (content.trim() ? JSON.parse(content) : {}) as { mcpServers?: Record<string, unknown> };
-    return { registered: Boolean(parsed.mcpServers?.runelay), message: null };
+    return { registered: Boolean(parsed.mcpServers?.["mcp-thisway"]), message: null };
   } catch (error) {
     return { registered: false, message: `Couldn't read ${mcpFile}: ${(error as Error).message}` };
   }

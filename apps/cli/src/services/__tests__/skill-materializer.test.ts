@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fail, ok, type SkillExportView, type SkillListItemView } from "@runelay/shared";
+import { fail, ok, type SkillExportView, type SkillListItemView } from "@mcp-thisway/shared";
 import { parsePullOptions } from "@/commands/pull.command";
 import { SKILL_MARKER_FILE } from "@/constants/cli.constants";
 import { skillTargetsFor } from "@/constants/context.constants";
@@ -12,7 +12,7 @@ import { materializeSkills, resolveSkillTargets, type SkillMaterializeDeps } fro
 const tempDirs: string[] = [];
 
 const makeTempDir = () => {
-  const dir = mkdtempSync(join(tmpdir(), "runelay-skills-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "mcp-thisway-skills-test-"));
   tempDirs.push(dir);
   return dir;
 };

@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { cliEnv } from "@/config/env";
 import { printJson, wantsJson } from "@/lib/json-output";
 import { accent, terminalColumns, truncate } from "@/lib/terminal";
@@ -10,7 +10,7 @@ import type { DoctorReport } from "@/types/json-report.types";
 
 const TONES = { ok: "ok", warn: "warn", info: "skip" } as const;
 
-const tildify = (text: string) => (cliEnv.RUNELAY_HOME ? text.replaceAll(cliEnv.RUNELAY_HOME, "~") : text);
+const tildify = (text: string) => (cliEnv.MCP_THISWAY_HOME ? text.replaceAll(cliEnv.MCP_THISWAY_HOME, "~") : text);
 
 export const doctorLines = (checks: DoctorCheck[], width = terminalColumns()) =>
   checks.flatMap(({ status, label, details, fix }) => [
@@ -27,7 +27,7 @@ export const printDoctorChecks = (checks: DoctorCheck[], step?: Step) => {
 };
 
 export const checkSetup = ({ verbose = true }: { verbose?: boolean } = {}) => {
-  const step = startStep("Checking runelay on this computer");
+  const step = startStep("Checking mcp-thisway on this computer");
   const checks = runDoctor();
   const warnings = printDoctorChecks(verbose ? checks : checks.filter(({ status }) => status !== "info"), step);
   const passed = checks.filter((check) => check.status === "ok").length;
@@ -55,7 +55,7 @@ export const doctorCommand = async (args: string[] = []): Promise<Result<null>> 
         `${passed} ok · ${warnings} ${warnings === 1 ? "warning" : "warnings"} · ${checks.length - passed - warnings} notes`,
       ],
     ],
-    next: warnings ? (firstFix ?? "fix the warnings above, then run runelay doctor again") : "nothing to do",
+    next: warnings ? (firstFix ?? "fix the warnings above, then run mcp-thisway doctor again") : "nothing to do",
   });
   if (warnings) process.exitCode = 1;
   return ok(null);

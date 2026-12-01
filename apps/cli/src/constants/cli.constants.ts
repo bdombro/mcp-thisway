@@ -1,23 +1,21 @@
 import { join } from "node:path";
 import { cliEnv } from "@/config/env";
 
-export const CONFIG_DIR = join(cliEnv.XDG_CONFIG_HOME || join(cliEnv.RUNELAY_HOME, ".config"), "runelay");
+export const CONFIG_DIR = join(cliEnv.XDG_CONFIG_HOME || join(cliEnv.MCP_THISWAY_HOME, ".config"), "mcp-thisway");
 
 export const CONFIG_FILE = join(CONFIG_DIR, "config.json");
 
 export const PUSH_STATE_FILE = join(CONFIG_DIR, "state.json");
 
-export const SERVER_ENV_FILE = join(cliEnv.RUNELAY_HOME, "runelay", ".env");
-
-export const DESKTOP_DISCOVERY_FILE = join(cliEnv.RUNELAY_HOME, ".runelay", "desktop.json");
+export const SERVER_ENV_FILE = join(cliEnv.MCP_THISWAY_HOME, "mcp-thisway", ".env");
 
 export const LOCAL_SERVER_URL = "http://localhost:4312";
 
 export const HEALTH_TIMEOUT_MS = 2500;
 
-export const SKILL_MARKER_FILE = ".runelay";
+export const SKILL_MARKER_FILE = ".mcp-thisway";
 
-export const SKILLS_TARGET_DIR = join(cliEnv.RUNELAY_HOME, ".claude", "skills");
+export const SKILLS_TARGET_DIR = join(cliEnv.MCP_THISWAY_HOME, ".claude", "skills");
 
 export const SKILL_PAGE_SIZE = 100;
 
@@ -40,18 +38,18 @@ export const COMMAND_GUIDE = {
   login: { usage: "login [url]", summary: "Sign in through the browser and save this computer's key" },
   connect: {
     usage: "connect",
-    summary: "Register the runelay MCP in Claude Code, Codex, Cursor, Grok and more",
+    summary: "Register the mcp-thisway MCP in Claude Code, Codex, Cursor, Grok and more",
     details: "and turn off native memory where the agent has it",
   },
   migrate: {
     usage: "migrate",
     summary: "Bring everything from your agents at once, accounts already connected",
-    details: "--yes skips the confirmation, --replace leaves only runelay in the agents",
+    details: "--yes skips the confirmation, --replace leaves only mcp-thisway in the agents",
   },
   push: { usage: "push", summary: "Send memories, skills and instructions from your local agents" },
   pull: {
     usage: "pull",
-    summary: "Write the runelay rule to every agent's global instructions and fetch new skills",
+    summary: "Write the mcp-thisway rule to every agent's global instructions and fetch new skills",
     details: "--agents claude,codex,cursor,grok,gemini,antigravity,opencode,agents | --skills-dir <path>",
   },
   skills: {
@@ -59,17 +57,22 @@ export const COMMAND_GUIDE = {
     summary: "Add a skill from GitHub, skills.sh or a local file",
     details: "--skill <name or path> picks a skill, --list shows what's available",
   },
+  call: {
+    usage: "call <source.tool> [args]",
+    summary: "Call an installed MCP tool from the command line",
+    details: "reads JSON or --yaml from args or stdin, --yaml also formats output as YAML",
+  },
   sync: {
     usage: "sync",
     summary: "push, then pull",
     details: "accepts the same --agents and --skills-dir flags as pull",
   },
   status: { usage: "status", summary: "Show the server, your account and what is stored in it" },
-  doctor: { usage: "doctor", summary: "Check that your agents use only runelay for memory and skills" },
-  open: { usage: "open", summary: "Open the runelay dashboard in the browser" },
+  doctor: { usage: "doctor", summary: "Check that your agents use only mcp-thisway for memory and skills" },
+  open: { usage: "open", summary: "Open the mcp-thisway dashboard in the browser" },
   import: { usage: "import", summary: "Turn the MCP servers configured in your agents into connections" },
   logout: { usage: "logout", summary: "Revoke this computer's key and clear the config" },
-  sponsor: { usage: "sponsor", summary: "Support runelay on GitHub Sponsors" },
+  sponsor: { usage: "sponsor", summary: "Support mcp-thisway on GitHub Sponsors" },
   help: { usage: "help", summary: "Show this help (or <command> --help)" },
 } as const satisfies Record<string, CommandGuide>;
 
@@ -77,7 +80,7 @@ export type GuideName = keyof typeof COMMAND_GUIDE;
 
 export const COMMAND_GROUPS: { title: string; commands: GuideName[] }[] = [
   { title: "Get started", commands: ["setup", "login", "connect", "migrate"] },
-  { title: "Daily", commands: ["push", "pull", "sync", "skills", "status", "doctor"] },
+  { title: "Daily", commands: ["push", "pull", "sync", "skills", "call", "status", "doctor"] },
   { title: "Other", commands: ["open", "import", "logout", "sponsor", "help"] },
 ];
 
@@ -89,7 +92,7 @@ export const COMMAND_ALIASES = {
 
 export const GLOBAL_FLAGS: [string, string][] = [
   ["--json", "print the result as one JSON object on stdout (setup, migrate, push, connect, doctor)"],
-  ["--no-motion", "turn off animations (also NO_COLOR, CI or RUNELAY_NO_MOTION=1)"],
+  ["--no-motion", "turn off animations (also NO_COLOR, CI or MCP_THISWAY_NO_MOTION=1)"],
   ["--verbose", "show error details"],
   ["-v, --version", "print the CLI version"],
   ["-h, --help", "show this help"],
@@ -97,13 +100,13 @@ export const GLOBAL_FLAGS: [string, string][] = [
 
 export const HELP_INTRO = "Your memories, skills and connections, the same in every agent.";
 
-export const HELP_USAGE = "runelay [command] [flags]   run it alone to open the menu";
+export const HELP_USAGE = "mcp-thisway [command] [flags]   run it alone to open the menu";
 
-export const HELP_FOOTER = "In CI, RUNELAY_URL and RUNELAY_API_KEY override the saved config.";
+export const HELP_FOOTER = "In CI, MCP_THISWAY_URL and MCP_THISWAY_API_KEY override the saved config.";
 
 export const SPONSOR_URL = "https://github.com/sponsors/Andsu-dev";
 
-export const SPONSOR_PROMPT = "Enjoying runelay? Sponsor:";
+export const SPONSOR_PROMPT = "Enjoying mcp-thisway? Sponsor:";
 
 export const BANNER_COMMANDS = ["setup", "connect", "migrate", "doctor"];
 

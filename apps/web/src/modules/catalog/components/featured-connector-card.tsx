@@ -1,4 +1,4 @@
-import type { CatalogConnectorView } from "@runelay/shared";
+import type { CatalogConnectorView } from "@mcp-thisway/shared";
 import { useT } from "@/lib/i18n";
 import { FEATURED_PITCH } from "@/modules/catalog/constants/catalog.constants";
 import { CatalogItemActions } from "./catalog-item-actions";

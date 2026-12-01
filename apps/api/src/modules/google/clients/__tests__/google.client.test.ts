@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import type { GoogleConfig } from "@runelay/shared";
+import type { GoogleConfig } from "@mcp-thisway/shared";
 import { connectSource, disconnectSource, findTool } from "@/modules/connectors/services/connection.service";
 import { connectGoogle } from "@/modules/google/clients/google.client";
 import { scopesFor } from "@/modules/google/utils/google-scopes";
@@ -43,14 +43,14 @@ test("needs auth until every selected service is granted", async () => {
   const result = await connectGoogle(key(), CONFIG);
   expect(result.error).toMatchObject({
     code: "NEEDS_AUTH",
-    message: "Conecte o Google para liberar: Agenda, Docs, Gmail.",
+    message: "Connect Google to enable: Calendar, Docs, Gmail.",
   });
   grant(["gmail"]);
-  expect((await connectGoogle(key(), CONFIG)).error?.message).toBe("Conecte o Google para liberar: Agenda, Docs.");
+  expect((await connectGoogle(key(), CONFIG)).error?.message).toBe("Connect Google to enable: Calendar, Docs.");
   await connectSource(key());
   expect(findSourceView(key()).data).toMatchObject({
     status: "needs_auth",
-    error: "Conecte o Google para liberar: Agenda, Docs.",
+    error: "Connect Google to enable: Calendar, Docs.",
     google: { email: null, grantedServices: ["gmail"] },
   });
   expect((await connectGoogle({ organizationId: account.organizationId, name: "nope" }, CONFIG)).error?.code).toBe(
@@ -66,7 +66,7 @@ test("fails when the token cannot be refreshed", async () => {
   expect((await connectGoogle(key(), CONFIG)).error?.code).toBe("NEEDS_AUTH");
 });
 
-test("loads runelay's REST tools for the selected services without any Google MCP server", async () => {
+test("loads mcp-thisway's REST tools for the selected services without any Google MCP server", async () => {
   grant();
   const connection = await connectGoogle(key(), CONFIG);
   if (connection.error) throw new Error(connection.error.message);
@@ -98,7 +98,7 @@ test("loads runelay's REST tools for the selected services without any Google MC
   expect(google.requests.some((request) => request.host.includes("mcp."))).toBe(false);
   updateOAuth(key(), { tokens: undefined });
   const revoked = await calendar?.call({});
-  expect(revoked?.error?.message).toContain("Conecte o Google");
+  expect(revoked?.error?.message).toContain("Connect Google");
   await connection.data.close();
 });
 

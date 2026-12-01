@@ -1,4 +1,4 @@
-import type { GoogleService } from "@runelay/shared";
+import type { GoogleService } from "@mcp-thisway/shared";
 
 const scope = (name: string) => `https://www.googleapis.com/auth/${name}`;
 
@@ -32,7 +32,7 @@ export const GOOGLE_SERVICE_SCOPES: Record<GoogleService, string[]> = {
   meet: [scope("meetings.space.created")],
 };
 
-// A broader scope Google grants also covers the narrower one runelay asks for.
+// A broader scope Google grants also covers the narrower one mcp-thisway asks for.
 export const GOOGLE_IMPLIED_SCOPES: Record<string, string[]> = {
   [scope("drive")]: [scope("drive.file")],
 };
@@ -53,13 +53,13 @@ export const GOOGLE_REGISTERED_SCOPES = [
 ];
 
 export const GOOGLE_SERVICE_LABELS: Record<GoogleService, string> = {
-  calendar: "Agenda",
+  calendar: "Calendar",
   docs: "Docs",
-  sheets: "Planilhas",
-  slides: "Apresentações",
+  sheets: "Sheets",
+  slides: "Slides",
   drive: "Drive",
   gmail: "Gmail",
-  forms: "Formulários",
+  forms: "Forms",
   meet: "Meet",
 };
 

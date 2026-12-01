@@ -34,7 +34,7 @@ const fileCredential: LocalCredential = {
 
 const accounts = ["linear|aaa", "notion|bbb", "sentry|ccc", "brotu|ddd", "Linear|eee"];
 
-test("only servers in the config, not connected in runelay and without a file login reach the keychain", () => {
+test("only servers in the config, not connected in mcp-thisway and without a file login reach the keychain", () => {
   const wanted = wantedKeychainSources(sources, new Set(["https://mcp.notion.com/mcp"]), [fileCredential]);
   expect(wanted.map(({ source }) => source.name)).toEqual(["linear", "github"]);
   const listed: string[] = [];

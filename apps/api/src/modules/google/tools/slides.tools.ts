@@ -1,4 +1,4 @@
-import { ok } from "@runelay/shared";
+import { ok } from "@mcp-thisway/shared";
 import { z } from "zod";
 import { GOOGLE_API } from "@/modules/google/constants/google.constants";
 import { defineGoogleTool } from "@/modules/google/utils/google-tool";
@@ -69,7 +69,7 @@ export const slidesTools = [
         url: batchUpdateUrl(presentationId),
         method: "POST",
         json: {
-          requests: [...slides.flatMap((slide, index) => slideRequests(slide, `runelay_slide_${index}`)), ...blank],
+          requests: [...slides.flatMap((slide, index) => slideRequests(slide, `mcp_thisway_slide_${index}`)), ...blank],
         },
       });
       if (updated.error) return updated;
@@ -111,7 +111,7 @@ export const slidesTools = [
       index: z.number().int().min(0).optional(),
     }),
     run: async (api, { presentationId, title, body, index }) => {
-      const slideId = `runelay_${crypto.randomUUID().replaceAll("-", "")}`;
+      const slideId = `mcp_thisway_${crypto.randomUUID().replaceAll("-", "")}`;
       const updated = await api({
         url: batchUpdateUrl(presentationId),
         method: "POST",

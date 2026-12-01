@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView } from "@runelay/shared";
+import type { OAuthStartView } from "@mcp-thisway/shared";
 import { createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import { encodeBrokerState } from "@/modules/oauth/utils/oauth-broker";
 import { findSource, findSourceView, updateOAuth } from "@/modules/sources/repositories/source.repository";
 import { body, call, signUp, type TestAccount } from "../../../../../test/helpers";
 import { type FakeMcpServer, GOOD_CODE, startFakeMcp, withEnv } from "../../../../../test/sources-helpers";
 
-const BROKER_URL = "https://auth.runelay.test";
+const BROKER_URL = "https://auth.mcp-thisway.test";
 const RELAY_CALLBACK = `${BROKER_URL}/mcp/callback`;
 
 let account: TestAccount;
@@ -23,8 +23,8 @@ const start = async (name: string) => {
 };
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
-  restores.push(withEnv("RUNELAY_OAUTH_BROKER_URL", BROKER_URL));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_OAUTH_BROKER_URL", BROKER_URL));
   account = await signUp("Relay Owner");
   relayServer = startFakeMcp({ requireToken: true, allowedRedirectUris: [RELAY_CALLBACK] });
   refusingServer = startFakeMcp({ requireToken: true, allowedRedirectUris: [] });
@@ -87,8 +87,8 @@ test("a server that refuses both redirects gets an actionable error", async () =
   const before = registrations(refusingServer);
   const response = await call("/v1/sources/locked/oauth", { method: "POST", cookie: account.cookie });
   const payload = (await response.json()) as { error: { message: string } };
-  expect(payload.error.message).toContain("só aceita endereços de retorno aprovados");
-  expect(payload.error.message).toContain("Usar meu próprio cliente OAuth");
+  expect(payload.error.message).toContain("only accepts approved callback URLs");
+  expect(payload.error.message).toContain("Use my own OAuth client");
   expect(payload.error.message).toContain(RELAY_CALLBACK);
   expect(registrations(refusingServer) - before).toBe(2);
   expect(findSource(key("locked")).data?.oauth.client).toBeUndefined();

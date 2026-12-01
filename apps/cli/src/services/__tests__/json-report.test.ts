@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-json-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "mcp-thisway-json-"));
+process.env.MCP_THISWAY_HOME = home;
 
 const { buildAgentReports, toCheckReport } = await import("../agent-report.service");
 const { runDoctor } = await import("../doctor.service");
@@ -25,9 +25,9 @@ const runCli = (args: string[], root: string) => {
   const env: Record<string, string> = {
     PATH: process.env.PATH ?? "",
     HOME: root,
-    RUNELAY_HOME: root,
+    MCP_THISWAY_HOME: root,
     XDG_CONFIG_HOME: join(root, ".config"),
-    RUNELAY_SKIP_KEYCHAIN: "1",
+    MCP_THISWAY_SKIP_KEYCHAIN: "1",
     NO_COLOR: "1",
   };
   const result = Bun.spawnSync(["bun", cliEntry, ...args], { env, stdout: "pipe", stderr: "pipe" });
@@ -37,7 +37,7 @@ const runCli = (args: string[], root: string) => {
 
 test("reports every known agent with a stable shape", () => {
   const root = mkdtempSync(join(home, "agents-"));
-  write(join(root, ".claude.json"), JSON.stringify({ mcpServers: { runelay: { type: "http" } } }));
+  write(join(root, ".claude.json"), JSON.stringify({ mcpServers: { "mcp-thisway": { type: "http" } } }));
   write(join(root, ".claude", "settings.json"), JSON.stringify({ autoMemoryEnabled: false }));
   write(join(root, ".codex", "config.toml"), "[features]\nmemories = true\n");
   mkdirSync(join(root, ".gemini", "antigravity"), { recursive: true });

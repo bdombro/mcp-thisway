@@ -1,4 +1,4 @@
-import { fail, ok, type Result } from "@runelay/shared";
+import { fail, ok, type Result } from "@mcp-thisway/shared";
 import { cliEnv } from "@/config/env";
 import { INSTRUCTION_TARGETS, SKILL_TARGETS } from "@/constants/context.constants";
 import { plural, shortPath } from "@/lib/format";
@@ -6,7 +6,7 @@ import { dim } from "@/lib/terminal";
 import { formatRow, printCard, startStep } from "@/lib/ui";
 import { writeBriefs } from "@/services/brief-writer.service";
 import { resolveConnection } from "@/services/config.service";
-import { fetchBrief } from "@/services/runelay-api.service";
+import { fetchBrief } from "@/services/mcp-thisway-api.service";
 import { materializeSkills } from "@/services/skill-materializer.service";
 import type { Connection } from "@/types/config.types";
 import type { SkillPullOutcome } from "@/types/skill-pull.types";
@@ -68,11 +68,11 @@ export const parsePullOptions = (args: string[]): Result<PullOptions> => {
 };
 
 export const writeInstructionBriefs = async (connection: Connection, selectedAgents?: readonly string[]) => {
-  const step = startStep("Writing the runelay rule to your agents");
+  const step = startStep("Writing the mcp-thisway rule to your agents");
   const allowed = selectedAgents ? new Set(selectedAgents) : null;
   const targets = allowed ? INSTRUCTION_TARGETS.filter((target) => allowed.has(target.id)) : INSTRUCTION_TARGETS;
   const outcomes = await writeBriefs((client) => fetchBrief(connection, client), targets);
-  const home = cliEnv.RUNELAY_HOME;
+  const home = cliEnv.MCP_THISWAY_HOME;
   for (const { target, status, message, pinnedCount } of outcomes) {
     const file = shortPath(target.file, home);
     if (status === "skipped") continue;
@@ -113,7 +113,7 @@ const pullSkills = async (connection: Connection, options: PullOptions = {}) => 
     step.fail(pulled.error.message);
     return { counts: new Map<SkillPullOutcome, number>(), failed: 1 };
   }
-  const home = cliEnv.RUNELAY_HOME;
+  const home = cliEnv.MCP_THISWAY_HOME;
   const counts = new Map<SkillPullOutcome, number>();
   let totalFailures = 0;
   for (const target of pulled.data) {
@@ -165,11 +165,11 @@ export const pullCommand = async (args: string[] = []): Promise<Result<null>> =>
   printCard({
     title: "Pulled",
     stats: [
-      ["Instructions", `${plural(pulled.files, "agent", "agents")} with the runelay rule`],
+      ["Instructions", `${plural(pulled.files, "agent", "agents")} with the mcp-thisway rule`],
       ["Skills", describeSkillCounts(pulled.counts)],
       ["Warnings", String(pulled.warnings)],
     ],
-    next: "runelay doctor",
+    next: "mcp-thisway doctor",
   });
   return ok(null);
 };

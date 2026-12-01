@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { describeSkillCounts, parsePullOptions, runPull } from "@/commands/pull.command";
 import { describePushCounts, runPush } from "@/commands/push.command";
 import { plural } from "@/lib/format";
@@ -22,7 +22,7 @@ export const syncCommand = async (args: string[] = []): Promise<Result<null>> =>
       ["Instructions", `${plural(pulled.files, "file", "files")} updated`],
       ["Warnings", String(pulled.warnings)],
     ],
-    next: pulled.warnings ? "runelay doctor" : "runelay status",
+    next: pulled.warnings ? "mcp-thisway doctor" : "mcp-thisway status",
   });
   return ok(null);
 };

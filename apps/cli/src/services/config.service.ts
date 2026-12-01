@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { attemptSync, fail, ok, type Result } from "@runelay/shared";
+import { attemptSync, fail, ok, type Result } from "@mcp-thisway/shared";
 import { z } from "zod";
 import { cliEnv } from "@/config/env";
 import { CONFIG_DIR, CONFIG_FILE } from "@/constants/cli.constants";
@@ -14,9 +14,11 @@ const storedConfigSchema = z.object({
 export const readStoredConfig = (): Result<StoredConfig | null> => {
   if (!existsSync(CONFIG_FILE)) return ok(null);
   const raw = attemptSync(() => JSON.parse(readFileSync(CONFIG_FILE, "utf8")) as unknown, "INVALID_INPUT");
-  if (raw.error) return fail("INVALID_INPUT", `Couldn't read ${CONFIG_FILE}. Run runelay login again.`);
+  if (raw.error) return fail("INVALID_INPUT", `Couldn't read ${CONFIG_FILE}. Run mcp-thisway login again.`);
   const parsed = storedConfigSchema.safeParse(raw.data);
-  return parsed.success ? ok(parsed.data) : fail("INVALID_INPUT", `${CONFIG_FILE} is incomplete. Run runelay login.`);
+  return parsed.success
+    ? ok(parsed.data)
+    : fail("INVALID_INPUT", `${CONFIG_FILE} is incomplete. Run mcp-thisway login.`);
 };
 
 export const saveConfig = (config: StoredConfig): Result<null> =>
@@ -36,8 +38,8 @@ export const clearConfig = (): Result<null> =>
 export const resolveConnection = (): Result<Connection> => {
   const stored = readStoredConfig();
   if (stored.error) return stored;
-  const url = cliEnv.RUNELAY_URL ?? stored.data?.url;
-  const apiKey = cliEnv.RUNELAY_API_KEY ?? stored.data?.apiKey;
-  if (!url || !apiKey) return fail("UNAUTHORIZED", "You're not logged in. Run runelay login first.");
-  return ok({ url, apiKey, fromEnv: Boolean(cliEnv.RUNELAY_URL || cliEnv.RUNELAY_API_KEY) });
+  const url = cliEnv.MCP_THISWAY_URL ?? stored.data?.url;
+  const apiKey = cliEnv.MCP_THISWAY_API_KEY ?? stored.data?.apiKey;
+  if (!url || !apiKey) return fail("UNAUTHORIZED", "You're not logged in. Run mcp-thisway login first.");
+  return ok({ url, apiKey, fromEnv: Boolean(cliEnv.MCP_THISWAY_URL || cliEnv.MCP_THISWAY_API_KEY) });
 };

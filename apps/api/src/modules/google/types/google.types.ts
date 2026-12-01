@@ -1,4 +1,4 @@
-import type { Result } from "@runelay/shared";
+import type { Result } from "@mcp-thisway/shared";
 import type { z } from "zod";
 import type { SourceKey } from "@/modules/sources/types/source.types";
 

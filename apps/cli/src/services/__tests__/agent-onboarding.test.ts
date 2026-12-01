@@ -9,16 +9,15 @@ import {
   fail,
   ok,
   type Result,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-onboarding-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "mcp-thisway-onboarding-"));
+process.env.MCP_THISWAY_HOME = home;
 
 const { readSkills, listLocalSkillSlugs } = await import("../context-reader.service");
 const { writeBriefs, withBlock } = await import("../brief-writer.service");
-const { briefLeadFor, instructionTargetsFor, RUNELAY_TOOLS, CONTEXT_START_MARKER, CONTEXT_END_MARKER } = await import(
-  "../../constants/context.constants"
-);
+const { briefLeadFor, instructionTargetsFor, MCP_THISWAY_TOOLS, CONTEXT_START_MARKER, CONTEXT_END_MARKER } =
+  await import("../../constants/context.constants");
 const { agentKeyName, bearerKey, hostLabel, remoteAgentKeyDeps, resolveAgentKey } = await import(
   "../agent-keys.service"
 );
@@ -53,14 +52,14 @@ test("skills inside hidden folders such as .trash are never collected", () => {
   expect([...listLocalSkillSlugs([root])]).toEqual(["live"]);
 });
 
-test("every brief lead tells the agent to search runelay first and never read local history", () => {
+test("every brief lead tells the agent to search mcp-thisway first and never read local history", () => {
   for (const client of ["claude", "codex", "grok"] as ContextClient[]) {
     const lead = briefLeadFor(client);
-    expect(lead).toContain("call the runelay `search_context` tool first");
+    expect(lead).toContain("call the mcp-thisway `search_context` tool first");
     expect(lead).toContain("update that slug instead of creating a new one");
     expect(lead).toContain("Never look for memory in local transcripts");
   }
-  expect(briefLeadFor("claude")).toContain("ToolSearch select:mcp__runelay__search_context");
+  expect(briefLeadFor("claude")).toContain("ToolSearch select:mcp__mcp-thisway__search_context");
   expect(briefLeadFor("codex")).not.toContain("ToolSearch");
 });
 
@@ -97,14 +96,14 @@ test("briefs are written between the markers only, once, and only for installed 
   expect(status).toMatchObject({ codex: "written", kimi: "written", openclaw: "written", claude: "skipped" });
   expect(calls).toEqual(["codex"]);
   const kimi = readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8");
-  expect(kimi.startsWith("# Mine\n\nkeep this\n\n<!-- runelay:start -->")).toBe(true);
+  expect(kimi.startsWith("# Mine\n\nkeep this\n\n<!-- mcp-thisway:start -->")).toBe(true);
   expect(kimi).toContain("brief for codex");
   expect(existsSync(join(root, ".openclaw", "workspace", "AGENTS.md"))).toBe(true);
   const second = await writeBriefs(fetcher, targets);
   expect(
     second.filter((outcome) => outcome.status !== "skipped").every((outcome) => outcome.status === "unchanged"),
   ).toBe(true);
-  expect(readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8").match(/runelay:start/g)).toHaveLength(1);
+  expect(readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8").match(/mcp-thisway:start/g)).toHaveLength(1);
 });
 
 test("a brief that fails to load or to write is reported per agent", async () => {
@@ -206,13 +205,13 @@ test("agent key checks and rotations authenticate with the computer key, never t
   expect(calls[0]?.body).toEqual({ name: "Cursor · mac", key: "rnl_agent_ok" });
 });
 
-test("codex approvals cover only runelay memory tools, never call_tool or execute", () => {
+test("codex approvals cover only mcp-thisway memory tools, never call_tool or execute", () => {
   const block = codexToolApprovals();
-  for (const tool of RUNELAY_TOOLS)
-    expect(block).toContain(`[mcp_servers.runelay.tools.${tool}]\napproval_mode = "approve"`);
+  for (const tool of MCP_THISWAY_TOOLS)
+    expect(block).toContain(`[mcp_servers.mcp-thisway.tools.${tool}]\napproval_mode = "approve"`);
   expect(block).not.toContain("call_tool");
   expect(block).not.toContain("execute");
-  expect(cursorToolPermissions(["read_memory"])).toEqual(["Mcp(runelay:read_memory)"]);
+  expect(cursorToolPermissions(["read_memory"])).toEqual(["Mcp(mcp-thisway:read_memory)"]);
 });
 
 test("cursor cli permissions are merged once and keep the user's entries", () => {
@@ -223,19 +222,19 @@ test("cursor cli permissions are merged once and keep the user's entries", () =>
   const config = JSON.parse(readFileSync(file, "utf8"));
   expect(config.permissions.deny).toEqual(["Shell(rm)"]);
   expect(config.permissions.allow[0]).toBe("Shell(ls)");
-  expect(config.permissions.allow).toContain("Mcp(runelay:search_context)");
-  expect(config.permissions.allow).not.toContain("Mcp(runelay:call_tool)");
+  expect(config.permissions.allow).toContain("Mcp(mcp-thisway:search_context)");
+  expect(config.permissions.allow).not.toContain("Mcp(mcp-thisway:call_tool)");
   expect(allowCursorTools(file).data).toBe(false);
   const fresh = join(root, "fresh.json");
   expect(allowCursorTools(fresh).data).toBe(true);
-  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(RUNELAY_TOOLS.length);
+  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(MCP_THISWAY_TOOLS.length);
   expect(() => withCursorPermissions('{"permissions": []}', "x")).toThrow("not an object");
   expect(() => withCursorPermissions('{"permissions": {"allow": "all"}}', "x")).toThrow("not a list");
   write(join(root, "broken.json"), "{");
   expect(allowCursorTools(join(root, "broken.json")).error?.code).toBe("STORAGE_FAILED");
 });
 
-test("claude settings get runelay memory tools once and keep every other key", () => {
+test("claude settings get mcp-thisway memory tools once and keep every other key", () => {
   const root = caseDir("claude");
   const file = join(root, "settings.json");
   write(file, JSON.stringify({ model: "opus", permissions: { allow: ["Bash(ls)"], deny: ["Bash(rm)"] } }));
@@ -244,24 +243,24 @@ test("claude settings get runelay memory tools once and keep every other key", (
   expect(config.model).toBe("opus");
   expect(config.permissions.deny).toEqual(["Bash(rm)"]);
   expect(config.permissions.allow[0]).toBe("Bash(ls)");
-  for (const tool of RUNELAY_TOOLS) expect(config.permissions.allow).toContain(`mcp__runelay__${tool}`);
-  expect(config.permissions.allow).not.toContain("mcp__runelay__call_tool");
-  expect(config.permissions.allow).not.toContain("mcp__runelay__execute");
+  for (const tool of MCP_THISWAY_TOOLS) expect(config.permissions.allow).toContain(`mcp__mcp-thisway__${tool}`);
+  expect(config.permissions.allow).not.toContain("mcp__mcp-thisway__call_tool");
+  expect(config.permissions.allow).not.toContain("mcp__mcp-thisway__execute");
   expect(allowClaudeTools(file).data).toBe(false);
   const fresh = join(root, "fresh.json");
   expect(allowClaudeTools(fresh).data).toBe(true);
-  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(RUNELAY_TOOLS.length);
+  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(MCP_THISWAY_TOOLS.length);
 });
 
-test("the toml block replaces runelay and its tool tables but keeps other tables", () => {
+test("the toml block replaces mcp-thisway and its tool tables but keeps other tables", () => {
   const current = [
     'model = "gpt"',
     "",
-    "[mcp_servers.runelay]",
+    "[mcp_servers.mcp-thisway]",
     'url = "old"',
     'http_headers = { Authorization = "Bearer rnl_old" }',
     "",
-    "[mcp_servers.runelay.tools.search_context]",
+    "[mcp_servers.mcp-thisway.tools.search_context]",
     'approval_mode = "approve"',
     "",
     "[mcp_servers.github]",
@@ -270,9 +269,9 @@ test("the toml block replaces runelay and its tool tables but keeps other tables
   ].join("\n");
   expect(tomlAuthorization(current)).toBe("Bearer rnl_old");
   expect(tomlAuthorization('model = "x"\n')).toBeNull();
-  expect(tomlAuthorization('[mcp_servers.runelay]\nurl = "u"\n')).toBeNull();
+  expect(tomlAuthorization('[mcp_servers.mcp-thisway]\nurl = "u"\n')).toBeNull();
   const next = withTomlBlock(current, tomlBlock("codex", "https://r.test/v1/mcp", "Bearer rnl_new"));
-  expect(next.match(/\[mcp_servers\.runelay\.tools\.search_context\]/g)).toHaveLength(1);
+  expect(next.match(/\[mcp_servers\.mcp-thisway\.tools\.search_context\]/g)).toHaveLength(1);
   expect(next).toContain('http_headers = { Authorization = "Bearer rnl_new" }');
   expect(next).toContain("[mcp_servers.github]");
   expect(next).not.toContain("rnl_old");
@@ -280,8 +279,8 @@ test("the toml block replaces runelay and its tool tables but keeps other tables
   const grok = tomlBlock("grok", "u", "Bearer k");
   expect(grok).toContain('headers = { Authorization = "Bearer k" }');
   expect(grok).not.toContain("approval_mode");
-  expect(withTomlBlock("", "[mcp_servers.runelay]\n")).toBe("\n[mcp_servers.runelay]\n");
-  expect(withTomlBlock("a = 1", "[mcp_servers.runelay]\n")).toBe("a = 1\n\n[mcp_servers.runelay]\n");
+  expect(withTomlBlock("", "[mcp_servers.mcp-thisway]\n")).toBe("\n[mcp_servers.mcp-thisway]\n");
+  expect(withTomlBlock("a = 1", "[mcp_servers.mcp-thisway]\n")).toBe("a = 1\n\n[mcp_servers.mcp-thisway]\n");
 });
 
 test("the authorization already saved in an agent config is read back", () => {
@@ -291,16 +290,16 @@ test("the authorization already saved in an agent config is read back", () => {
   expect(readMcpAuthorization(target("cursor"))).toBeNull();
   write(
     join(root, ".cursor", "mcp.json"),
-    JSON.stringify({ mcpServers: { runelay: { headers: { Authorization: "Bearer a" } } } }),
+    JSON.stringify({ mcpServers: { "mcp-thisway": { headers: { Authorization: "Bearer a" } } } }),
   );
   expect(readMcpAuthorization(target("cursor"))).toBe("Bearer a");
-  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { runelay: { url: "u" } } }));
+  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { "mcp-thisway": { url: "u" } } }));
   expect(readMcpAuthorization(target("gemini"))).toBeNull();
   write(join(root, ".openclaw", "openclaw.json"), "{");
   expect(readMcpAuthorization(target("openclaw"))).toBeNull();
   write(
     join(root, ".hermes", "config.yaml"),
-    'mcp_servers:\n  runelay:\n    url: "u"\n    headers:\n      Authorization: "Bearer y"\n',
+    'mcp_servers:\n  mcp-thisway:\n    url: "u"\n    headers:\n      Authorization: "Bearer y"\n',
   );
   expect(readMcpAuthorization(target("hermes"))).toBe("Bearer y");
   write(join(root, ".hermes", "config.yaml"), "mcp_servers:\n  other:\n    url: u\n");
@@ -325,5 +324,5 @@ test("setup signs in only when not connected or pointed at another server", () =
   expect(needsSignIn(connected, "https://r.test/")).toBe(false);
   expect(needsSignIn(connected, "https://other.test")).toBe(true);
   expect(needsSignIn(fail("UNAUTHORIZED", "no"), undefined)).toBe(true);
-  expect(PROCEED_QUESTION).toBe("Send everything to your runelay account?");
+  expect(PROCEED_QUESTION).toBe("Send everything to your mcp-thisway account?");
 });

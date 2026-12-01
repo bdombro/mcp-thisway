@@ -47,12 +47,12 @@ export const SANDBOX_RUNNER = `(run, done, failed) => {
 }`;
 
 export const SANDBOX_MESSAGES = {
-  cpu: (limits: SandboxLimits) => `o código passou de ${limits.cpuMs / 1000}s de processamento`,
-  wall: (limits: SandboxLimits) => `execute passou de ${limits.wallMs / 1000}s`,
-  memory: (limits: SandboxLimits) => `o código passou do limite de ${limits.memoryBytes / 1024 / 1024} MB de memória`,
-  stalled: "o código ficou esperando uma promise que nunca resolve",
-  invalidArgs: "os argumentos da tool precisam ser um objeto JSON",
-  invalidToolResult: "a resposta da tool não é JSON",
-  invalidResult: "o valor retornado não é JSON",
-  missingTool: (source: string, name: string) => `a tool ${source}.${name} não existe`,
+  cpu: (limits: SandboxLimits) => `the code exceeded ${limits.cpuMs / 1000}s of processing time`,
+  wall: (limits: SandboxLimits) => `execute exceeded ${limits.wallMs / 1000}s`,
+  memory: (limits: SandboxLimits) => `the code exceeded the ${limits.memoryBytes / 1024 / 1024} MB memory limit`,
+  stalled: "the code waited for a promise that never resolves",
+  invalidArgs: "tool arguments must be a JSON object",
+  invalidToolResult: "the tool response is not JSON",
+  invalidResult: "the returned value is not JSON",
+  missingTool: (source: string, name: string) => `tool ${source}.${name} does not exist`,
 };

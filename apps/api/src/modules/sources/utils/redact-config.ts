@@ -1,4 +1,4 @@
-import type { SourceConfig, SourceView } from "@runelay/shared";
+import type { SourceConfig, SourceView } from "@mcp-thisway/shared";
 
 const HIDDEN = "••••••";
 

@@ -1,4 +1,4 @@
-import type { GoogleConfig, SourceView } from "@runelay/shared";
+import type { GoogleConfig, SourceView } from "@mcp-thisway/shared";
 import { useT } from "@/lib/i18n";
 import { GOOGLE_SERVICE_LABEL } from "@/modules/sources/constants/source.constants";
 

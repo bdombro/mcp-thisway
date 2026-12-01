@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
-import type { CatalogView, SourceView } from "@runelay/shared";
+import type { CatalogView, SourceView } from "@mcp-thisway/shared";
 import { CATALOG, CATALOG_BY_URL_HASH } from "@/modules/catalog/constants/catalog.constants";
 import { GOOGLE_SOURCE_URL } from "@/modules/google/constants/google.constants";
 import { GITHUB_BROKER_CLIENT_ID } from "@/modules/oauth/constants/oauth.constants";
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 const offline = () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
   const spy = spyOn(globalThis, "fetch").mockImplementation(
     Object.assign(() => Promise.reject(new Error("offline")), { preconnect: globalThis.fetch.preconnect }),
   );

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
-import type { OAuthStartView, SourceView } from "@runelay/shared";
+import type { OAuthStartView, SourceView } from "@mcp-thisway/shared";
 import { GOOGLE_SERVICE_SCOPES, GOOGLE_SERVICES } from "@/modules/google/constants/google.constants";
 import { googleTransport } from "@/modules/google/utils/google-fetch";
 import { scopesFor } from "@/modules/google/utils/google-scopes";
@@ -80,7 +80,7 @@ test("adding services asks for an incremental login with only the new scopes", a
   });
   expect((await body<SourceView>(patched)).data).toMatchObject({
     status: "needs_auth",
-    error: "Conecte o Google para liberar: Formulários.",
+    error: "Connect Google to enable: Forms.",
   });
   const url = new URL((await start()) ?? "");
   expect(url.searchParams.get("scope")).toBe(GOOGLE_SERVICE_SCOPES.forms.join(" "));
@@ -107,7 +107,7 @@ test("a failed exchange redirects with the error", async () => {
   });
   google.tokenReply = null;
   expect(response.headers.get("location")).toBe(
-    "/connectors/google?oauth=done&oauth_error=O+Google+recusou+o+login%3A+Code+expired",
+    "/connectors/google?oauth=done&oauth_error=Google+rejected+the+sign-in%3A+Code+expired",
   );
 });
 

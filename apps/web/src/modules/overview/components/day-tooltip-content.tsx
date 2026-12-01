@@ -1,4 +1,4 @@
-import type { DailyCallsView } from "@runelay/shared";
+import type { DailyCallsView } from "@mcp-thisway/shared";
 import { formatDay, formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 

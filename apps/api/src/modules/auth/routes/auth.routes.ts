@@ -1,4 +1,4 @@
-import { ok } from "@runelay/shared";
+import { ok } from "@mcp-thisway/shared";
 import { Hono } from "hono";
 import { auth } from "@/modules/auth/lib/better-auth";
 import { countUsers } from "@/modules/auth/repositories/user.repository";

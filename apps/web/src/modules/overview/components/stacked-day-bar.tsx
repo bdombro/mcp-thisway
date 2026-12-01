@@ -1,4 +1,4 @@
-import type { DailyCallsView } from "@runelay/shared";
+import type { DailyCallsView } from "@mcp-thisway/shared";
 import { motion } from "motion/react";
 import { UI_SPRING } from "@/components/ui/display/spring";
 import { formatDay } from "@/lib/format";

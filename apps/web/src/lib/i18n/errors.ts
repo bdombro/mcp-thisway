@@ -1,4 +1,4 @@
-import { ERROR_CATALOG } from "@runelay/shared";
+import { ERROR_CATALOG } from "@mcp-thisway/shared";
 import { ApiError } from "@/lib/api-client";
 import { DICTIONARIES } from "./dictionary";
 import { getLocale } from "./locale";
@@ -7,10 +7,11 @@ const SECTIONS = ["known", "validation"] as const;
 
 export const translateMessage = (message: string) => {
   const target = DICTIONARIES[getLocale()].errors;
-  const source = DICTIONARIES["pt-BR"].errors;
   for (const section of SECTIONS) {
-    const entry = Object.entries(source[section]).find(([, text]) => text === message);
-    if (entry) return (target[section] as Record<string, string>)[entry[0]] ?? message;
+    for (const locale of ["en", "pt-BR"] as const) {
+      const entry = Object.entries(DICTIONARIES[locale].errors[section]).find(([, text]) => text === message);
+      if (entry) return (target[section] as Record<string, string>)[entry[0]] ?? message;
+    }
   }
   return message;
 };

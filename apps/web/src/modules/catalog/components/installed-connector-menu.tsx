@@ -6,7 +6,7 @@ import {
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { CatalogConnectorView } from "@runelay/shared";
+import type { CatalogConnectorView } from "@mcp-thisway/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/action/button";

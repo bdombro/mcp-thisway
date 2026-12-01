@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import type { ActivityCallView, ActivitySummaryView, OnboardingView, Page } from "@runelay/shared";
+import type { ActivityCallView, ActivitySummaryView, OnboardingView, Page } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import {
   listActivityCalls,

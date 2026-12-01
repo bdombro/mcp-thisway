@@ -67,7 +67,9 @@ test("tampered, expired or unknown links are refused", async () => {
   expect((await call(`${DRIVE_FILES_PATH}/${payload}.bad`)).status).toBe(404);
   expect((await call(`${DRIVE_FILES_PATH}/nothing`)).status).toBe(404);
   const old = signDriveLink(key(), "v1", Date.now() - DRIVE_LINK_TTL_MS - 1);
-  expect(verifyDriveLink(pathOf(old.url).split("/").at(-1) ?? "").error?.message).toBe("Link expirado. Peça um novo.");
+  expect(verifyDriveLink(pathOf(old.url).split("/").at(-1) ?? "").error?.message).toBe(
+    "Link expired. Request a new one.",
+  );
   expect((await call(pathOf(old.url))).status).toBe(404);
   const missing = signDriveLink(key(), "gone");
   google.routes.set("GET www.googleapis.com/drive/v3/files/gone", () => ({ status: 404, body: {} }));

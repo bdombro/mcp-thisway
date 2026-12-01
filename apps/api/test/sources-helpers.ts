@@ -15,8 +15,8 @@ export type FakeMcpServer = {
   stop: () => void;
 };
 
-const handleMcp = async (request: Request) => {
-  const server = new McpServer({ name: "fake", version: "1.0.0" });
+const handleMcp = async (request: Request, instructions?: string) => {
+  const server = new McpServer({ name: "fake", version: "1.0.0" }, instructions ? { instructions } : undefined);
   server.registerTool(
     "echo",
     { description: "Echo text", inputSchema: { text: z.string() } },
@@ -32,6 +32,7 @@ const handleMcp = async (request: Request) => {
 
 export const startFakeMcp = ({
   requireToken = false,
+  instructions = undefined as string | undefined,
   tokensByCode = new Map<string, string>([[GOOD_CODE, FAKE_ACCESS_TOKEN]]),
   rejectRegistration = false,
   allowedRedirectUris = undefined as string[] | undefined,
@@ -96,7 +97,7 @@ export const startFakeMcp = ({
             headers: { "www-authenticate": `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource"` },
           });
         }
-        return handleMcp(request);
+        return handleMcp(request, instructions);
       }
       return new Response("not found", { status: 404 });
     },

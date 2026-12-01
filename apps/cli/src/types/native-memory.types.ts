@@ -1,4 +1,4 @@
-import type { Result } from "@runelay/shared";
+import type { Result } from "@mcp-thisway/shared";
 
 export interface NativeMemorySetting {
   key: string;

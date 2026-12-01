@@ -1,4 +1,4 @@
-import type { CreateSourceInput } from "@runelay/shared";
+import type { CreateSourceInput } from "@mcp-thisway/shared";
 
 export const SEED_USER = { email: "me@runelay.local", password: "senha-forte-123", name: "Anderson" };
 

@@ -15,7 +15,8 @@ const setupHeaders = new Headers({ [SETUP_TOKEN_HEADER]: SETUP_TOKEN });
 const userId = existing?.id ?? (await auth.api.signUpEmail({ body: SEED_USER, headers: setupHeaders })).user.id;
 
 const organization = ensurePersonalOrganization(userId);
-if (organization.error || !organization.data) throw new Error(organization.error?.message ?? "Organização não criada");
+if (organization.error || !organization.data)
+  throw new Error(organization.error?.message ?? "Organization not created");
 
 for (const source of SEED_SOURCES) {
   const created = await createSource(organization.data, source, { authMethod: "session", role: "owner" });
@@ -25,7 +26,7 @@ for (const source of SEED_SOURCES) {
 const key = await createApiKey(organization.data, userId, SEED_API_KEY_NAME);
 if (key.error) throw new Error(key.error.message);
 
-console.log(`\nBanco: ${env.RUNELAY_DATA}`);
+console.log(`\nDatabase: ${env.MCP_THISWAY_DATA}`);
 console.log(`Login: ${SEED_USER.email} / ${SEED_USER.password}`);
-console.log(`RUNELAY_API_KEY=${key.data.key}`);
+console.log(`MCP_THISWAY_API_KEY=${key.data.key}`);
 process.exit(0);

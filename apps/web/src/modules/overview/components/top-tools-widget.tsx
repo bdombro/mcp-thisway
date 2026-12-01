@@ -1,5 +1,5 @@
 import { Wrench01Icon } from "@hugeicons/core-free-icons";
-import type { RankedCountView } from "@runelay/shared";
+import type { RankedCountView } from "@mcp-thisway/shared";
 import { useQuery } from "@tanstack/react-query";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";

@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { countWarnings } from "@/commands/doctor.command";
 import { cliEnv } from "@/config/env";
 import { CONFIG_FILE } from "@/constants/cli.constants";
@@ -8,8 +8,8 @@ import { printCard, startStep } from "@/lib/ui";
 import { buildAgentReports } from "@/services/agent-report.service";
 import { resolveConnection } from "@/services/config.service";
 import { runDoctor } from "@/services/doctor.service";
+import { fetchStatus } from "@/services/mcp-thisway-api.service";
 import { readLastPush } from "@/services/push-state.service";
-import { fetchStatus } from "@/services/runelay-api.service";
 
 export const statusCommand = async (): Promise<Result<null>> => {
   const connection = resolveConnection();
@@ -30,21 +30,21 @@ export const statusCommand = async (): Promise<Result<null>> => {
   const lastPush = readLastPush();
   const next =
     checks.find((check) => check.status === "warn" && check.fix)?.fix ??
-    (connected < agents.length ? "runelay connect" : !lastPush ? "runelay push" : "runelay open");
+    (connected < agents.length ? "mcp-thisway connect" : !lastPush ? "mcp-thisway push" : "mcp-thisway open");
   printCard({
     title: organizationName,
     stats: [
       ["Server", hyperlink(url, url)],
       [
         "Key",
-        `${maskKey(apiKey)} ${dim(`${glyphs.meta} ${fromEnv ? "from RUNELAY_API_KEY" : shortPath(CONFIG_FILE, cliEnv.RUNELAY_HOME)}`)}`,
+        `${maskKey(apiKey)} ${dim(`${glyphs.meta} ${fromEnv ? "from MCP_THISWAY_API_KEY" : shortPath(CONFIG_FILE, cliEnv.MCP_THISWAY_HOME)}`)}`,
       ],
       [
         "Stored",
         `${plural(sources, "connection", "connections")} · ${plural(memories, "memory", "memories")} · ${plural(skills, "skill", "skills")}`,
       ],
       ["Last push", lastPush ? relativeTime(lastPush) : "never"],
-      ["Agents", `${connected} of ${agents.length} use runelay`],
+      ["Agents", `${connected} of ${agents.length} use mcp-thisway`],
       [
         "Doctor",
         warnings ? yellow(`${glyphs.warn} ${plural(warnings, "warning", "warnings")}`) : green(`${glyphs.ok} all good`),

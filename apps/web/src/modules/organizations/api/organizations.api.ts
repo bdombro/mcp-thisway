@@ -4,7 +4,7 @@ import type {
   OrganizationView,
   SetActiveOrganizationInput,
   UpdateOrganizationInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { api } from "@/lib/api-client";
 
 export const createOrganization = (input: CreateOrganizationInput) =>

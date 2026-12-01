@@ -1,4 +1,4 @@
-import type { RankedCountView } from "@runelay/shared";
+import type { RankedCountView } from "@mcp-thisway/shared";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { formatNumber, formatPercent } from "@/lib/format";

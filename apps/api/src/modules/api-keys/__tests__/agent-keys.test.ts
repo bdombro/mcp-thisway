@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import { type AgentApiKeyView, ok } from "@runelay/shared";
+import { type AgentApiKeyView, ok } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import * as apiKeyRepository from "@/modules/api-keys/repositories/api-key.repository";
 import { findApiKeyIdsByName, findOrganizationOwner } from "@/modules/api-keys/repositories/api-key.repository";

@@ -1,4 +1,4 @@
-import type { SourceView } from "@runelay/shared";
+import type { SourceView } from "@mcp-thisway/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { useT } from "@/lib/i18n";

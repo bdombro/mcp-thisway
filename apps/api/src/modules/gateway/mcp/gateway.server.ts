@@ -1,5 +1,3 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   contextSearchSchema,
   MEMORY_IMPORT_TOOL_LIMIT,
@@ -9,7 +7,9 @@ import {
   skillFileSchema,
   skillSlugSchema,
   skillWriteSchema,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { env } from "@/config/env";
 import { RESERVED_SOURCES } from "@/modules/activity/constants/activity.constants";
@@ -87,7 +87,7 @@ export const createGatewayServer = (caller: GatewayCaller) => {
     },
   );
 
-  if (env.RUNELAY_ENABLE_EXECUTE) {
+  if (env.MCP_THISWAY_ENABLE_EXECUTE) {
     server.registerTool(
       "execute",
       { description: TOOL_DESCRIPTIONS.execute, inputSchema: { code: z.string() } },

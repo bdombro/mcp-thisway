@@ -10,8 +10,8 @@ import {
   type Result,
   type SourceView,
   type UpdateSourceInput,
-} from "@runelay/shared";
-import { parseClientConfig } from "@runelay/shared/importers";
+} from "@mcp-thisway/shared";
+import { parseClientConfig } from "@mcp-thisway/shared/importers";
 import { connectSource, disconnectSource } from "@/modules/connectors/services/connection.service";
 import {
   deleteSource,
@@ -119,12 +119,19 @@ export const updateSource = async (
   const renamed = await renameTo(key, input.name);
   if (renamed.error) return renamed;
   const target = renamed.data;
+  const compatChanged =
+    current.data.config.kind === "mcp" &&
+    input.config?.kind === "mcp" &&
+    Boolean(current.data.config.claudeCompat) !== Boolean(input.config.claudeCompat);
   if (input.config) {
     const saved = upsertSource(target.organizationId, { name: target.name, config: input.config });
     if (saved.error) return saved;
   }
   if (ownClient) {
     const stored = updateOAuth(target, { ...clearedLogin(kind), customClient });
+    if (stored.error) return stored;
+  } else if (compatChanged) {
+    const stored = updateOAuth(target, clearedLogin(kind));
     if (stored.error) return stored;
   }
   if (input.enabled !== undefined) {
@@ -141,7 +148,7 @@ const renameTo = async (key: SourceKey, name: string | undefined): Promise<Resul
   if (name === undefined || name === key.name) return ok(key);
   const target = { organizationId: key.organizationId, name };
   const taken = findSource(target);
-  if (!taken.error) return fail("ALREADY_EXISTS", `Já existe uma conexão chamada "${name}".`);
+  if (!taken.error) return fail("ALREADY_EXISTS", `A connection named "${name}" already exists.`);
   if (taken.error.code !== "SOURCE_NOT_FOUND") return taken;
   await disconnectSource(key);
   const renamed = renameSource(key, name);

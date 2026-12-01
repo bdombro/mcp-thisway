@@ -1,5 +1,5 @@
 import { Delete02Icon } from "@hugeicons/core-free-icons";
-import type { MemoryView } from "@runelay/shared";
+import type { MemoryView } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { fail, ok, type Result } from "@runelay/shared";
+import { fail, ok, type Result } from "@mcp-thisway/shared";
 import { z } from "zod";
 import {
   GMAIL_BODY_LIMIT,
@@ -264,7 +264,7 @@ const resolveLabels = async (api: GoogleApi, names: string[], create: boolean): 
       ids.push(found.id);
       continue;
     }
-    if (!create) return fail("INVALID_INPUT", `Marcador não encontrado: ${name}`);
+    if (!create) return fail("INVALID_INPUT", `Label not found: ${name}`);
     const created = await gmailModify<GmailLabel>(api, {
       url: `${GOOGLE_API.gmail}/labels`,
       method: "POST",
@@ -392,7 +392,7 @@ export const gmailTools = [
       if (original.error) return original;
       const { payload, threadId } = original.data;
       const to = headerOf(payload, "Reply-To") ?? headerOf(payload, "From");
-      if (!to) return fail("TOOL_FAILED", "A mensagem original não tem remetente para responder.");
+      if (!to) return fail("TOOL_FAILED", "The original message has no sender to reply to.");
       const me = input.replyAll ? await api<{ emailAddress?: string }>({ url: `${GOOGLE_API.gmail}/profile` }) : null;
       const skip = new Set([
         addressOf(to),
@@ -442,7 +442,7 @@ export const gmailTools = [
         ...(input.archive ? ["INBOX"] : []),
       ];
       if (addLabelIds.length === 0 && removeLabelIds.length === 0) {
-        return fail("INVALID_INPUT", "Nada para mudar: use markRead, archive, addLabels ou removeLabels.");
+        return fail("INVALID_INPUT", "Nothing to change: use markRead, archive, addLabels or removeLabels.");
       }
       const done = await gmailModify(api, {
         url: `${GOOGLE_API.gmail}/messages/batchModify`,

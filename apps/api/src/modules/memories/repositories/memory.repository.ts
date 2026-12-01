@@ -17,7 +17,7 @@ import {
   type Page,
   type Result,
   type UpdateMemoryInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import {
   MEMORY_GRAPH_EDGES,
@@ -134,7 +134,7 @@ export const findMemory = (organizationId: string, slug: string): Result<MemoryV
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  if (!row.data) return fail("MEMORY_NOT_FOUND", `Memória "${slug}" não encontrada.`);
+  if (!row.data) return fail("MEMORY_NOT_FOUND", `Memory "${slug}" not found.`);
   const { links, backlinks, brokenLinks, pinned, ...rest } = row.data;
   return attemptSync(
     () => ({
@@ -186,7 +186,7 @@ export const insertMemory = (
     "STORAGE_FAILED",
   );
   if (written.error) return written;
-  return written.data ? ok(null) : fail("ALREADY_EXISTS", `Já existe uma memória "${input.slug}".`);
+  return written.data ? ok(null) : fail("ALREADY_EXISTS", `A memory named "${input.slug}" already exists.`);
 };
 
 export const updateMemoryRow = (organizationId: string, slug: string, input: UpdateMemoryInput): Result<null> => {
@@ -216,7 +216,7 @@ export const updateMemoryRow = (organizationId: string, slug: string, input: Upd
     "STORAGE_FAILED",
   );
   if (written.error) return written;
-  return written.data ? ok(null) : fail("MEMORY_NOT_FOUND", `Memória "${slug}" não encontrada.`);
+  return written.data ? ok(null) : fail("MEMORY_NOT_FOUND", `Memory "${slug}" not found.`);
 };
 
 export const deleteMemoryRow = (organizationId: string, slug: string): Result<null> => {
@@ -231,7 +231,7 @@ export const deleteMemoryRow = (organizationId: string, slug: string): Result<nu
     "STORAGE_FAILED",
   );
   if (deleted.error) return deleted;
-  return deleted.data ? ok(null) : fail("MEMORY_NOT_FOUND", `Memória "${slug}" não encontrada.`);
+  return deleted.data ? ok(null) : fail("MEMORY_NOT_FOUND", `Memory "${slug}" not found.`);
 };
 
 export const listVersions = (organizationId: string, slug: string): Result<MemoryVersionView[]> =>

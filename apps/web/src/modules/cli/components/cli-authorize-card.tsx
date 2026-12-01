@@ -1,4 +1,4 @@
-import type { CliAuthRequestView } from "@runelay/shared";
+import type { CliAuthRequestView } from "@mcp-thisway/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";

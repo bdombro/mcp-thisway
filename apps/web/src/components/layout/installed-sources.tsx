@@ -1,4 +1,4 @@
-import type { SourceView } from "@runelay/shared";
+import type { SourceView } from "@mcp-thisway/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";

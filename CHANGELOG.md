@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Installation
+
+- Rebuilt mcp-thisway from the MIT-licensed Runelay `v0.6.12` release.
+- Install and update on macOS with Just. The desktop app, updater, shell installers, and Docker packaging are no longer included.
+- Existing installs can require their SQLite database to be present at startup, so a wrong data path cannot create a fresh database.
+
+### Connectors
+
+- Remote MCP connectors can use the Claude-compatible OAuth callback at `http://localhost:3118/callback`.
+- Explicit bearer tokens no longer trigger an OAuth fallback. Connector errors distinguish expired credentials, required sign-in, and providers that reject unknown clients.
+- Remote MCP connectors reopen explicitly rejected sessions and retry the rejected request once. Calls are not replayed after ambiguous failures.
+- Connector details show MCP handshake metadata, server instructions, and each tool's parameters and schema.
+- Call connector tools with `mcp-thisway call <source.tool>` or `POST /v1/sources/:name/tools/:tool/call`.
+
+### Errors
+
+- Server errors are in English. The web app still translates supported messages into Portuguese.
+
 ## v0.6.12
 
 ### CLI

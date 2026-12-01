@@ -56,8 +56,8 @@ test("turns motion off for json, flags and reduced-motion env", () => {
   expect(detectMotion(["--no-motion"], {}, true)).toBe(false);
   expect(detectMotion([], { NO_COLOR: "1" }, true)).toBe(false);
   expect(detectMotion([], { CI: "true" }, true)).toBe(false);
-  expect(detectMotion([], { RUNELAY_NO_MOTION: "1" }, true)).toBe(false);
-  expect(detectMotion([], { RUNELAY_NO_MOTION: "0" }, true)).toBe(true);
+  expect(detectMotion([], { MCP_THISWAY_NO_MOTION: "1" }, true)).toBe(false);
+  expect(detectMotion([], { MCP_THISWAY_NO_MOTION: "0" }, true)).toBe(true);
 });
 
 test("truncates by visible width and keeps escape codes", () => {
@@ -89,10 +89,12 @@ test("caps the box at the terminal width with an ellipsis", () => {
 });
 
 test("writes OSC 8 links only where supported", () => {
-  expect(hyperlink("docs", "https://runelay.com", true)).toBe("\x1b]8;;https://runelay.com\x1b\\docs\x1b]8;;\x1b\\");
-  expect(hyperlink("docs", "https://runelay.com", false)).toBe("docs (https://runelay.com)");
-  expect(hyperlink("https://runelay.com", "https://runelay.com", false)).toBe("https://runelay.com");
-  expect(visibleWidth(hyperlink("docs", "https://runelay.com", true))).toBe(4);
+  expect(hyperlink("docs", "https://mcp-thisway.com", true)).toBe(
+    "\x1b]8;;https://mcp-thisway.com\x1b\\docs\x1b]8;;\x1b\\",
+  );
+  expect(hyperlink("docs", "https://mcp-thisway.com", false)).toBe("docs (https://mcp-thisway.com)");
+  expect(hyperlink("https://mcp-thisway.com", "https://mcp-thisway.com", false)).toBe("https://mcp-thisway.com");
+  expect(visibleWidth(hyperlink("docs", "https://mcp-thisway.com", true))).toBe(4);
   expect(detectHyperlinks({ TERM_PROGRAM: "iTerm.app" }, true)).toBe(true);
   expect(detectHyperlinks({ TERM_PROGRAM: "Apple_Terminal" }, true)).toBe(false);
   expect(detectHyperlinks({ TERM_PROGRAM: "iTerm.app" }, false)).toBe(false);

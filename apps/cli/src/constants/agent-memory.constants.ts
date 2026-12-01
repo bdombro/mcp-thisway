@@ -75,8 +75,8 @@ export const manualMemoryStepsFor = (home: string): ManualMemoryStep[] => [
   },
 ];
 
-export const NATIVE_MEMORY_TARGETS = nativeMemoryTargetsFor(cliEnv.RUNELAY_HOME);
+export const NATIVE_MEMORY_TARGETS = nativeMemoryTargetsFor(cliEnv.MCP_THISWAY_HOME);
 
-export const MANUAL_MEMORY_STEPS = manualMemoryStepsFor(cliEnv.RUNELAY_HOME);
+export const MANUAL_MEMORY_STEPS = manualMemoryStepsFor(cliEnv.MCP_THISWAY_HOME);
 
-export const ARCHIVE_DIR = join(cliEnv.RUNELAY_HOME, ".runelay", "archive");
+export const ARCHIVE_DIR = join(cliEnv.MCP_THISWAY_HOME, ".mcp-thisway", "archive");

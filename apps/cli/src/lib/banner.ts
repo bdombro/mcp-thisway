@@ -49,7 +49,7 @@ export const renderBanner = ({
   const narrow = columns < FULL_WIDTH;
   return LOGO_ROWS.map((logo, index) => {
     const color = paintRgb(gradientAt(index, LOGO_ROWS.length), depth);
-    const narrowText = [bold(color("runelay")), dim(versionText)][index - NARROW_TEXT_ROW] ?? "";
+    const narrowText = [bold(color("mcp-thisway")), dim(versionText)][index - NARROW_TEXT_ROW] ?? "";
     const word = WORDMARK_ROWS[index - WORDMARK_TOP_ROW];
     const versionRow = index === WORDMARK_TOP_ROW + WORDMARK_ROWS.length;
     const wideText = word ? color(word.trimEnd()) : versionRow ? dim(versionText) : "";
@@ -59,7 +59,7 @@ export const renderBanner = ({
 };
 
 export const renderCompactBanner = ({ version, depth = colorDepth }: { version: string; depth?: ColorDepth }) =>
-  `${paintRgb(gradientAt(0, 2), depth)(COMPACT_MARK.slice(0, 1))}${paintRgb(gradientAt(1, 2), depth)(COMPACT_MARK.slice(1))} ${bold("runelay")} ${dim(`v${version}`)}`;
+  `${paintRgb(gradientAt(0, 2), depth)(COMPACT_MARK.slice(0, 1))}${paintRgb(gradientAt(1, 2), depth)(COMPACT_MARK.slice(1))} ${bold("mcp-thisway")} ${dim(`v${version}`)}`;
 
 export const printBanner = async (version: string) => {
   if (!decorated) return;

@@ -1,4 +1,5 @@
-import type { Result } from "@runelay/shared";
+import type { Result } from "@mcp-thisway/shared";
+import { callCommand } from "@/commands/call.command";
 import { connectCommand } from "@/commands/connect.command";
 import { doctorCommand } from "@/commands/doctor.command";
 import { importCommand } from "@/commands/import.command";
@@ -27,6 +28,7 @@ export const PRIMARY_COMMANDS: Record<Exclude<GuideName, "help">, CommandRunner>
   pull: pullCommand,
   sync: syncCommand,
   skills: skillsCommand,
+  call: callCommand,
   connect: connectCommand,
   import: importCommand,
   doctor: doctorCommand,

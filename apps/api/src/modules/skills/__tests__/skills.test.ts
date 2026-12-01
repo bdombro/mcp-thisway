@@ -6,7 +6,7 @@ import type {
   SkillFileView,
   SkillListItemView,
   SkillView,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import {
   deleteSkillRow,

@@ -105,18 +105,18 @@ export const startFakeGoogle = (): FakeGoogle => {
   };
   fake.install = () => {
     const previousFetch = googleTransport.fetch;
-    const previousBroker = env.RUNELAY_OAUTH_BROKER_URL;
-    const previousPrivate = env.RUNELAY_ALLOW_PRIVATE_URLS;
-    env.RUNELAY_OAUTH_BROKER_URL = `${fake.base}/broker`;
-    env.RUNELAY_ALLOW_PRIVATE_URLS = true;
+    const previousBroker = env.MCP_THISWAY_OAUTH_BROKER_URL;
+    const previousPrivate = env.MCP_THISWAY_ALLOW_PRIVATE_URLS;
+    env.MCP_THISWAY_OAUTH_BROKER_URL = `${fake.base}/broker`;
+    env.MCP_THISWAY_ALLOW_PRIVATE_URLS = true;
     googleTransport.fetch = (input, init) => {
       const url = new URL(input);
       return guardedFetch(`${fake.base}/${url.host}${url.pathname}${url.search}`, init);
     };
     return () => {
       googleTransport.fetch = previousFetch;
-      env.RUNELAY_OAUTH_BROKER_URL = previousBroker;
-      env.RUNELAY_ALLOW_PRIVATE_URLS = previousPrivate;
+      env.MCP_THISWAY_OAUTH_BROKER_URL = previousBroker;
+      env.MCP_THISWAY_ALLOW_PRIVATE_URLS = previousPrivate;
     };
   };
   fake.stop = () => server.stop(true);

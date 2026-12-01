@@ -2,11 +2,17 @@ import type { OAuthBrokerProvider } from "@/modules/oauth/types/oauth.types";
 
 export const OAUTH_CALLBACK_PATH = "/v1/oauth/callback";
 
+export const CLAUDE_COMPAT_PORT = 3118;
+
+export const CLAUDE_COMPAT_CALLBACK_PATH = "/callback";
+
+export const CLAUDE_COMPAT_CALLBACK_URL = `http://localhost:${CLAUDE_COMPAT_PORT}${CLAUDE_COMPAT_CALLBACK_PATH}`;
+
 export const MCP_RELAY_CALLBACK_PATH = "/mcp/callback";
 
 export const MCP_CLIENT_METADATA_PATH = "/mcp/client.json";
 
-export const OAUTH_CLIENT_NAME = "runelay";
+export const OAUTH_CLIENT_NAME = "mcp-thisway";
 
 export const OAUTH_DONE_PATH = "/connectors";
 

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { attempt, fail, type GoogleConfig, type OAuthStartView, ok, type Result } from "@runelay/shared";
+import { attempt, fail, type GoogleConfig, type OAuthStartView, ok, type Result } from "@mcp-thisway/shared";
 import { env } from "@/config/env";
 import {
   GOOGLE_API,
@@ -19,10 +19,10 @@ import { guardedFetch } from "@/modules/sources/utils/guarded-fetch";
 
 const refreshing = new Map<string, Promise<Result<string>>>();
 
-export const googleClientId = () => env.RUNELAY_GOOGLE_CLIENT_ID || GOOGLE_BROKER_CLIENT_ID;
+export const googleClientId = () => env.MCP_THISWAY_GOOGLE_CLIENT_ID || GOOGLE_BROKER_CLIENT_ID;
 
 // A source with its own OAuth client talks to Google directly; the rest go through the broker,
-// which holds runelay's client secret.
+// which holds mcp-thisway's client secret.
 const clientOf = (oauth: OAuthState) => {
   const custom = oauth.customClient;
   if (!custom) {
@@ -46,7 +46,7 @@ const pkceChallenge = (verifier: string) => createHash("sha256").update(verifier
 
 export const missingServicesMessage = (config: GoogleConfig, granted: string[]) => {
   const pending = config.services.filter((service) => missingScopes([service], granted).length > 0);
-  return `Conecte o Google para liberar: ${pending.map((service) => GOOGLE_SERVICE_LABELS[service]).join(", ")}.`;
+  return `Connect Google to enable: ${pending.map((service) => GOOGLE_SERVICE_LABELS[service]).join(", ")}.`;
 };
 
 export const buildGoogleAuthorizationUrl = (key: SourceKey, config: GoogleConfig, oauth: OAuthState) => {
@@ -99,7 +99,7 @@ const requestToken = async (oauth: OAuthState, form: Record<string, string>): Pr
   const payload = (await response.data.json().catch(() => ({}))) as GoogleTokenResponse;
   if (response.data.ok && payload.access_token) return ok(payload);
   const message = payload.error_description ?? payload.error ?? `HTTP ${response.data.status}`;
-  return fail("OAUTH_FAILED", `O Google recusou o login: ${message}`, { error: payload.error });
+  return fail("OAUTH_FAILED", `Google rejected the sign-in: ${message}`, { error: payload.error });
 };
 
 const mergeTokens = (oauth: OAuthState, response: GoogleTokenResponse, now: number): Partial<OAuthState> => {
@@ -154,7 +154,7 @@ const refreshAccessToken = async (key: SourceKey, oauth: OAuthState, refreshToke
   if (refreshed.error) {
     if ((refreshed.error.details as { error?: string } | undefined)?.error !== "invalid_grant") return refreshed;
     updateOAuth(key, { tokens: undefined, google: { ...oauth.google, scopes: [], expiresAt: undefined } });
-    const message = "O Google revogou o acesso. Conecte de novo.";
+    const message = "Google revoked access. Connect again.";
     updateStatus(key, { status: "needs_auth", error: message });
     return fail("NEEDS_AUTH", message);
   }
@@ -166,9 +166,9 @@ export const getGoogleAccessToken = async (key: SourceKey): Promise<Result<strin
   const source = findSource(key);
   if (source.error) return source;
   const { tokens, google } = source.data.oauth;
-  if (!tokens?.access_token) return fail("NEEDS_AUTH", "Conecte o Google para usar esta conexão.");
+  if (!tokens?.access_token) return fail("NEEDS_AUTH", "Connect Google to use this connection.");
   if (!google?.expiresAt || google.expiresAt - GOOGLE_REFRESH_MARGIN_MS > Date.now()) return ok(tokens.access_token);
-  if (!tokens.refresh_token) return fail("NEEDS_AUTH", "O acesso ao Google expirou. Conecte de novo.");
+  if (!tokens.refresh_token) return fail("NEEDS_AUTH", "Google access expired. Connect again.");
   const id = `${key.organizationId}/${key.name}`;
   const pending =
     refreshing.get(id) ??

@@ -1,4 +1,4 @@
-import type { ActivityCallView } from "@runelay/shared";
+import type { ActivityCallView } from "@mcp-thisway/shared";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

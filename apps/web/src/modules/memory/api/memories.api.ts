@@ -8,7 +8,7 @@ import type {
   MemoryView,
   Page,
   UpdateMemoryInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 

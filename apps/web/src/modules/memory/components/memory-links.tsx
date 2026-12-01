@@ -1,4 +1,4 @@
-import type { MemoryView } from "@runelay/shared";
+import type { MemoryView } from "@mcp-thisway/shared";
 import { useT } from "@/lib/i18n";
 import { MemoryLinkGroup } from "./memory-link-group";
 

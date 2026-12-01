@@ -1,4 +1,4 @@
-import { type ApiKeySecretView, type ApiKeyView, attemptSync, fail, ok, type Result } from "@runelay/shared";
+import { type ApiKeySecretView, type ApiKeyView, attemptSync, fail, ok, type Result } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import { seal, unseal } from "@/shared/crypto";
 
@@ -54,7 +54,7 @@ export const findApiKeySecret = (organizationId: string, keyId: string): Result<
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  if (!row.data) return fail("API_KEY_NOT_FOUND", "Essa chave foi criada antes do cofre e não pode ser recuperada.");
+  if (!row.data) return fail("API_KEY_NOT_FOUND", "This key was created before the vault and can't be recovered.");
   const key = unseal<string>(row.data.sealed);
   return key.error ? key : ok({ key: key.data });
 };

@@ -4,54 +4,38 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/action/button";
-import { CommandBlock } from "@/components/ui/display/command-block";
 import { useT } from "@/lib/i18n";
 import { apiKeysQuery } from "@/modules/api-keys/api/api-keys.api";
 import { meQuery } from "@/modules/auth/api/session.api";
-import { StartupCard } from "@/modules/settings/components/startup-card";
-import { SETUP_COMMAND } from "@/modules/setup/constants/setup.constants";
+import { McpEndpoint } from "@/modules/settings/components/mcp-endpoint";
 import { useSetupProgress } from "@/modules/setup/hooks/use-setup-progress";
 import type { SetupStepId } from "@/modules/setup/types/setup.types";
 import { agentPresence, presenceSummary } from "@/modules/setup/utils/agent-presence";
 import { sourcesSummaryQuery } from "@/modules/sources/api/sources.api";
-import { AdvancedAgentSetup } from "./advanced-agent-setup";
 import { AgentPresenceList } from "./agent-presence-list";
-import { DesktopSetup } from "./desktop-setup";
+import { ClientBranches } from "./client-branches";
 import { SetupDone } from "./setup-done";
 import { SetupProgress } from "./setup-progress";
 import { TimelineStep } from "./timeline-step";
 
 export function SetupGuide() {
-  const bridge = window.runelayDesktop;
-  if (bridge?.setupAgents) return <DesktopSetup bridge={bridge} />;
-  return <BrowserSetupGuide />;
-}
-
-function BrowserSetupGuide() {
   const t = useT();
   const { data: me } = useSuspenseQuery(meQuery);
-  const { steps, activeId, markDone, toggle, keepOpen, reloginCount, agentNames, completed, total, finished } =
-    useSetupProgress(me.organization.id);
-  const bridge = window.runelayDesktop;
+  const { steps, activeId, markDone, toggle, reloginCount, agentNames, completed, total, finished } = useSetupProgress(
+    me.organization.id,
+  );
   const { data: sourcesSummary } = useQuery(sourcesSummaryQuery);
   const connectedSources = sourcesSummary?.total ?? 0;
   const { data: apiKeys } = useQuery(apiKeysQuery);
   const agentsSummary = presenceSummary(t, agentPresence(apiKeys));
 
   const content: Record<SetupStepId, { body?: ReactNode; action?: ReactNode }> = {
-    desktop: {
-      body: bridge && <StartupCard bridge={bridge} onToggle={() => keepOpen("desktop")} />,
-    },
     agents: {
       body: (
         <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium">{t("setup.agents.commandLabel")}</span>
-            <CommandBlock value={SETUP_COMMAND(window.location.origin)} label={t("setup.agents.copyCommand")} />
-            <span className="text-xs text-pretty text-muted-foreground">{t("setup.agents.commandCaption")}</span>
-          </div>
+          <McpEndpoint />
+          <ClientBranches />
           <AgentPresenceList />
-          <AdvancedAgentSetup />
         </div>
       ),
     },

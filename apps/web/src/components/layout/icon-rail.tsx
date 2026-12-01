@@ -1,5 +1,5 @@
 import { Search01Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
-import type { AuthUser } from "@runelay/shared";
+import type { AuthUser } from "@mcp-thisway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { useT } from "@/lib/i18n";
 import { NAV_CATEGORIES } from "./nav-items";
@@ -8,7 +8,6 @@ import { RailLink } from "./rail-link";
 import { RailLogo } from "./rail-logo";
 import { RailUserMenu } from "./rail-user-menu";
 import { ThemeToggle } from "./theme-toggle";
-import { UpdateButton } from "./update-button";
 import { useActiveCategory } from "./use-active-category";
 
 interface IconRailProps {
@@ -48,7 +47,6 @@ export function IconRail({ user, collapsed, onExpand, onSearch }: IconRailProps)
             </motion.div>
           )}
         </AnimatePresence>
-        <UpdateButton />
         <ThemeToggle />
         <RailUserMenu user={user} />
       </div>

@@ -1,4 +1,4 @@
-import type { OrganizationView } from "@runelay/shared";
+import type { OrganizationView } from "@mcp-thisway/shared";
 import { useMutation } from "@tanstack/react-query";
 import { translate, translateError } from "@/lib/i18n";
 import { toast } from "@/lib/toast";

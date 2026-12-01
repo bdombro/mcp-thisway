@@ -21,7 +21,7 @@ test("unknown api routes return NOT_FOUND", async () => {
 
 test("non api routes fall back to the web index", async () => {
   const response = await call("/some/page");
-  expect(await response.text()).toContain("<title>runelay</title>");
+  expect(await response.text()).toContain("<title>mcp-thisway</title>");
 });
 
 test("session cookie and api key both authenticate", async () => {

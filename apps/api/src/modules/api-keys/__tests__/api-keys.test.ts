@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import type { ApiKeyView, AuditEventView, Page } from "@runelay/shared";
+import type { ApiKeyView, AuditEventView, Page } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import {
   deleteApiKeyRow,

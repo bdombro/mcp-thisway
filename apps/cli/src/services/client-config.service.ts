@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { attemptSync, type CreateSourceInput, type Result, sourceNameSchema } from "@runelay/shared";
-import { parseClientConfig } from "@runelay/shared/importers";
+import { attemptSync, type CreateSourceInput, type Result, sourceNameSchema } from "@mcp-thisway/shared";
+import { parseClientConfig } from "@mcp-thisway/shared/importers";
 import {
   CLIENT_AGENT_LABELS,
   CLIENT_CONFIG_FILES,

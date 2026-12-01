@@ -1,5 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
-import { updateProfileSchema } from "@runelay/shared";
+import { updateProfileSchema } from "@mcp-thisway/shared";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { organization } from "better-auth/plugins/organization";
@@ -18,10 +18,10 @@ import { ensurePersonalOrganization } from "@/modules/auth/repositories/membersh
 import { countUsers } from "@/modules/auth/repositories/user.repository";
 
 export const auth = betterAuth({
-  appName: "runelay",
+  appName: "mcp-thisway",
   baseURL: env.PUBLIC_URL,
   basePath: AUTH_BASE_PATH,
-  secret: env.RUNELAY_SECRET,
+  secret: env.MCP_THISWAY_SECRET,
   database: db,
   trustedOrigins: [env.PUBLIC_URL],
   emailAndPassword: { enabled: true },

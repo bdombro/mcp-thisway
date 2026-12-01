@@ -1,4 +1,4 @@
-import type { SourceView } from "@runelay/shared";
+import type { SourceView } from "@mcp-thisway/shared";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { ConnectorIcon } from "@/modules/catalog/components/connector-icon";

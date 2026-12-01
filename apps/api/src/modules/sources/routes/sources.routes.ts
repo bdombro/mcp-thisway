@@ -1,14 +1,16 @@
 import {
   addSourceAccountSchema,
+  callSourceToolSchema,
   createSourceSchema,
   detectSourceAuthSchema,
   importSourcesSchema,
   listSourcesSchema,
   ok,
   updateSourceSchema,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { Hono } from "hono";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";
+import { callSourceTool, listSourceTools } from "@/modules/connectors/services/connection.service";
 import { startLogin } from "@/modules/oauth/services/oauth.service";
 import { detectSourceAuth } from "@/modules/sources/services/auth-detection.service";
 import {
@@ -49,6 +51,20 @@ export const sourcesRoutes = new Hono<AppEnv>()
     const view = findSourceView({ organizationId: c.var.organizationId, name: c.req.param("name") });
     return respond(c, view.error || c.var.authMethod === "session" ? view : ok(redactView(view.data)));
   })
+  .get("/:name/tools", async (c) =>
+    respond(c, await listSourceTools({ organizationId: c.var.organizationId, name: c.req.param("name") })),
+  )
+  .post("/:name/tools/:tool/call", validate("json", callSourceToolSchema), async (c) =>
+    respond(
+      c,
+      await callSourceTool(
+        { organizationId: c.var.organizationId, apiKeyId: c.var.apiKeyId },
+        c.req.param("name"),
+        c.req.param("tool"),
+        c.req.valid("json").args,
+      ),
+    ),
+  )
   .patch("/:name", validate("json", updateSourceSchema), async (c) =>
     respond(
       c,

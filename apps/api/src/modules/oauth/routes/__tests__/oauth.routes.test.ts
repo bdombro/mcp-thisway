@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView } from "@runelay/shared";
+import type { OAuthStartView } from "@mcp-thisway/shared";
 import { createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import { completeLogin } from "@/modules/oauth/services/oauth.service";
 import { findSource, findSourceView } from "@/modules/sources/repositories/source.repository";
@@ -12,7 +12,7 @@ let server: FakeMcpServer;
 let restore: () => void;
 
 beforeAll(async () => {
-  restore = withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true);
+  restore = withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true);
   account = await signUp("OAuth Owner");
   server = startFakeMcp({ requireToken: true });
   await call("/v1/sources", {
@@ -50,7 +50,7 @@ test("callback without a code redirects with the provider error", async () => {
   const plain = await callback("state=guarded&error=access_denied");
   expect(plain.headers.get("location")).toBe("/connectors/guarded?oauth=done&oauth_error=access_denied");
   const bare = await callback("");
-  expect(bare.headers.get("location")).toBe("/connectors/?oauth=done&oauth_error=sem+code");
+  expect(bare.headers.get("location")).toBe("/connectors/?oauth=done&oauth_error=missing+code");
 });
 
 test("callback before login started reports the missing client", async () => {
@@ -100,7 +100,9 @@ test("start explains when the provider refuses to register this server", async (
   const response = await call("/v1/sources/allowlisted/oauth", { method: "POST", cookie: account.cookie });
   const { error } = await body(response);
   closed.stop();
-  expect(error?.message).toStartWith("allowlisted só libera login para apps aprovados");
+  expect(error?.message).toBe(
+    'MCP client refused: this host only allows known clients. Add a client ID under "Use my own OAuth client", or try Claude client compatibility mode.',
+  );
 });
 
 test("complete login refuses non mcp sources", async () => {

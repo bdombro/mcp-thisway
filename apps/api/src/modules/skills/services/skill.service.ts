@@ -8,8 +8,8 @@ import {
   type SkillView,
   type SkillWriteInput,
   type UpdateSkillInput,
-} from "@runelay/shared";
-import { splitFrontmatter } from "@runelay/shared/frontmatter";
+} from "@mcp-thisway/shared";
+import { splitFrontmatter } from "@mcp-thisway/shared/frontmatter";
 import {
   findSkill,
   insertSkill,
@@ -61,7 +61,7 @@ export const installSkillDocument = (
     body: body.trim(),
     files,
   });
-  if (!parsed.success) return fail("INVALID_INPUT", "The document does not produce a valid Runelay skill.");
+  if (!parsed.success) return fail("INVALID_INPUT", "The document does not produce a valid mcp-thisway skill.");
   return createSkill(organizationId, parsed.data);
 };
 

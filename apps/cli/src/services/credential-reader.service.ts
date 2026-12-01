@@ -47,7 +47,8 @@ export const scanFileCredentials = (useKeychain: boolean): CredentialScan => {
     ...fromFile(CODEX_CREDENTIALS_FILE, parseCodexCredentials),
     ...fromFile(CLAUDE_CREDENTIALS_FILE, parseClaudeCredentials),
   ];
-  if (!useKeychain && process.platform === "darwin") verboseNotes.push("Skipped the Keychain (RUNELAY_SKIP_KEYCHAIN).");
+  if (!useKeychain && process.platform === "darwin")
+    verboseNotes.push("Skipped the Keychain (MCP_THISWAY_SKIP_KEYCHAIN).");
   notes.push("Cursor stores its logins encrypted, so its accounts will ask you to sign in again.");
   return { credentials, notes, verboseNotes };
 };

@@ -35,5 +35,5 @@ test("treats local hostnames and private literals as private without dns", async
 
 test("resolves hostnames and checks every address", async () => {
   expect(await resolvesToPrivateAddress("localhost.")).toBe(true);
-  expect(await resolvesToPrivateAddress("runelay-test.invalid")).toBe(false);
+  expect(await resolvesToPrivateAddress("mcp-thisway-test.invalid")).toBe(false);
 });

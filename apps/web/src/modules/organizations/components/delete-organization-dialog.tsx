@@ -1,4 +1,4 @@
-import type { OrganizationView } from "@runelay/shared";
+import type { OrganizationView } from "@mcp-thisway/shared";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { Field } from "@/components/ui/form/field";

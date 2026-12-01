@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { SPONSOR_URL } from "@/constants/cli.constants";
 import { openBrowser } from "@/lib/browser";
 import { hyperlink, mark } from "@/lib/terminal";

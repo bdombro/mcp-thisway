@@ -1,5 +1,5 @@
 import { PlugSocketIcon } from "@hugeicons/core-free-icons";
-import type { SourcesSummaryView } from "@runelay/shared";
+import type { SourcesSummaryView } from "@mcp-thisway/shared";
 import { Link } from "@tanstack/react-router";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";

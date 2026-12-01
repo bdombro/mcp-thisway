@@ -1,4 +1,4 @@
-import type { Result } from "@runelay/shared";
+import type { Result, SourceMetaView } from "@mcp-thisway/shared";
 
 export type JsonSchema = Record<string, unknown>;
 
@@ -15,7 +15,13 @@ export interface Tool {
 }
 
 export interface Connection {
+  /** Negotiated upstream handshake details, when available. */
+  meta?: SourceMetaView;
+  /** Instructions supplied by the upstream server. */
+  instructions?: string;
+  /** Tools exposed by this connection. */
   tools: Tool[];
+  /** Releases the upstream connection. */
   close: () => Promise<void>;
 }
 

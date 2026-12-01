@@ -1,4 +1,4 @@
-import type { MemoryType } from "@runelay/shared";
+import type { MemoryType } from "@mcp-thisway/shared";
 
 export interface PinnedMemoryRow {
   slug: string;

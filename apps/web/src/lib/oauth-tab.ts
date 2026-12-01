@@ -1,17 +1,21 @@
+import { translate } from "./i18n";
 import { queryClient } from "./query-client";
 import { toast } from "./toast";
 
+/** Connector sign-in result delivered to the originating dashboard tab. */
 interface OAuthDone {
+  /** Name of the connection that started sign-in. */
   name: string;
+  /** Provider error when sign-in did not finish. */
   error?: string;
 }
 
-const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("runelay-oauth");
+const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("mcp-thisway-oauth");
 
 channel?.addEventListener("message", ({ data }: MessageEvent<OAuthDone>) => {
   queryClient.invalidateQueries();
-  if (data.error) toast(`O login de ${data.name} falhou: ${data.error}`, "error");
-  else toast(`${data.name} conectada.`);
+  if (data.error) toast(translate("sources.toasts.loginFailed", { name: data.name, error: data.error }), "error");
+  else toast(translate("sources.toasts.connected", { name: data.name }));
 });
 
 export const openPendingTab = () => {

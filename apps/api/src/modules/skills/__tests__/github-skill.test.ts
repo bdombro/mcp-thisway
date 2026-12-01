@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
-import type { GithubSkillCandidate, SkillView } from "@runelay/shared";
+import type { GithubSkillCandidate, SkillView } from "@mcp-thisway/shared";
 import { body, call, createApiKey, signUp, type TestAccount } from "../../../../test/helpers";
 
 const COMMIT = "a".repeat(40);

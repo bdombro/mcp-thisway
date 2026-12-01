@@ -1,6 +1,6 @@
 import { ArrowLeft02Icon, ArrowRight01Icon, PinIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { MemoryListItemView } from "@runelay/shared";
+import type { MemoryListItemView } from "@mcp-thisway/shared";
 import { Link } from "@tanstack/react-router";
 import { MaskedName } from "@/components/ui/display/masked-name";
 import { formatDate } from "@/lib/format";

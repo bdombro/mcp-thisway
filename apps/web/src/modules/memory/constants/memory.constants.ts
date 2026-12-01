@@ -1,4 +1,4 @@
-import type { MemoryType } from "@runelay/shared";
+import type { MemoryType } from "@mcp-thisway/shared";
 import type { MessageKey } from "@/lib/i18n";
 
 export const MEMORY_TYPE_LABEL: Record<MemoryType, MessageKey> = {

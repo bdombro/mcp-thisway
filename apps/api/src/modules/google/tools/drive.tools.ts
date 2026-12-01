@@ -1,4 +1,4 @@
-import { fail, ok } from "@runelay/shared";
+import { fail, ok } from "@mcp-thisway/shared";
 import { z } from "zod";
 import {
   DRIVE_READ_DEFAULT_BYTES,
@@ -16,7 +16,7 @@ const FOLDER_MIME = "application/vnd.google-apps.folder";
 const GOOGLE_APPS_PREFIX = "application/vnd.google-apps.";
 
 const SCOPE_NOTE =
-  "With the default drive.file scope it only reaches files runelay created; a connection with its own OAuth client and the drive scope reaches the whole Drive.";
+  "With the default drive.file scope it only reaches files mcp-thisway created; a connection with its own OAuth client and the drive scope reaches the whole Drive.";
 
 const DEFAULT_EXPORTS: Record<string, string> = {
   [`${GOOGLE_APPS_PREFIX}document`]: "text/plain",
@@ -81,7 +81,7 @@ export const driveTools = [
       parentId: z.string().min(1).optional().describe("Folder id. Defaults to My Drive's root."),
     }),
     run: (api, { name, content, mimeType, encoding, parentId }) => {
-      const boundary = `runelay_${crypto.randomUUID()}`;
+      const boundary = `mcp_thisway_${crypto.randomUUID()}`;
       const metadata = { name, mimeType, ...(parentId ? { parents: [parentId] } : {}) };
       return api({
         url: GOOGLE_API.driveUpload,
@@ -141,12 +141,12 @@ export const driveTools = [
       const isGoogleApp = mimeType.startsWith(GOOGLE_APPS_PREFIX);
       const format = exportMimeType ?? (isGoogleApp ? DEFAULT_EXPORTS[mimeType] : undefined);
       if (isGoogleApp && !format) {
-        return fail("INVALID_INPUT", `${mimeType} não tem formato padrão de exportação. Envie exportMimeType.`);
+        return fail("INVALID_INPUT", `${mimeType} has no default export format. Send exportMimeType.`);
       }
       if (!isGoogleApp && Number(size ?? 0) > maxBytes) {
         return fail(
           "INVALID_INPUT",
-          `${name} tem ${size} bytes, mais que maxBytes (${maxBytes}). Use drive_download_link para baixar.`,
+          `${name} is ${size} bytes, exceeding maxBytes (${maxBytes}). Use drive_download_link to download it.`,
         );
       }
       const content = await api<GoogleRawResponse>(
@@ -157,7 +157,7 @@ export const driveTools = [
       if (content.error) return content;
       const { bytes } = content.data;
       if (bytes.byteLength > maxBytes) {
-        return fail("INVALID_INPUT", `${name} passou de maxBytes (${maxBytes}) ao exportar. Aumente maxBytes.`);
+        return fail("INVALID_INPUT", `${name} exceeded maxBytes (${maxBytes}) during export. Increase maxBytes.`);
       }
       const type = format ?? mimeType;
       const text = TEXT_TYPES.test(type);
@@ -182,7 +182,7 @@ export const driveTools = [
       if (meta.data.mimeType.startsWith(GOOGLE_APPS_PREFIX)) {
         return fail(
           "INVALID_INPUT",
-          "Docs, Sheets e Slides não baixam direto: use drive_read_file com exportMimeType.",
+          "Docs, Sheets and Slides cannot be downloaded directly: use drive_read_file with exportMimeType.",
         );
       }
       const { url, expiresAt } = signDriveLink(key, fileId);
@@ -212,7 +212,7 @@ export const driveTools = [
         raw: true,
       });
       if (started.error) return started;
-      if (!started.data.location) return fail("TOOL_FAILED", "Google não devolveu o endereço de envio.");
+      if (!started.data.location) return fail("TOOL_FAILED", "Google did not return an upload URL.");
       return ok({ uploadUrl: started.data.location, method: "PUT", contentType: mimeType });
     },
   }),
@@ -246,7 +246,7 @@ export const driveTools = [
       .refine(
         ({ name, description, addParentId, removeParentId, trashed }) =>
           [name, description, addParentId, removeParentId, trashed].some((value) => value !== undefined),
-        "Envie pelo menos uma mudança",
+        "Send at least one change",
       ),
     run: (api, { fileId, name, description, addParentId, removeParentId, trashed }) =>
       api({

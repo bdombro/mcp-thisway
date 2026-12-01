@@ -7,7 +7,7 @@ import {
   ok,
   type Result,
   type UpdateMemoryInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { searchContext } from "@/modules/context/services/context.service";
 import { SIMILAR_HINT, SIMILAR_LIMIT, SIMILAR_TOKEN } from "@/modules/memories/constants/memory.constants";
 import {

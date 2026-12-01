@@ -1,4 +1,4 @@
-import type { AppError } from "@runelay/shared";
+import type { AppError } from "@mcp-thisway/shared";
 import {
   CLEAR_LINE,
   HIDE_CURSOR,
@@ -201,7 +201,7 @@ export const describeError = (
   return {
     what: error.message,
     why: hint.why,
-    fix: error.code === "INVALID_INPUT" && command ? `runelay ${command} --help` : hint.fix,
+    fix: error.code === "INVALID_INPUT" && command ? `mcp-thisway ${command} --help` : hint.fix,
   };
 };
 

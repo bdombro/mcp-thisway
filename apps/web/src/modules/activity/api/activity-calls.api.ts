@@ -1,4 +1,4 @@
-import type { ActivityCallView, Page } from "@runelay/shared";
+import type { ActivityCallView, Page } from "@mcp-thisway/shared";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 

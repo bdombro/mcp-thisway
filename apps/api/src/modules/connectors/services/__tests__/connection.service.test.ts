@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
-import { ok } from "@runelay/shared";
+import { ok } from "@mcp-thisway/shared";
 import * as openapiClient from "@/modules/connectors/clients/openapi.client";
 import {
   connectSource,
   disconnectSource,
   findTool,
   listLiveTools,
+  listSourceTools,
 } from "@/modules/connectors/services/connection.service";
 import { updateEnabled, upsertSource } from "@/modules/sources/repositories/source.repository";
 import { signUp, type TestAccount } from "../../../../../test/helpers";
@@ -19,7 +20,7 @@ let restore: () => void;
 const key = (name: string) => ({ organizationId: account.organizationId, name });
 
 beforeAll(async () => {
-  restore = withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true);
+  restore = withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true);
   account = await signUp("Connections");
   server = startFakeMcp();
   locked = startFakeMcp({ requireToken: true });
@@ -69,6 +70,32 @@ test("rejects names without a source prefix", async () => {
 test("reports unknown tools on a live source", async () => {
   const result = await findTool(account.organizationId, "remote.missing");
   expect(result.error?.message).toContain("remote.missing");
+});
+
+test("lists connector details after opening a fresh connection to a saved source", async () => {
+  upsertSource(account.organizationId, {
+    name: "fresh",
+    config: { kind: "mcp", url: server.mcpUrl, headers: {} },
+  });
+  try {
+    const result = await listSourceTools(key("fresh"));
+    expect(result.data).toMatchObject({
+      meta: { transport: "streamable-http" },
+      tools: [{ fullName: "fresh.echo" }],
+    });
+  } finally {
+    await disconnectSource(key("fresh"));
+    updateEnabled(key("fresh"), false);
+  }
+});
+
+test("lists no tools when opening a saved source fails", async () => {
+  upsertSource(account.organizationId, {
+    name: "unreachable",
+    config: { kind: "mcp", url: closedUrl(), headers: {} },
+  });
+  const result = await listSourceTools(key("unreachable"));
+  expect(result.data).toEqual({ meta: null, instructions: null, tools: [] });
 });
 
 test("fails when the source cannot connect", async () => {

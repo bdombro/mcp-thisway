@@ -1,5 +1,5 @@
 import { Alert02Icon } from "@hugeicons/core-free-icons";
-import type { ActivitySummaryView } from "@runelay/shared";
+import type { ActivitySummaryView } from "@mcp-thisway/shared";
 import { formatPercent } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import type { GoogleConfig } from "@runelay/shared";
+import type { GoogleConfig } from "@mcp-thisway/shared";
 import { GOOGLE_BASE_SCOPES, GOOGLE_SERVICE_SCOPES } from "@/modules/google/constants/google.constants";
 import {
   buildGoogleAuthorizationUrl,
@@ -101,7 +101,7 @@ test("start returns no url when every scope is already granted", () => {
 });
 
 test("the client id can be overridden by env", () => {
-  const restoreEnv = withEnv("RUNELAY_GOOGLE_CLIENT_ID", "custom.apps.googleusercontent.com");
+  const restoreEnv = withEnv("MCP_THISWAY_GOOGLE_CLIENT_ID", "custom.apps.googleusercontent.com");
   try {
     expect(googleClientId()).toBe("custom.apps.googleusercontent.com");
   } finally {
@@ -171,18 +171,20 @@ test("a broken or unreachable userinfo still completes the login without a profi
 
 test("a rejected code reports Google's message", async () => {
   const result = await completeGoogleLogin(key(), "wrong");
-  expect(result.error).toMatchObject({ code: "OAUTH_FAILED", message: "O Google recusou o login: Bad Request" });
+  expect(result.error).toMatchObject({ code: "OAUTH_FAILED", message: "Google rejected the sign-in: Bad Request" });
   google.tokenReply = () => ({ status: 502, text: "bad gateway" });
-  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe("O Google recusou o login: HTTP 502");
+  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe("Google rejected the sign-in: HTTP 502");
   google.tokenReply = () => ({ status: 400, body: { error: "invalid_request" } });
-  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe("O Google recusou o login: invalid_request");
+  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe(
+    "Google rejected the sign-in: invalid_request",
+  );
   expect((await completeGoogleLogin({ organizationId: account.organizationId, name: "nope" }, "x")).error?.code).toBe(
     "SOURCE_NOT_FOUND",
   );
 });
 
 test("an unreachable broker fails the exchange", async () => {
-  const restoreBroker = withEnv("RUNELAY_OAUTH_BROKER_URL", "http://127.0.0.1:1");
+  const restoreBroker = withEnv("MCP_THISWAY_OAUTH_BROKER_URL", "http://127.0.0.1:1");
   try {
     expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error?.code).toBe("OAUTH_FAILED");
   } finally {
@@ -257,7 +259,7 @@ test("other refresh failures do not drop the tokens", async () => {
 test("missing tokens or refresh token need a new login", async () => {
   expect((await getGoogleAccessToken(key())).error?.code).toBe("NEEDS_AUTH");
   updateOAuth(key(), { tokens: { access_token: "stale", token_type: "Bearer" }, google: { scopes: [], expiresAt: 1 } });
-  expect((await getGoogleAccessToken(key())).error?.message).toBe("O acesso ao Google expirou. Conecte de novo.");
+  expect((await getGoogleAccessToken(key())).error?.message).toBe("Google access expired. Connect again.");
   expect((await getGoogleAccessToken({ organizationId: account.organizationId, name: "nope" })).error?.code).toBe(
     "SOURCE_NOT_FOUND",
   );

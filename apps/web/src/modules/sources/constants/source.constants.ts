@@ -1,5 +1,5 @@
 import { ApiIcon, ComputerTerminal01Icon } from "@hugeicons/core-free-icons";
-import type { GoogleService, SourceKind, SourceStatus } from "@runelay/shared";
+import type { GoogleService, SourceKind, SourceStatus } from "@mcp-thisway/shared";
 import type { MessageKey } from "@/lib/i18n";
 import type { DraftKind } from "@/modules/sources/schemas/source-draft.schema";
 
@@ -47,3 +47,6 @@ export const GOOGLE_SERVICE_LABEL: Record<GoogleService, MessageKey> = {
 };
 
 export const OAUTH_CALLBACK_PATH = "/v1/oauth/callback";
+
+/** Redirect URI for OAuth clients configured for Claude compatibility. */
+export const CLAUDE_COMPAT_CALLBACK_URL = "http://localhost:3118/callback";

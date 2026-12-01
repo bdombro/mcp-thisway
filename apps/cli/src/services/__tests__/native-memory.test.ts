@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-native-memory-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "mcp-thisway-native-memory-"));
+process.env.MCP_THISWAY_HOME = home;
 
 const { manualMemoryStepsFor, nativeMemoryTargetsFor } = await import("../../constants/agent-memory.constants");
 const { disableNativeMemory, inspectNativeMemory, installedManualSteps } = await import("../native-memory.service");
@@ -44,14 +44,14 @@ test("claude: leaves invalid JSON untouched", () => {
   expect(readFileSync(file, "utf8")).toBe("{ broken");
 });
 
-test("grok: turns off memory and memory_v2 and keeps the runelay server", () => {
+test("grok: turns off memory and memory_v2 and keeps the mcp-thisway server", () => {
   mkdirSync(join(root, ".grok"));
   const file = join(root, ".grok", "config.toml");
-  writeFileSync(file, '[mcp_servers.runelay]\nurl = "https://x/v1/mcp"\n\n[memory_v2]\nenabled = true\n');
+  writeFileSync(file, '[mcp_servers.mcp-thisway]\nurl = "https://x/v1/mcp"\n\n[memory_v2]\nenabled = true\n');
   expect(outcomeOf("Grok", inspectNativeMemory(targets))?.data).toEqual(["memory.enabled", "memory_v2.enabled"]);
   expect(outcomeOf("Grok")?.data).toEqual(["memory.enabled", "memory_v2.enabled"]);
   const content = readFileSync(file, "utf8");
-  expect(content).toContain('[mcp_servers.runelay]\nurl = "https://x/v1/mcp"');
+  expect(content).toContain('[mcp_servers.mcp-thisway]\nurl = "https://x/v1/mcp"');
   expect(content).toContain("[memory_v2]\nenabled = false");
   expect(content).toContain("[memory]\nenabled = false");
   expect(outcomeOf("Grok")?.data).toEqual([]);

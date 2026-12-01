@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
-import { type CreateSourceInput, ok, type Result } from "@runelay/shared";
-import { parseClientConfig } from "@runelay/shared/importers";
+import { type CreateSourceInput, ok, type Result } from "@mcp-thisway/shared";
+import { parseClientConfig } from "@mcp-thisway/shared/importers";
 import { CLIENT_CONFIG_FILES } from "@/constants/clients.constants";
 import { hyperlink } from "@/lib/terminal";
 import { formatRow, startStep } from "@/lib/ui";
 import { resolveConnection } from "@/services/config.service";
-import { pushSources } from "@/services/runelay-api.service";
+import { pushSources } from "@/services/mcp-thisway-api.service";
 
 export const importCommand = async (): Promise<Result<null>> => {
   const connection = resolveConnection();

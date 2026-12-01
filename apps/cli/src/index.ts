@@ -1,4 +1,4 @@
-import type { AppError, Result } from "@runelay/shared";
+import type { AppError, Result } from "@mcp-thisway/shared";
 import type { ErrorHint } from "@/constants/ui.constants";
 import packageJson from "../package.json";
 

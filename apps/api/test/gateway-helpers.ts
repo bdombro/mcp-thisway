@@ -83,12 +83,22 @@ export const startMcpUpstream = () => {
         await createUpstreamServer().connect(transport);
         return transport.handleRequest(request);
       }
-      if (url.pathname === "/locked") return new Response("unauthorized", { status: 401 });
+      if (url.pathname === "/locked") {
+        return new Response(
+          JSON.stringify({
+            error: "invalid_token",
+            error_description: "Authentication required: the token is invalid or has expired.",
+          }),
+          { status: 401 },
+        );
+      }
       if (url.pathname === "/sse-locked") {
         return request.method === "GET"
           ? new Response("unauthorized", { status: 401 })
           : new Response("method not allowed", { status: 405 });
       }
+      if (url.pathname === "/invalid-client") return json({ error: "invalid_client" }, 401);
+      if (url.pathname === "/forbidden") return new Response("Forbidden", { status: 403 });
       if (url.pathname === "/.well-known/oauth-authorization-server") return json(authorizationServer(url.origin));
       if (url.pathname === "/register" && request.method === "POST") {
         const metadata = (await request.json()) as Record<string, unknown>;

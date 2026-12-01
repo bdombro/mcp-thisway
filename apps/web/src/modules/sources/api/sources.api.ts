@@ -6,9 +6,10 @@ import type {
   SourceAuthDetectionView,
   SourceStatus,
   SourcesSummaryView,
+  SourceToolsView,
   SourceView,
   UpdateSourceInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 
@@ -34,6 +35,13 @@ export const sourceQuery = (name: string) =>
   queryOptions({
     queryKey: ["sources", name],
     queryFn: () => api.get<SourceView>(`/sources/${encodeURIComponent(name)}`),
+  });
+
+/** Fetches the MCP handshake and tools exposed by a connection. */
+export const sourceToolsQuery = (name: string) =>
+  queryOptions({
+    queryKey: ["sources", name, "tools"],
+    queryFn: () => api.get<SourceToolsView>(`/sources/${encodeURIComponent(name)}/tools`),
   });
 
 export const sourceAuthQuery = (url: string) =>

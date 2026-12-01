@@ -1,8 +1,8 @@
-import type { ImportedMemoryInput, ImportedSkillInput, ImportResultView, Result } from "@runelay/shared";
-import { ok } from "@runelay/shared";
+import type { ImportedMemoryInput, ImportedSkillInput, ImportResultView, Result } from "@mcp-thisway/shared";
+import { ok } from "@mcp-thisway/shared";
 import { MEMORY_BATCH_SIZE, SKILL_BATCH_SIZE } from "@/constants/context.constants";
 import { chunk } from "@/lib/chunk";
-import { pushMemories, pushSkills } from "@/services/runelay-api.service";
+import { pushMemories, pushSkills } from "@/services/mcp-thisway-api.service";
 import type { Connection } from "@/types/config.types";
 
 type PushedBatch = Partial<ImportResultView>;

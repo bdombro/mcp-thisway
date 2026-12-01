@@ -1,0 +1,34 @@
+#!/usr/bin/env bun
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const [org, ...extra] = process.argv.slice(2);
+if ((org !== "sqsp" && org !== "bdombro") || extra.length) {
+  console.error("Usage: mcp-thisway-mcp-add <sqsp|bdombro>");
+  process.exit(1);
+}
+
+const path = join(process.cwd(), ".mcp.json");
+let content;
+try {
+  content = readFileSync(path, "utf8");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+
+const config = content === undefined ? {} : JSON.parse(content);
+if (!config || typeof config !== "object" || Array.isArray(config)) {
+  throw new Error(".mcp.json must contain a JSON object");
+}
+if (config.mcpServers === undefined) config.mcpServers = {};
+if (!config.mcpServers || typeof config.mcpServers !== "object" || Array.isArray(config.mcpServers)) {
+  throw new Error(".mcp.json mcpServers must be a JSON object");
+}
+config.mcpServers["mcp-thisway"] = {
+  type: "http",
+  url: "http://localhost:4312/v1/mcp",
+  headers: { Authorization: `Bearer \${MCP_THISWAY_ORG_${org.toUpperCase()}}` },
+};
+writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
+console.log(`Updated .mcp.json for ${org}`);

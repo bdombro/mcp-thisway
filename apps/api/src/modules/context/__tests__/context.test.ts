@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
-import type { ContextBriefView, ContextHitView } from "@runelay/shared";
+import type { ContextBriefView, ContextHitView } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import { BRIEF_MAX_CHARS, BRIEF_TRUNCATED, PINNED_TRUNCATED } from "@/modules/context/constants/context.constants";
 import { buildBrief, pinnedInstructions, searchContext } from "@/modules/context/services/context.service";

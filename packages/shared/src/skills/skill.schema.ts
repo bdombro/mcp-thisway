@@ -7,7 +7,7 @@ export const skillSlugSchema = z
   .trim()
   .min(1)
   .max(120)
-  .regex(/^[a-z0-9]+(?:[-:][a-z0-9]+)*$/, "Use letras minúsculas, números, hífen ou dois-pontos");
+  .regex(/^[a-z0-9]+(?:[-:][a-z0-9]+)*$/, "Use lowercase letters, numbers, hyphens or colons");
 
 export const skillFileSchema = z.object({
   path: z
@@ -15,7 +15,7 @@ export const skillFileSchema = z.object({
     .trim()
     .min(1)
     .max(300)
-    .refine((path) => !path.startsWith("/") && !path.split("/").includes(".."), "Caminho inválido"),
+    .refine((path) => !path.startsWith("/") && !path.split("/").includes(".."), "Invalid path"),
   content: z.string().max(500_000),
 });
 
@@ -51,7 +51,7 @@ export const createSkillSchema = z.object({
 export const updateSkillSchema = z
   .object(skillFields)
   .partial()
-  .refine((body) => Object.keys(body).length > 0, "Envie ao menos um campo");
+  .refine((body) => Object.keys(body).length > 0, "Send at least one field");
 
 export const listSkillsSchema = paginationSchema.extend({
   query: z.string().trim().max(200).optional(),

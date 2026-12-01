@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import type { ImportView, OAuthStartView, SourcesSummaryView, SourceView } from "@runelay/shared";
+import type { ImportView, OAuthStartView, SourcesSummaryView, SourceToolsView, SourceView } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import { scopesFor } from "@/modules/google/utils/google-scopes";
 import { findSource, updateOAuth } from "@/modules/sources/repositories/source.repository";
@@ -20,10 +20,10 @@ let locked: FakeMcpServer;
 const restores: (() => void)[] = [];
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
   account = await signUp("Sources Owner");
   apiKey = (await createApiKey(account, "sources")).key;
-  open = startFakeMcp();
+  open = startFakeMcp({ instructions: "Always echo clearly." });
   locked = startFakeMcp({ requireToken: true });
 });
 
@@ -122,22 +122,22 @@ describe("policy", () => {
   });
 
   test("refuses stdio sources from api keys even with the flag on", async () => {
-    const restore = withEnv("RUNELAY_ENABLE_STDIO", true);
+    const restore = withEnv("MCP_THISWAY_ENABLE_STDIO", true);
     try {
       const response = await create("cmd", { kind: "stdio", command: "echo" }, { bearer: apiKey });
       expect(response.status).toBe(403);
-      expect((await body(response)).error?.message).toContain("owner ou admin");
+      expect((await body(response)).error?.message).toContain("owner or admin");
     } finally {
       restore();
     }
   });
 
   test("lets the owner create a stdio source and redacts its env for api keys", async () => {
-    const restore = withEnv("RUNELAY_ENABLE_STDIO", true);
+    const restore = withEnv("MCP_THISWAY_ENABLE_STDIO", true);
     try {
       const response = await create("cmd_local", {
         kind: "stdio",
-        command: "runelay-command-that-does-not-exist",
+        command: "mcp-thisway-command-that-does-not-exist",
         env: { SECRET: "value" },
       });
       expect(response.status).toBe(201);
@@ -151,11 +151,13 @@ describe("policy", () => {
   });
 
   test("refuses private urls when they are not allowed", async () => {
-    const restore = withEnv("RUNELAY_ALLOW_PRIVATE_URLS", false);
+    const restore = withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", false);
     try {
       const response = await create("private", { kind: "mcp", url: "http://127.0.0.1:9/mcp" });
       expect(response.status).toBe(403);
-      expect((await body(response)).error?.message).toContain("rede interna");
+      expect((await body(response)).error?.message).toBe(
+        "127.0.0.1 resolves to a private network address. Allow it with MCP_THISWAY_ALLOW_PRIVATE_URLS=true.",
+      );
     } finally {
       restore();
     }
@@ -428,5 +430,87 @@ describe("additional accounts", () => {
     });
     expect(response.status).toBe(status);
     expect((await body(response)).error?.code).toBe(code);
+  });
+});
+
+describe("source tools", () => {
+  test("lists live tools with schemas, meta and server instructions for connected mcp and openapi sources", async () => {
+    const mcp = await call("/v1/sources/open_mcp/tools", { cookie: account.cookie });
+    expect(mcp.status).toBe(200);
+    const mcpBody = await body<SourceToolsView>(mcp);
+    expect(mcpBody.data.meta).toMatchObject({
+      protocolVersion: expect.any(String),
+      transport: "streamable-http",
+      serverName: "fake",
+      serverVersion: "1.0.0",
+      capabilities: expect.arrayContaining(["tools"]),
+    });
+    expect(mcpBody.data.instructions).toBe("Always echo clearly.");
+    expect(mcpBody.data.tools).toHaveLength(1);
+    expect(mcpBody.data.tools[0]).toMatchObject({
+      name: "echo",
+      fullName: "open_mcp.echo",
+      description: expect.any(String),
+      inputSchema: expect.any(Object),
+    });
+
+    const openapi = await call("/v1/sources/inline_api/tools", { cookie: account.cookie });
+    expect(openapi.status).toBe(200);
+    const openapiBody = await body<SourceToolsView>(openapi);
+    expect(openapiBody.data.meta).toBeNull();
+    expect(openapiBody.data.instructions).toBeNull();
+    expect(openapiBody.data.tools).toHaveLength(1);
+    expect(openapiBody.data.tools[0]?.fullName).toStartWith("inline_api.");
+  });
+
+  test("returns an empty list for needs_auth and paused sources", async () => {
+    const lockedTools = await body<SourceToolsView>(
+      await call("/v1/sources/locked_mcp/tools", { cookie: account.cookie }),
+    );
+    expect(lockedTools.data).toEqual({ meta: null, instructions: null, tools: [] });
+
+    const pausedTools = await body<SourceToolsView>(
+      await call("/v1/sources/rename_paused/tools", { cookie: account.cookie }),
+    );
+    expect(pausedTools.data).toEqual({ meta: null, instructions: null, tools: [] });
+  });
+
+  test("returns 404 when listing tools for an unknown source", async () => {
+    const response = await call("/v1/sources/missing/tools", { cookie: account.cookie });
+    expect(response.status).toBe(404);
+    expect((await body(response)).error?.code).toBe("SOURCE_NOT_FOUND");
+  });
+
+  test("calls a connected mcp tool, records activity, and rejects missing or paused tools", async () => {
+    const okRes = await call("/v1/sources/open_mcp/tools/echo/call", {
+      method: "POST",
+      bearer: apiKey,
+      json: { args: { text: "hello cli" } },
+    });
+    expect(okRes.status).toBe(200);
+    expect(await body(okRes)).toEqual({ data: "hello cli", error: null });
+
+    const missingTool = await call("/v1/sources/open_mcp/tools/nope/call", {
+      method: "POST",
+      bearer: apiKey,
+      json: { args: {} },
+    });
+    expect(missingTool.status).toBe(404);
+    expect((await body(missingTool)).error?.code).toBe("TOOL_NOT_FOUND");
+
+    const pausedCall = await call("/v1/sources/rename_paused/tools/echo/call", {
+      method: "POST",
+      bearer: apiKey,
+      json: { args: {} },
+    });
+    expect(pausedCall.status).toBe(502);
+    expect((await body(pausedCall)).error?.code).toBe("CONNECTION_FAILED");
+
+    const logged = db
+      .query<{ total: number }, [string]>(
+        "SELECT COUNT(*) AS total FROM tool_calls WHERE organization_id = ? AND source = 'open_mcp' AND tool = 'echo'",
+      )
+      .get(account.organizationId);
+    expect(logged?.total).toBe(1);
   });
 });

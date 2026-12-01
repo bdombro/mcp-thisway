@@ -1,4 +1,4 @@
-import type { CatalogConnectorView } from "@runelay/shared";
+import type { CatalogConnectorView } from "@mcp-thisway/shared";
 import { useIsMutating } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";

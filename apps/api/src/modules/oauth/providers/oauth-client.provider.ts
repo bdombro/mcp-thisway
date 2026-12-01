@@ -3,6 +3,7 @@ import { env } from "@/config/env";
 import {
   AUTHORIZATION_HOSTS_WITHOUT_RESOURCE,
   AUTHORIZATION_PARAMS_BY_HOST,
+  CLAUDE_COMPAT_CALLBACK_URL,
   OAUTH_CALLBACK_PATH,
   OAUTH_CLIENT_NAME,
   TOKEN_URLS_WITHOUT_RESOURCE,
@@ -74,13 +75,22 @@ export const createOAuthProvider = (
   onRedirect?: (url: URL) => void,
   { relay = false } = {},
 ): OAuthClientProvider => {
-  const oauth = () => findSource(key).data?.oauth;
+  const source = () => findSource(key).data;
+  const oauth = () => source()?.oauth;
   const save = (patch: Partial<OAuthState>) => {
     updateOAuth(key, patch);
   };
+  const config = source()?.config;
+  const compat = config?.kind === "mcp" && Boolean(config.claudeCompat);
   const broker = oauth()?.broker;
-  const relayed = !broker && !oauth()?.customClient && (relay || isRelayClient(oauth()));
-  const callbackUrl = broker ? brokerCallbackUrl(broker.provider) : relayed ? relayCallbackUrl() : redirectUrl;
+  const relayed = !compat && !broker && !oauth()?.customClient && (relay || isRelayClient(oauth()));
+  const callbackUrl = compat
+    ? CLAUDE_COMPAT_CALLBACK_URL
+    : broker
+      ? brokerCallbackUrl(broker.provider)
+      : relayed
+        ? relayCallbackUrl()
+        : redirectUrl;
   return {
     redirectUrl: callbackUrl,
     clientMetadataUrl: relayed ? httpsClientMetadataUrl() : undefined,

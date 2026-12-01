@@ -8,14 +8,14 @@ import {
   type Result,
   SKILL_DOCUMENT_LIMIT,
   skillDocumentFilenameSchema,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { printJson, wantsJson } from "@/lib/json-output";
 import { runMenu } from "@/lib/menu";
 import { interactive } from "@/lib/terminal";
 import { resolveConnection } from "@/services/config.service";
-import { discoverGithubSkills, installGithubSkill, uploadSkill } from "@/services/runelay-api.service";
+import { discoverGithubSkills, installGithubSkill, uploadSkill } from "@/services/mcp-thisway-api.service";
 
-const USAGE = "Usage: runelay skills add <owner/repo, URL or .md/.txt file> [--skill <name or path> | --list]";
+const USAGE = "Usage: mcp-thisway skills add <owner/repo, URL or .md/.txt file> [--skill <name or path> | --list]";
 
 export const skillsCommand = async ([action, ...args]: string[]): Promise<Result<null>> => {
   const parsed = attemptSync(
@@ -86,5 +86,5 @@ const printInstalled = (
   args: string[],
 ) => {
   if (wantsJson(args)) printJson({ ok: true, skill: { name, slug, fileCount } });
-  else console.log(`Added ${stripVTControlCharacters(name).replace(/\s+/g, " ")} (${slug}) to Runelay.`);
+  else console.log(`Added ${stripVTControlCharacters(name).replace(/\s+/g, " ")} (${slug}) to mcp-thisway.`);
 };

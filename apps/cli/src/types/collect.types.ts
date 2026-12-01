@@ -1,4 +1,4 @@
-import type { ImportedMemoryInput, ImportedSkillInput } from "@runelay/shared";
+import type { ImportedMemoryInput, ImportedSkillInput } from "@mcp-thisway/shared";
 
 export interface CollectLine {
   agent: string;

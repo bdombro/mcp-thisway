@@ -1,4 +1,4 @@
-import type { ActivitySummaryView, SourcesSummaryView } from "@runelay/shared";
+import type { ActivitySummaryView, SourcesSummaryView } from "@mcp-thisway/shared";
 import { StaggerIn } from "@/components/layout/stagger-in";
 import { StaggerItem } from "@/components/layout/stagger-item";
 import { CallsWidget } from "./calls-widget";

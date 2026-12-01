@@ -1,4 +1,4 @@
-import type { SourceView } from "@runelay/shared";
+import type { SourceView } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/action/button";
@@ -27,6 +27,7 @@ export function GoogleOAuthClientForm({ source }: GoogleOAuthClientFormProps) {
     onSuccess: (updated) => {
       queryClient.setQueryData(["sources", source.name], updated);
       queryClient.invalidateQueries({ queryKey: sourcesQuery.queryKey });
+      queryClient.invalidateQueries({ queryKey: ["sources", source.name, "tools"] });
       setDraft((current) => ({ ...current, oauthClientSecret: "" }));
       toast(translate("sources.google.ownClientSaved"), "info");
     },

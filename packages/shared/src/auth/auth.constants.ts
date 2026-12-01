@@ -1,4 +1,4 @@
-export const SETUP_TOKEN_HEADER = "x-runelay-setup-token";
+export const SETUP_TOKEN_HEADER = "x-mcp-thisway-setup-token";
 
 export const PROFILE_IMAGE_MAX_LENGTH = 400_000;
 

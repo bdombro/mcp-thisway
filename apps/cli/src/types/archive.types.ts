@@ -1,4 +1,4 @@
-import type { CreateMemoryInput } from "@runelay/shared";
+import type { CreateMemoryInput } from "@mcp-thisway/shared";
 
 export interface ArchiveRequest {
   sent: Pick<CreateMemoryInput, "slug" | "body">[];

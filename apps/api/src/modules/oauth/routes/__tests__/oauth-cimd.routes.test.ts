@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView } from "@runelay/shared";
+import type { OAuthStartView } from "@mcp-thisway/shared";
 import { createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import { encodeBrokerState } from "@/modules/oauth/utils/oauth-broker";
 import { findSource, findSourceView } from "@/modules/sources/repositories/source.repository";
 import { body, call, signUp, type TestAccount } from "../../../../../test/helpers";
 import { type FakeMcpServer, GOOD_CODE, startFakeMcp, withEnv } from "../../../../../test/sources-helpers";
 
-const BROKER_URL = "https://auth.runelay.test";
+const BROKER_URL = "https://auth.mcp-thisway.test";
 const RELAY_CALLBACK = `${BROKER_URL}/mcp/callback`;
 const CLIENT_METADATA_URL = `${BROKER_URL}/mcp/client.json`;
 const DIRECT_CALLBACK = "http://localhost:4312/v1/oauth/callback";
@@ -31,8 +31,8 @@ const registrations = (server: FakeMcpServer) =>
 const key = (name: string) => ({ organizationId: account.organizationId, name });
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
-  restores.push(withEnv("RUNELAY_OAUTH_BROKER_URL", BROKER_URL));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_OAUTH_BROKER_URL", BROKER_URL));
   account = await signUp("Cimd Owner");
   lockedCimd = startFakeMcp({ requireToken: true, allowedRedirectUris: [], authorizationServer: CIMD });
   openCimd = startFakeMcp({ requireToken: true, authorizationServer: CIMD });
@@ -104,7 +104,7 @@ test("servers that accept the instance redirect keep dynamic registration even w
 });
 
 test("a non-https broker never offers a metadata document", () => {
-  const restore = withEnv("RUNELAY_OAUTH_BROKER_URL", "http://127.0.0.1:9");
+  const restore = withEnv("MCP_THISWAY_OAUTH_BROKER_URL", "http://127.0.0.1:9");
   try {
     const provider = createOAuthProvider(key("linear"), undefined, { relay: true });
     expect(provider.redirectUrl).toBe("http://127.0.0.1:9/mcp/callback");

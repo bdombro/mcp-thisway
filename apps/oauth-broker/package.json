@@ -1,5 +1,5 @@
 {
-  "name": "@runelay/oauth-broker",
+  "name": "@mcp-thisway/oauth-broker",
   "version": "0.6.12",
   "private": true,
   "type": "module",

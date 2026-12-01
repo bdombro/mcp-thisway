@@ -1,4 +1,4 @@
-import type { CatalogConnectorView, CatalogSectionView, GoogleService } from "@runelay/shared";
+import type { CatalogConnectorView, CatalogSectionView, GoogleService } from "@mcp-thisway/shared";
 import type { OAuthBroker } from "@/modules/oauth/types/oauth.types";
 
 export type CatalogEntry = Omit<

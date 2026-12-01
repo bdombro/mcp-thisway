@@ -1,4 +1,4 @@
-import type { ApiKeyView } from "@runelay/shared";
+import type { ApiKeyView } from "@mcp-thisway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { UI_SPRING } from "@/components/ui/display/spring";
 import { useT } from "@/lib/i18n";

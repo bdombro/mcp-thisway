@@ -1,4 +1,4 @@
-import { activityCallsSchema, activityRangeSchema, toolSearchSchema } from "@runelay/shared";
+import { activityCallsSchema, activityRangeSchema, toolSearchSchema } from "@mcp-thisway/shared";
 import { Hono } from "hono";
 import { describeOnboarding, listActivityCalls, summarizeActivity } from "@/modules/activity/services/activity.service";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";

@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-doctor-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "mcp-thisway-doctor-"));
+process.env.MCP_THISWAY_HOME = home;
 
 const { manualMemoryStepsFor, nativeMemoryTargetsFor } = await import("../../constants/agent-memory.constants");
 const { mcpTargetsFor } = await import("../../constants/mcp-targets.constants");
@@ -16,7 +16,7 @@ const write = (path: string, content: string) => {
   writeFileSync(path, content);
 };
 
-test("flags local memory rules outside the runelay block only", () => {
+test("flags local memory rules outside the mcp-thisway block only", () => {
   const path = join(home, "conflicts", "AGENTS.md");
   write(
     path,
@@ -28,9 +28,9 @@ test("flags local memory rules outside the runelay block only", () => {
       "`MEMORY.md` ou no vault.",
       "",
       "Update the MEMORY.md index after each task.",
-      "<!-- runelay:start -->",
+      "<!-- mcp-thisway:start -->",
       "Old notes lived in memory/ folders.",
-      "<!-- runelay:end -->",
+      "<!-- mcp-thisway:end -->",
       "Save memory to ./notes/memory.md",
     ].join("\n"),
   );
@@ -73,24 +73,24 @@ test("warns on every broken piece and passes once it is fixed", () => {
   };
 
   const broken = runDoctor(input);
-  expect(broken.find((check) => check.fix === "runelay migrate")?.details).toEqual([memoryDir, codexMemories]);
+  expect(broken.find((check) => check.fix === "mcp-thisway migrate")?.details).toEqual([memoryDir, codexMemories]);
   expect(broken.filter((check) => check.status === "info").map((check) => check.label)).toEqual([
     "Antigravity: native memory can only be turned off by hand",
   ]);
   expect(broken.filter((check) => check.status === "warn").map((check) => check.fix)).toEqual([
-    "runelay connect",
-    "runelay connect",
-    "runelay connect",
-    "runelay connect",
-    "runelay connect",
-    "runelay migrate",
-    "runelay push",
+    "mcp-thisway connect",
+    "mcp-thisway connect",
+    "mcp-thisway connect",
+    "mcp-thisway connect",
+    "mcp-thisway connect",
+    "mcp-thisway migrate",
+    "mcp-thisway push",
   ]);
 
-  write(claudeJson, JSON.stringify({ mcpServers: { runelay: { type: "http" } } }));
-  write(grokToml, '[memory]\nenabled = false\n[memory_v2]\nenabled = false\n[mcp_servers.runelay]\nurl = "u"\n');
+  write(claudeJson, JSON.stringify({ mcpServers: { "mcp-thisway": { type: "http" } } }));
+  write(grokToml, '[memory]\nenabled = false\n[memory_v2]\nenabled = false\n[mcp_servers.mcp-thisway]\nurl = "u"\n');
   write(settings, JSON.stringify({ autoMemoryEnabled: false }));
-  write(join(root, ".gemini", "config", "mcp_config.json"), JSON.stringify({ mcpServers: { runelay: {} } }));
+  write(join(root, ".gemini", "config", "mcp_config.json"), JSON.stringify({ mcpServers: { "mcp-thisway": {} } }));
   const past = new Date("2026-01-01T00:00:00Z");
   utimesSync(join(skill, "SKILL.md"), past, past);
   utimesSync(skill, past, past);
@@ -99,5 +99,5 @@ test("warns on every broken piece and passes once it is fixed", () => {
   expect(fixed.every((check) => check.status !== "warn")).toBe(true);
 
   const stale = runDoctor({ ...clean, lastPushAt: past.getTime() - 1000 });
-  expect(stale.find((check) => check.status === "warn")?.fix).toBe("runelay push");
+  expect(stale.find((check) => check.status === "warn")?.fix).toBe("mcp-thisway push");
 });

@@ -1,4 +1,4 @@
-import { sourceNameSchema } from "@runelay/shared";
+import { sourceNameSchema } from "@mcp-thisway/shared";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { Field } from "@/components/ui/form/field";

@@ -1,4 +1,4 @@
-import { type CatalogView, fail, ok, type Result, type SourceConfig, type SourceView } from "@runelay/shared";
+import { type CatalogView, fail, ok, type Result, type SourceConfig, type SourceView } from "@mcp-thisway/shared";
 import { CATALOG } from "@/modules/catalog/constants/catalog.constants";
 import type { CatalogEntry, CatalogInstallOptions } from "@/modules/catalog/types/catalog.types";
 import { listInstalledByUrlHash } from "@/modules/sources/repositories/source.repository";

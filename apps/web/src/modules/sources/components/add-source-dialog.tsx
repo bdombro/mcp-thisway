@@ -1,4 +1,4 @@
-import { sourceNameSchema } from "@runelay/shared";
+import { sourceNameSchema } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/action/button";

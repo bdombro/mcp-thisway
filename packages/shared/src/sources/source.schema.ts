@@ -10,6 +10,8 @@ export const mcpRemoteConfigSchema = z.object({
   kind: z.literal("mcp"),
   url: z.url(),
   headers: stringMap,
+  /** Use the Claude-compatible OAuth callback for this source. */
+  claudeCompat: z.boolean().optional(),
 });
 
 export const stdioConfigSchema = z.object({
@@ -29,7 +31,7 @@ export const openApiConfigSchema = z.object({
 
 export const googleServiceSchema = z.enum(["calendar", "docs", "sheets", "slides", "drive", "gmail", "forms", "meet"]);
 
-export const googleServicesSchema = z.array(googleServiceSchema).min(1, "Escolha pelo menos um serviço do Google");
+export const googleServicesSchema = z.array(googleServiceSchema).min(1, "Choose at least one Google service");
 
 export const googleConfigSchema = z.object({
   kind: z.literal("google"),
@@ -56,8 +58,8 @@ export const sourceNameSchema = z
   .pipe(
     z
       .string()
-      .min(1, "Nome precisa ter letras ou números")
-      .refine((name) => !RESERVED_SOURCE_NAMES.includes(name), "Esse nome é reservado"),
+      .min(1, "Name needs letters or numbers")
+      .refine((name) => !RESERVED_SOURCE_NAMES.includes(name), "This name is reserved"),
   );
 
 export const addSourceAccountSchema = z.object({ name: sourceNameSchema });
@@ -87,7 +89,7 @@ export const updateSourceSchema = z
       body.config !== undefined ||
       body.enabled !== undefined ||
       body.oauthClient !== undefined,
-    "Envie name, config, enabled ou oauthClient",
+    "Send name, config, enabled or oauthClient",
   );
 
 export const importedOAuthSchema = z
@@ -100,7 +102,7 @@ export const importedOAuthSchema = z
     scope: z.string().max(20_000).optional(),
     tokenType: z.string().max(40).optional(),
   })
-  .refine((oauth) => Boolean(oauth.accessToken || oauth.refreshToken), "Envie accessToken ou refreshToken");
+  .refine((oauth) => Boolean(oauth.accessToken || oauth.refreshToken), "Send accessToken or refreshToken");
 
 export const importSourceSchema = createSourceSchema
   .omit({ oauthClient: true })
@@ -111,6 +113,11 @@ export const sourceAuthKindSchema = z.enum(["oauth", "header", "none", "unknown"
 export const detectSourceAuthSchema = z.object({ url: z.url() });
 
 export const listSourcesSchema = z.object({ status: sourceStatusSchema.optional() });
+
+export const callSourceToolSchema = z.object({
+  /** Arguments forwarded to the tool; omitted for zero-argument calls. */
+  args: z.record(z.string(), z.unknown()).default({}),
+});
 
 export const importSourcesSchema = z.union([
   z.object({ sources: z.array(importSourceSchema) }),

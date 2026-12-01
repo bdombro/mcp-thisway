@@ -1,5 +1,5 @@
+import { attempt, fail, type McpRemoteConfig, type OAuthStartView, ok, type Result } from "@mcp-thisway/shared";
 import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
-import { attempt, fail, type McpRemoteConfig, type OAuthStartView, ok, type Result } from "@runelay/shared";
 import { connectSource } from "@/modules/connectors/services/connection.service";
 import { completeGoogleLogin, startGoogleLogin } from "@/modules/google/services/google-auth.service";
 import { createOAuthFetch, createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
@@ -42,13 +42,13 @@ const startMcpLogin = async (
   if (result.error && REDIRECT_REFUSED.test(result.error.message)) {
     return fail(
       "OAUTH_FAILED",
-      `${key.name} só aceita endereços de retorno aprovados por ele e recusou este runelay. Use "Usar meu próprio cliente OAuth" com um app OAuth seu, ou peça ao provedor para aprovar ${relayCallbackUrl()}.`,
+      `${key.name} only accepts approved callback URLs and rejected this mcp-thisway. Use "Use my own OAuth client" with your own OAuth app, or ask the provider to approve ${relayCallbackUrl()}.`,
     );
   }
   if (result.error && /HTTP 403/.test(result.error.message)) {
     return fail(
       "OAUTH_FAILED",
-      `${key.name} só libera login para apps aprovados por ele, e recusou este runelay. Use essa conta direto no agente.`,
+      'MCP client refused: this host only allows known clients. Add a client ID under "Use my own OAuth client", or try Claude client compatibility mode.',
     );
   }
   return result;

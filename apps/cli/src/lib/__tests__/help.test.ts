@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.RUNELAY_HOME = mkdtempSync(join(tmpdir(), "runelay-help-"));
+process.env.MCP_THISWAY_HOME = mkdtempSync(join(tmpdir(), "mcp-thisway-help-"));
 
 const { COMMAND_ALIASES, COMMAND_GROUPS, COMMAND_GUIDE } = await import("../../constants/cli.constants");
 const { COMMANDS, PRIMARY_COMMANDS } = await import("../../constants/commands.constants");

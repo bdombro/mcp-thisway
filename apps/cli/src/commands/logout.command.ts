@@ -1,7 +1,7 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { bold, dim, mark } from "@/lib/terminal";
 import { clearConfig, readStoredConfig } from "@/services/config.service";
-import { revokeCurrentKey } from "@/services/runelay-api.service";
+import { revokeCurrentKey } from "@/services/mcp-thisway-api.service";
 
 export const logoutCommand = async (): Promise<Result<null>> => {
   const stored = readStoredConfig();

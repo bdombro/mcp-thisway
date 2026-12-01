@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView } from "@runelay/shared";
+import type { OAuthStartView } from "@mcp-thisway/shared";
 import { connectSource } from "@/modules/connectors/services/connection.service";
 import { createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import type { OAuthBroker } from "@/modules/oauth/types/oauth.types";
@@ -36,9 +36,9 @@ let broker: FakeBroker;
 const restores: (() => void)[] = [];
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
   broker = startFakeBroker();
-  restores.push(withEnv("RUNELAY_OAUTH_BROKER_URL", broker.base));
+  restores.push(withEnv("MCP_THISWAY_OAUTH_BROKER_URL", broker.base));
   account = await signUp("Broker Owner");
   server = startFakeMcp({
     requireToken: true,

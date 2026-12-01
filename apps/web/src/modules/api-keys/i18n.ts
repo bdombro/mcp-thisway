@@ -3,9 +3,9 @@ import { defineMessages } from "@/lib/i18n/define-messages";
 export const apiKeysMessages = defineMessages(
   {
     title: "Chaves de API",
-    description: "Cada agente entra no runelay com a própria chave.",
+    description: "Cada agente entra no mcp-thisway com a própria chave.",
     newKey: "Nova chave",
-    empty: "Nenhuma chave ainda. Crie uma para cada agente que vai usar o runelay.",
+    empty: "Nenhuma chave ainda. Crie uma para cada agente que vai usar o mcp-thisway.",
     unnamed: "Sem nome",
     meta: "criada em {created} · último uso {lastUsed}",
     activity: "Atividade",
@@ -42,9 +42,9 @@ export const apiKeysMessages = defineMessages(
   },
   {
     title: "API keys",
-    description: "Each agent signs in to runelay with its own key.",
+    description: "Each agent signs in to mcp-thisway with its own key.",
     newKey: "New key",
-    empty: "No keys yet. Create one for each agent that will use runelay.",
+    empty: "No keys yet. Create one for each agent that will use mcp-thisway.",
     unnamed: "Unnamed",
     meta: "created {created} · last used {lastUsed}",
     activity: "Activity",

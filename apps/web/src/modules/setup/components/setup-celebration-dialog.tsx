@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { LogoMark } from "@/components/brand/logo-mark";
-import { openContribute } from "@/components/layout/use-contribute";
-import { Button } from "@/components/ui/action/button";
 import { PixelConfetti } from "@/components/ui/display/pixel-confetti";
 import { Dialog } from "@/components/ui/overlay/dialog";
 import { useT } from "@/lib/i18n";
@@ -54,11 +52,7 @@ export function SetupCelebrationDialog({ organizationId }: SetupCelebrationDialo
               ☕
             </span>
           </span>
-          <SetupDone agents={agentNames} centered onNavigate={() => close(false)}>
-            <Button variant="ghost" className="cursor-pointer" onClick={openContribute}>
-              {t("setup.celebration.supportAction")}
-            </Button>
-          </SetupDone>
+          <SetupDone agents={agentNames} centered onNavigate={() => close(false)} />
         </div>
       </Dialog>
     </div>

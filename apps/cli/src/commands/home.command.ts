@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@mcp-thisway/shared";
 import { countWarnings } from "@/commands/doctor.command";
 import { COMMAND_GROUPS, COMMAND_GUIDE, type GuideName } from "@/constants/cli.constants";
 import { PRIMARY_COMMANDS } from "@/constants/commands.constants";
@@ -52,7 +52,7 @@ const stateBadge = (id: string, snapshot: HomeSnapshot) => {
   if (!connected) return "";
   if (id === "connect")
     return agentsMissing
-      ? yellow(`${glyphs.warn} ${plural(agentsMissing, "agent", "agents")} without runelay`)
+      ? yellow(`${glyphs.warn} ${plural(agentsMissing, "agent", "agents")} without mcp-thisway`)
       : green(`${glyphs.ok} ${plural(agents, "agent", "agents")}`);
   if (id === "doctor")
     return warnings

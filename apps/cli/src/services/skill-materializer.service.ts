@@ -8,12 +8,12 @@ import {
   SKILL_EXPORT_LIMIT,
   type SkillExportView,
   type SkillListItemView,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { cliEnv } from "@/config/env";
 import { SKILL_MARKER_FILE, SKILLS_TARGET_DIR } from "@/constants/cli.constants";
 import { SKILL_ENTRY_FILE, SKILL_TARGETS } from "@/constants/context.constants";
 import { chunk } from "@/lib/chunk";
-import { exportSkills, listEnabledSkills } from "@/services/runelay-api.service";
+import { exportSkills, listEnabledSkills } from "@/services/mcp-thisway-api.service";
 import type { Connection } from "@/types/config.types";
 import type { SkillTarget } from "@/types/context.types";
 import type { SkillTargetPullSummary } from "@/types/skill-pull.types";
@@ -55,7 +55,7 @@ const entryOf = ({ name, description, body }: SkillExportView) =>
 
 const replaceFolder = (target: string, skill: SkillExportView) =>
   attemptSync(() => {
-    const staging = `${target}.runelay-tmp`;
+    const staging = `${target}.mcp-thisway-tmp`;
     rmSync(staging, { recursive: true, force: true });
     mkdirSync(staging, { recursive: true });
     writeFileSync(join(staging, SKILL_ENTRY_FILE), entryOf(skill));
@@ -73,7 +73,7 @@ const replaceFolder = (target: string, skill: SkillExportView) =>
   }, "STORAGE_FAILED");
 
 export const resolveSkillTargets = ({
-  customDir = cliEnv.RUNELAY_SKILLS_DIR,
+  customDir = cliEnv.MCP_THISWAY_SKILLS_DIR,
   agents,
   targets = SKILL_TARGETS,
   fallbackDir = SKILLS_TARGET_DIR,

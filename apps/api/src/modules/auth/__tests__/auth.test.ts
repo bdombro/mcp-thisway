@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { type MeView, PROFILE_IMAGE_MAX_LENGTH } from "@runelay/shared";
+import { type MeView, PROFILE_IMAGE_MAX_LENGTH } from "@mcp-thisway/shared";
 import { env } from "@/config/env";
 import { db } from "@/db/connection";
 import {
@@ -27,11 +27,11 @@ import {
 import { body, call, createApiKey, resetDatabase, signUp, type TestAccount } from "../../../../test/helpers";
 
 const originalAllowSignup = env.ALLOW_SIGNUP;
-const originalRateLimit = env.RUNELAY_RATE_LIMIT_PER_MINUTE;
+const originalRateLimit = env.MCP_THISWAY_RATE_LIMIT_PER_MINUTE;
 
 afterEach(() => {
   env.ALLOW_SIGNUP = originalAllowSignup;
-  env.RUNELAY_RATE_LIMIT_PER_MINUTE = originalRateLimit;
+  env.MCP_THISWAY_RATE_LIMIT_PER_MINUTE = originalRateLimit;
 });
 
 describe("first access", () => {
@@ -182,7 +182,7 @@ describe("middlewares", () => {
 
   test("api key calls over the limit get 429 with retry-after", async () => {
     const created = await createApiKey(account, "limited");
-    env.RUNELAY_RATE_LIMIT_PER_MINUTE = 1;
+    env.MCP_THISWAY_RATE_LIMIT_PER_MINUTE = 1;
     expect((await call("/v1/memories", { bearer: created.key })).status).toBe(200);
     const blocked = await call("/v1/memories", { bearer: created.key });
     expect(blocked.status).toBe(429);

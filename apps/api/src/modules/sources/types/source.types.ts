@@ -1,5 +1,5 @@
+import type { OAuthClientInput, SourceConfig, SourceStatus, SourceView } from "@mcp-thisway/shared";
 import type { OAuthClientInformationMixed, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
-import type { OAuthClientInput, SourceConfig, SourceStatus, SourceView } from "@runelay/shared";
 import type { GoogleOAuthState } from "@/modules/google/types/google.types";
 import type { OAuthBroker } from "@/modules/oauth/types/oauth.types";
 

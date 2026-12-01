@@ -1,4 +1,4 @@
-import { checkAgentKeySchema, createApiKeySchema, paginationSchema } from "@runelay/shared";
+import { checkAgentKeySchema, createApiKeySchema, paginationSchema } from "@mcp-thisway/shared";
 import { Hono } from "hono";
 import {
   checkAgentApiKey,

@@ -1,5 +1,5 @@
 import { PlugSocketIcon } from "@hugeicons/core-free-icons";
-import type { RankedCountView } from "@runelay/shared";
+import type { RankedCountView } from "@mcp-thisway/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useT } from "@/lib/i18n";
 import { ConnectorIcon } from "@/modules/catalog/components/connector-icon";

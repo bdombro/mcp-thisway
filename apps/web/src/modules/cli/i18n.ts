@@ -2,7 +2,7 @@ import { defineMessages } from "@/lib/i18n/define-messages";
 
 export const cliMessages = defineMessages(
   {
-    openLink: "Abra o link que o runelay login mostrou no terminal.",
+    openLink: "Abra o link que o mcp-thisway login mostrou no terminal.",
     authorize: {
       title: "Liberar este computador",
       requestFrom: "Pedido de",
@@ -17,11 +17,11 @@ export const cliMessages = defineMessages(
     },
     error: {
       title: "Não deu para autorizar",
-      fallback: "Rode runelay login de novo no terminal.",
+      fallback: "Rode mcp-thisway login de novo no terminal.",
     },
   },
   {
-    openLink: "Open the link that runelay login printed in the terminal.",
+    openLink: "Open the link that mcp-thisway login printed in the terminal.",
     authorize: {
       title: "Allow this computer",
       requestFrom: "Request from",
@@ -36,7 +36,7 @@ export const cliMessages = defineMessages(
     },
     error: {
       title: "Couldn't authorize",
-      fallback: "Run runelay login again in the terminal.",
+      fallback: "Run mcp-thisway login again in the terminal.",
     },
   },
 );

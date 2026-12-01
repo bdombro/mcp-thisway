@@ -1,4 +1,4 @@
-import type { MemoryGraphView } from "@runelay/shared";
+import type { MemoryGraphView } from "@mcp-thisway/shared";
 import { useRouter } from "@tanstack/react-router";
 import ForceGraph from "force-graph";
 import { useCallback, useRef } from "react";

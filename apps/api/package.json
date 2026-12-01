@@ -1,5 +1,5 @@
 {
-  "name": "@runelay/api",
+  "name": "@mcp-thisway/api",
   "version": "0.6.12",
   "private": true,
   "type": "module",
@@ -15,8 +15,8 @@
     "@hono/bun": "^1.0.1",
     "@hono/zod-validator": "^0.9.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@mcp-thisway/shared": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@runelay/shared": "workspace:*",
     "better-auth": "1.7.28",
     "hono": "^4.13.22",
     "quickjs-emscripten": "^0.32.0",

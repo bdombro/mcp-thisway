@@ -7,7 +7,7 @@ import {
   ok,
   type Result,
   type StartCliAuthInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { env } from "@/config/env";
 import { createApiKey, deleteApiKey } from "@/modules/api-keys/services/api-key.service";
 import {
@@ -57,7 +57,7 @@ export const startCliAuth = ({ device }: StartCliAuthInput): Result<CliAuthStart
       intervalSeconds: CLI_AUTH_POLL_INTERVAL_SECONDS,
     });
   }
-  return fail("STORAGE_FAILED", "Não consegui gerar um código livre. Tente de novo.");
+  return fail("STORAGE_FAILED", "Couldn't generate a free code. Try again.");
 };
 
 export const findCliAuthRequest = (code: string): Result<CliAuthRequestView> => findPendingCliAuth(code);

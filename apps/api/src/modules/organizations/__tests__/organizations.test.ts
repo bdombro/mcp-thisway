@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import type { MeView, OrganizationView } from "@runelay/shared";
+import type { MeView, OrganizationView } from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import { auth } from "@/modules/auth/lib/better-auth";
 import {

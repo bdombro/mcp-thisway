@@ -8,7 +8,7 @@ import {
   ok,
   type Result,
   type UpdateOrganizationInput,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { auth } from "@/modules/auth/lib/better-auth";
 import {
   deleteOrganizationRows,
@@ -38,7 +38,7 @@ export const createOrganization = async (
 ): Promise<Result<OrganizationView>> => {
   const taken = slugTaken(input.slug);
   if (taken.error) return taken;
-  if (taken.data) return fail("ALREADY_EXISTS", `O endereço "${input.slug}" já está em uso.`);
+  if (taken.data) return fail("ALREADY_EXISTS", `The address "${input.slug}" is already in use.`);
   const created = await attempt(() => auth.api.createOrganization({ headers, body: input }), "STORAGE_FAILED");
   if (created.error) return created;
   if (!created.data) return fail("STORAGE_FAILED");

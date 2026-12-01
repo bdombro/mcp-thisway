@@ -1,4 +1,4 @@
-import type { MemoryType } from "@runelay/shared";
+import type { MemoryType } from "@mcp-thisway/shared";
 import { useT } from "@/lib/i18n";
 import { MEMORY_TYPE_LABEL } from "@/modules/memory/constants/memory.constants";
 

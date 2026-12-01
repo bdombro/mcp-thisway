@@ -1,4 +1,4 @@
-import type { ContextClient } from "@runelay/shared";
+import type { ContextClient } from "@mcp-thisway/shared";
 
 export type SkillTargetId =
   | "claude"

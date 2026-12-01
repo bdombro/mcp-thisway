@@ -2,9 +2,9 @@ export type Locale = "en" | "pt";
 
 const COPY = {
   en: {
-    confirmTitle: "Confirm your runelay",
+    confirmTitle: "Confirm your mcp-thisway",
     heading: "This login is going to",
-    question: "Is this your runelay?",
+    question: "Is this your mcp-thisway?",
     hint: "Only continue if you started this login and you recognize this address. Otherwise, cancel.",
     continue: "Continue",
     cancel: "Cancel",
@@ -12,9 +12,9 @@ const COPY = {
     cancelled: "Login cancelled. You can close this tab.",
   },
   pt: {
-    confirmTitle: "Confirme seu runelay",
+    confirmTitle: "Confirme seu mcp-thisway",
     heading: "Este login vai para",
-    question: "Este é o seu runelay?",
+    question: "Este é o seu mcp-thisway?",
     hint: "Só continue se foi você que iniciou este login e reconhece este endereço. Se não, cancele.",
     continue: "Continuar",
     cancel: "Cancelar",
@@ -54,7 +54,7 @@ footer{margin-top:20px;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){main,.mark .top,.mark .bottom{animation:none}button{transition:none}}
 `;
 
-const LOGO = `<div class="mark"><svg viewBox="226 216 572 592" aria-hidden="true"><defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--silver-from)"/><stop offset="1" stop-color="var(--silver-to)"/></linearGradient></defs><path class="bottom" d="M492 285A256 256 0 0 0 492 797Z" fill="url(#silver)"/><path class="top" d="M532 226A256 256 0 0 1 532 738Z" fill="url(#silver)"/></svg></div><p class="brand">runelay</p>`;
+const LOGO = `<div class="mark"><svg viewBox="226 216 572 592" aria-hidden="true"><defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--silver-from)"/><stop offset="1" stop-color="var(--silver-to)"/></linearGradient></defs><path class="bottom" d="M492 285A256 256 0 0 0 492 797Z" fill="url(#silver)"/><path class="top" d="M532 226A256 256 0 0 1 532 738Z" fill="url(#silver)"/></svg></div><p class="brand">mcp-thisway</p>`;
 
 export const escapeHtml = (value: string) =>
   value.replace(
@@ -78,7 +78,7 @@ export const preferredLocale = (header: string | null): Locale => {
 };
 
 const document = (locale: Locale, title: string, body: string) =>
-  `<!doctype html><html lang="${locale === "pt" ? "pt-BR" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body><main>${LOGO}${body}<footer>auth.runelay.com</footer></main></body></html>`;
+  `<!doctype html><html lang="${locale === "pt" ? "pt-BR" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body><main>${LOGO}${body}<footer>mcp-thisway</footer></main></body></html>`;
 
 export const confirmPage = (locale: Locale, action: string, target: URL, fields: [string, string][]) => {
   const copy = COPY[locale];

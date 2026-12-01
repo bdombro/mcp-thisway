@@ -1,4 +1,4 @@
-import type { MemoryView } from "@runelay/shared";
+import type { MemoryView } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Switch } from "@/components/ui/form/switch";
 import { translate, translateError, useT } from "@/lib/i18n";

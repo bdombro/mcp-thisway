@@ -17,17 +17,13 @@ import { ClientChip } from "./client-chip";
 
 const FORK = "M1 0 C1 14, 8 20, 24 20";
 
-const MANUAL_SNIPPETS = CLIENT_SNIPPETS.filter((snippet) => !("labelKey" in snippet));
-
 export function ClientBranches() {
   const t = useT();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const [keys, setKeys] = useState<Record<string, string>>({});
   const url = `${window.location.origin}${MCP_PATH}`;
-  const labelOf = (snippet: (typeof CLIENT_SNIPPETS)[number]) =>
-    "labelKey" in snippet ? t(snippet.labelKey) : snippet.client;
-  const active = MANUAL_SNIPPETS.find((snippet) => snippet.client === selected);
+  const active = CLIENT_SNIPPETS.find((snippet) => snippet.client === selected);
 
   const create = useMutation({
     mutationFn: ({ name }: { client: string; name: string }) => createApiKey({ name }),
@@ -40,7 +36,7 @@ export function ClientBranches() {
   });
 
   const generate = (snippet: (typeof CLIENT_SNIPPETS)[number]) =>
-    create.mutate({ client: snippet.client, name: labelOf(snippet) });
+    create.mutate({ client: snippet.client, name: snippet.client });
 
   const select = (snippet: (typeof CLIENT_SNIPPETS)[number]) => {
     setSelected(snippet.client);
@@ -66,10 +62,10 @@ export function ClientBranches() {
       </svg>
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-          {MANUAL_SNIPPETS.map((snippet, order) => (
+          {CLIENT_SNIPPETS.map((snippet, order) => (
             <ClientChip
               key={snippet.client}
-              client={labelOf(snippet)}
+              client={snippet.client}
               logo={snippet.logo}
               order={order}
               selected={selected === snippet.client}
@@ -87,20 +83,18 @@ export function ClientBranches() {
               transition={{ duration: 0.35, ease: TIMELINE_EASE }}
               className="flex flex-col gap-1.5"
             >
-              <span className="text-xs text-muted-foreground">
-                {"fileKey" in active ? t(active.fileKey) : active.file}
-              </span>
+              <span className="text-xs text-muted-foreground">{active.file}</span>
               {activeKey ? (
                 <>
                   <CommandBlock
                     value={active.build(url, activeKey)}
                     secret={activeKey}
-                    label={t("setup.copyClientConfig", { client: labelOf(active) })}
+                    label={t("setup.copyClientConfig", { client: active.client })}
                   />
                   <span className="text-xs text-pretty text-muted-foreground">
-                    {t("setup.agentKey.onceNote", { client: labelOf(active) })}{" "}
+                    {t("setup.agentKey.onceNote", { client: active.client })}{" "}
                     <Link to="/api-keys" className="font-medium text-foreground underline-offset-4 hover:underline">
-                      {t("setup.desktop.manual.keysLink")}
+                      {t("setup.agentKey.keysLink")}
                     </Link>
                     .
                   </span>
@@ -110,11 +104,11 @@ export function ClientBranches() {
                   size="sm"
                   className="cursor-pointer self-start"
                   loading={activePending}
-                  loadingText={t("setup.agentKey.creating", { client: labelOf(active) })}
+                  loadingText={t("setup.agentKey.creating", { client: active.client })}
                   onClick={() => generate(active)}
                 >
                   <HugeiconsIcon icon={Key01Icon} strokeWidth={1.6} />
-                  {t("setup.agentKey.create", { client: labelOf(active) })}
+                  {t("setup.agentKey.create", { client: active.client })}
                 </Button>
               )}
             </motion.div>

@@ -1,4 +1,4 @@
-import type { MemoryView } from "@runelay/shared";
+import type { MemoryView } from "@mcp-thisway/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { memoryQuery } from "@/modules/memory/api/memories.api";
 

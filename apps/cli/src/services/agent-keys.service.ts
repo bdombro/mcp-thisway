@@ -1,7 +1,7 @@
 import { hostname } from "node:os";
-import type { AgentApiKeyView, Result } from "@runelay/shared";
+import type { AgentApiKeyView, Result } from "@mcp-thisway/shared";
 import { AGENT_KEY_NAME_MAX } from "@/constants/cli.constants";
-import { checkAgentKey, issueAgentKey } from "@/services/runelay-api.service";
+import { checkAgentKey, issueAgentKey } from "@/services/mcp-thisway-api.service";
 import type { Connection } from "@/types/config.types";
 
 export interface AgentKey {

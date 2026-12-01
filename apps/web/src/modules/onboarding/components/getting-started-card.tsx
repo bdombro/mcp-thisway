@@ -3,7 +3,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { AuthorHandleLink } from "@/components/brand/author-handle-link";
 import { buttonVariants } from "@/components/ui/action/button";
 import { IconAction } from "@/components/ui/action/icon-action";
 import { useT } from "@/lib/i18n";
@@ -30,7 +29,7 @@ export function GettingStartedCard({ organizationId, onNavigate }: GettingStarte
     writeStorage(storageKey, "true");
   };
 
-  if (loaded && finished) return <AuthorHandleLink />;
+  if (loaded && finished) return null;
 
   return (
     <AnimatePresence initial={false}>

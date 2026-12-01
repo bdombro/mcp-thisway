@@ -24,7 +24,7 @@ test("blocks a redirect that points to the internal network", async () => {
   const calls = stubFetch([
     new Response(null, { status: 302, headers: { location: "http://169.254.169.254/latest" } }),
   ]);
-  await expect(guardedFetch("http://93.184.215.14/start")).rejects.toThrow("rede interna");
+  await expect(guardedFetch("http://93.184.215.14/start")).rejects.toThrow("private network address");
   expect(calls).toEqual(["http://93.184.215.14/start"]);
 });
 
@@ -36,7 +36,7 @@ test("follows a redirect between public addresses", async () => {
 
 test("blocks private addresses before any request", async () => {
   const calls = stubFetch([]);
-  await expect(guardedFetch("http://10.0.0.5/admin")).rejects.toThrow("rede interna");
+  await expect(guardedFetch("http://10.0.0.5/admin")).rejects.toThrow("private network address");
   expect(calls).toEqual([]);
 });
 
@@ -70,10 +70,10 @@ test("returns a redirect response without location as is", async () => {
 });
 
 test("rejects non http protocols", async () => {
-  await expect(guardedFetch("ftp://93.184.215.14/file")).rejects.toThrow("Protocolo");
+  await expect(guardedFetch("ftp://93.184.215.14/file")).rejects.toThrow("Protocol");
 });
 
 test("gives up after too many redirects", async () => {
   stubFetch(Array.from({ length: 10 }, () => new Response(null, { status: 302, headers: { location: "/loop" } })));
-  await expect(guardedFetch("http://93.184.215.14/start")).rejects.toThrow("Redirecionamentos demais");
+  await expect(guardedFetch("http://93.184.215.14/start")).rejects.toThrow("Too many redirects");
 });

@@ -9,7 +9,7 @@ import {
   type RankedCountView,
   type RecentUsageView,
   type Result,
-} from "@runelay/shared";
+} from "@mcp-thisway/shared";
 import { db } from "@/db/connection";
 import { EMPTY_TOTALS, RANKING_LIMIT, RESERVED_SOURCES } from "@/modules/activity/constants/activity.constants";
 import type { ActivityTotalsRow, OnboardingRow, ToolCallRecord } from "@/modules/activity/types/activity.types";

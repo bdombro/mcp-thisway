@@ -1,4 +1,4 @@
-import { type AppError, appError, type Result } from "@runelay/shared";
+import { type AppError, appError, type Result } from "@mcp-thisway/shared";
 
 export class ApiError extends Error {
   readonly code: AppError["code"];

@@ -1,4 +1,4 @@
-import { fail, type GoogleConfig, type GoogleService, ok, type Result } from "@runelay/shared";
+import { fail, type GoogleConfig, type GoogleService, ok, type Result } from "@mcp-thisway/shared";
 import type { Connection, Tool } from "@/modules/connectors/types/connector.types";
 import { createGoogleApi } from "@/modules/google/clients/google-api.client";
 import { getGoogleAccessToken, missingServicesMessage } from "@/modules/google/services/google-auth.service";

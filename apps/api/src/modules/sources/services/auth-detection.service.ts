@@ -1,5 +1,5 @@
+import { ok, type Result, type SourceAuthDetectionView, type SourceAuthKind } from "@mcp-thisway/shared";
 import { LATEST_PROTOCOL_VERSION } from "@modelcontextprotocol/sdk/types.js";
-import { ok, type Result, type SourceAuthDetectionView, type SourceAuthKind } from "@runelay/shared";
 import { CLIENT_INFO } from "@/modules/connectors/constants/connector.constants";
 import { AUTH_DETECTION_TIMEOUT_MS } from "@/modules/sources/constants/network.constants";
 import { guardedFetch } from "@/modules/sources/utils/guarded-fetch";

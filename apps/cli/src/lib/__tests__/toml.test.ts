@@ -9,9 +9,9 @@ test("creates the table when the file has none", () => {
 });
 
 test("replaces the key inside its table and keeps the other tables", () => {
-  const current = '[memory]\nenabled = true # on\n\n[mcp_servers.runelay]\nurl = "https://x/v1/mcp"\n';
+  const current = '[memory]\nenabled = true # on\n\n[mcp_servers.mcp-thisway]\nurl = "https://x/v1/mcp"\n';
   const next = setTomlValue(current, "memory", "enabled", "false");
-  expect(next).toBe('[memory]\nenabled = false\n\n[mcp_servers.runelay]\nurl = "https://x/v1/mcp"\n');
+  expect(next).toBe('[memory]\nenabled = false\n\n[mcp_servers.mcp-thisway]\nurl = "https://x/v1/mcp"\n');
   expect(readTomlValue(next, "memory", "enabled")).toBe("false");
   expect(readTomlValue(current, "memory", "enabled")).toBe("true");
 });

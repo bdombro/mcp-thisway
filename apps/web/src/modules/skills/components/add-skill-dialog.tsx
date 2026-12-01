@@ -8,7 +8,7 @@ import {
   Upload04Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { SKILL_DOCUMENT_LIMIT, skillDocumentFilenameSchema } from "@runelay/shared";
+import { SKILL_DOCUMENT_LIMIT, skillDocumentFilenameSchema } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";

@@ -1,4 +1,4 @@
-import type { CatalogConnectorView, CatalogView } from "@runelay/shared";
+import type { CatalogConnectorView, CatalogView } from "@mcp-thisway/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { translate, translateError } from "@/lib/i18n";

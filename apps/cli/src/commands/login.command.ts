@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { hostname, userInfo } from "node:os";
-import { type CliAuthPollView, fail, ok, type Result } from "@runelay/shared";
+import { type CliAuthPollView, fail, ok, type Result } from "@mcp-thisway/shared";
 import { cliEnv } from "@/config/env";
-import { DESKTOP_DISCOVERY_FILE, LOCAL_SERVER_URL, NO_BROWSER_FLAG, SERVER_ENV_FILE } from "@/constants/cli.constants";
+import { LOCAL_SERVER_URL, NO_BROWSER_FLAG, SERVER_ENV_FILE } from "@/constants/cli.constants";
 import { openBrowser } from "@/lib/browser";
 import { accent, ask, bold, confirm, dim, hyperlink, interactive, mark } from "@/lib/terminal";
 import { startStep } from "@/lib/ui";
 import { readStoredConfig, saveConfig } from "@/services/config.service";
-import { checkHealth, pollCliAuth, revokeCurrentKey, startCliAuth } from "@/services/runelay-api.service";
+import { checkHealth, pollCliAuth, revokeCurrentKey, startCliAuth } from "@/services/mcp-thisway-api.service";
 
 export const normalizeUrl = (value: string) => {
   const trimmed = value.trim().replace(/\/+$/, "");
@@ -20,27 +20,17 @@ const urlFromServerEnv = () => {
   return line ? normalizeUrl(line.replace(/^["']|["']$/g, "")) : null;
 };
 
-const urlFromDesktop = () => {
-  if (!existsSync(DESKTOP_DISCOVERY_FILE)) return null;
-  try {
-    const { url } = JSON.parse(readFileSync(DESKTOP_DISCOVERY_FILE, "utf8")) as { url?: unknown };
-    return typeof url === "string" && url.trim() ? normalizeUrl(url) : null;
-  } catch {
-    return null;
-  }
-};
-
 export const discoverUrl = async () => {
-  for (const candidate of [urlFromDesktop(), urlFromServerEnv(), LOCAL_SERVER_URL]) {
+  for (const candidate of [urlFromServerEnv(), LOCAL_SERVER_URL]) {
     if (candidate && (await checkHealth(candidate))) return candidate;
   }
   return null;
 };
 
 const askForUrl = async (): Promise<string> => {
-  const answer = normalizeUrl(await ask("Your runelay address", LOCAL_SERVER_URL));
+  const answer = normalizeUrl(await ask("Your mcp-thisway address", LOCAL_SERVER_URL));
   if (await checkHealth(answer)) return answer;
-  console.log(`${mark.warn} No runelay found at ${answer}/health. Check the address.`);
+  console.log(`${mark.warn} No mcp-thisway found at ${answer}/health. Check the address.`);
   return askForUrl();
 };
 
@@ -50,10 +40,10 @@ export interface SignInOptions {
 }
 
 const chooseUrl = async (argument: string | undefined, discover: boolean): Promise<Result<string>> => {
-  const given = argument ?? cliEnv.RUNELAY_URL;
+  const given = argument ?? cliEnv.MCP_THISWAY_URL;
   if (given) {
     const url = normalizeUrl(given);
-    return (await checkHealth(url)) ? ok(url) : fail("UPSTREAM_FAILED", `No runelay found at ${url}/health.`);
+    return (await checkHealth(url)) ? ok(url) : fail("UPSTREAM_FAILED", `No mcp-thisway found at ${url}/health.`);
   }
   if (discover) {
     const found = await discoverUrl();
@@ -62,10 +52,10 @@ const chooseUrl = async (argument: string | undefined, discover: boolean): Promi
   if (!interactive)
     return fail(
       "INVALID_INPUT",
-      "No interactive terminal. Pass the address: runelay login https://runelay.example.com",
+      "No interactive terminal. Pass the address: mcp-thisway login https://mcp-thisway.example.com",
     );
   const found = await discoverUrl();
-  if (found && (await confirm(`Found runelay at ${bold(found)}. Use it?`))) return ok(found);
+  if (found && (await confirm(`Found mcp-thisway at ${bold(found)}. Use it?`))) return ok(found);
   return ok(await askForUrl());
 };
 
@@ -103,7 +93,7 @@ const waitForApproval = async (
     if (polled.data.status === "expired") break;
   }
   step.fail("the code expired");
-  return fail("CLI_AUTH_NOT_FOUND", "The code expired before it was approved. Run runelay login again.");
+  return fail("CLI_AUTH_NOT_FOUND", "The code expired before it was approved. Run mcp-thisway login again.");
 };
 
 export const signIn = async (
@@ -127,7 +117,7 @@ export const signIn = async (
   const approved = await waitForApproval(url.data, pollToken, intervalSeconds, expiresAt);
   if (approved.error) return approved;
   const { apiKey, organizationName } = approved.data;
-  if (!apiKey) return fail("UPSTREAM_FAILED", "The server approved but sent no key. Run runelay login again.");
+  if (!apiKey) return fail("UPSTREAM_FAILED", "The server approved but sent no key. Run mcp-thisway login again.");
 
   const previous = readStoredConfig();
   const saved = saveConfig({ url: url.data, apiKey, organizationName: organizationName ?? "" });
@@ -145,6 +135,6 @@ export const loginCommand = async (args: string[] = []): Promise<Result<null>> =
     { browser: !args.includes(NO_BROWSER_FLAG) },
   );
   if (signedIn.error) return signedIn;
-  console.log(`${accent("→")} ${bold("Next step:")} runelay setup`);
+  console.log(`${accent("→")} ${bold("Next step:")} mcp-thisway setup`);
   return ok(null);
 };

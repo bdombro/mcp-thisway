@@ -1,4 +1,4 @@
-import type { GoogleService } from "@runelay/shared";
+import type { GoogleService } from "@mcp-thisway/shared";
 import {
   GOOGLE_BASE_SCOPES,
   GOOGLE_IMPLIED_SCOPES,

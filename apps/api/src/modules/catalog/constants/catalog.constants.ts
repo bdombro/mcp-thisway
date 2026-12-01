@@ -1,11 +1,11 @@
-import type { GoogleService } from "@runelay/shared";
+import type { GoogleService } from "@mcp-thisway/shared";
 import { env } from "@/config/env";
 import type { CatalogEntry, CatalogSection } from "@/modules/catalog/types/catalog.types";
 import { GOOGLE_SOURCE_URL } from "@/modules/google/constants/google.constants";
 import { GITHUB_BROKER_CLIENT_ID } from "@/modules/oauth/constants/oauth.constants";
 import { hashUrl } from "@/modules/sources/utils/url-hash";
 
-const GITHUB_CLIENT_ID = env.RUNELAY_GITHUB_CLIENT_ID || GITHUB_BROKER_CLIENT_ID;
+const GITHUB_CLIENT_ID = env.MCP_THISWAY_GITHUB_CLIENT_ID || GITHUB_BROKER_CLIENT_ID;
 
 export const CATALOG: CatalogSection[] = [
   {
@@ -208,7 +208,7 @@ export const CATALOG: CatalogSection[] = [
       {
         id: "google_drive",
         name: "Google Drive",
-        description: "Arquivos criados pelo runelay no seu Drive.",
+        description: "Arquivos criados pelo mcp-thisway no seu Drive.",
         url: "https://www.googleapis.com/drive/v3",
         icon: "googledrive",
         auth: "oauth",

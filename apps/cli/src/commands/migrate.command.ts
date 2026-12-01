@@ -1,4 +1,4 @@
-import { fail, ok, type Result } from "@runelay/shared";
+import { fail, ok, type Result } from "@mcp-thisway/shared";
 import { runConnect, withKeyNames } from "@/commands/connect.command";
 import { checkSetup } from "@/commands/doctor.command";
 import { signIn } from "@/commands/login.command";
@@ -26,17 +26,17 @@ import {
   scanFileCredentials,
   wantedKeychainSources,
 } from "@/services/credential-reader.service";
+import { fetchStatus, listSourcesByStatus, pushSources } from "@/services/mcp-thisway-api.service";
 import { archiveImportedMemories } from "@/services/memory-archive.service";
 import { planMigration } from "@/services/migration-plan.service";
 import { recordLastPush } from "@/services/push-state.service";
-import { fetchStatus, listSourcesByStatus, pushSources } from "@/services/runelay-api.service";
 import type { CollectedContext } from "@/types/collect.types";
 import type { Connection } from "@/types/config.types";
 import type { MigrateReport } from "@/types/json-report.types";
 import type { MigrationPlan } from "@/types/migration.types";
 
 export const keychainNotice = (prompts: number) =>
-  `macOS will ask for Keychain access for ${plural(prompts, "account", "accounts")} — choose "Always Allow". Tokens go only to your runelay, encrypted.`;
+  `macOS will ask for Keychain access for ${plural(prompts, "account", "accounts")} — choose "Always Allow". Tokens go only to your mcp-thisway, encrypted.`;
 
 const connectedIdentities = async (connection: Connection) => {
   const connected = await listSourcesByStatus(connection, "ok");
@@ -52,7 +52,7 @@ const joinNames = (names: string[]) => (names.length ? `: ${names.join(", ")}` :
 
 const printSummary = (plan: MigrationPlan, context: CollectedContext) => {
   const agents = new Set([...plan.sources.map((planned) => planned.agent), ...context.lines.map((line) => line.agent)]);
-  console.log(`\n${bold("What goes to your runelay account")}`);
+  console.log(`\n${bold("What goes to your mcp-thisway account")}`);
   for (const agent of agents) {
     const sources = plan.sources.filter((planned) => planned.agent === agent);
     const connected = sources.filter(hasLogin);
@@ -81,7 +81,7 @@ const printSummary = (plan: MigrationPlan, context: CollectedContext) => {
 const headersOf = ({ source }: MigrationPlan["sources"][number]) =>
   source.config.kind === "stdio" || source.config.kind === "google" ? {} : source.config.headers;
 
-export const PROCEED_QUESTION = "Send everything to your runelay account?";
+export const PROCEED_QUESTION = "Send everything to your mcp-thisway account?";
 
 const askToProceed = async (yes: boolean, replace: boolean) => {
   if (yes) return { proceed: true, replace };
@@ -147,14 +147,14 @@ const sendEverything = async (connection: Connection, plan: MigrationPlan, conte
 const NOTHING_ARCHIVED: MigrateReport["archived"] = { path: null, moved: 0, kept: [] };
 
 const archiveLocalMemories = (context: CollectedContext, skipped: Set<string>): MigrateReport["archived"] => {
-  if (cliEnv.RUNELAY_MEMORY_DIR) return NOTHING_ARCHIVED;
+  if (cliEnv.MCP_THISWAY_MEMORY_DIR) return NOTHING_ARCHIVED;
   const archived = archiveImportedMemories({
     sent: context.memories.filter((memory) => !skipped.has(memory.slug)),
     directories: [
       ...listMemoryDirectories(CLAUDE_PROJECTS_DIR, ""),
       ...EXTRA_MEMORY_SOURCES.map((source) => source.path),
     ],
-    home: cliEnv.RUNELAY_HOME,
+    home: cliEnv.MCP_THISWAY_HOME,
     archiveRoot: ARCHIVE_DIR,
     now: new Date(),
   });
@@ -170,7 +170,7 @@ const archiveLocalMemories = (context: CollectedContext, skipped: Set<string>): 
       formatRow({
         tone: "ok",
         name: "Archive",
-        message: `${plural(moved.length, "local memory folder", "local memory folders")} moved to ${fileLink(archiveDir, shortPath(archiveDir, cliEnv.RUNELAY_HOME))}`,
+        message: `${plural(moved.length, "local memory folder", "local memory folders")} moved to ${fileLink(archiveDir, shortPath(archiveDir, cliEnv.MCP_THISWAY_HOME))}`,
       }),
     );
   for (const directory of kept) console.log(formatNote(`kept (has content that wasn't sent): ${directory}`));
@@ -206,7 +206,7 @@ export const runMigration = async (
   const yes = args.includes("--yes") || args.includes("-y") || json;
   const replaceFlag = args.includes("--replace");
   const urlArgument = args.find((arg) => !arg.startsWith("-"));
-  if (!interactive && !yes) return fail("INVALID_INPUT", "No interactive terminal. Run runelay migrate --yes.");
+  if (!interactive && !yes) return fail("INVALID_INPUT", "No interactive terminal. Run mcp-thisway migrate --yes.");
 
   let connection = resolveConnection();
   if (connection.error) {
@@ -218,7 +218,7 @@ export const runMigration = async (
   }
   const organizationName = await describeOrganization(connection.data);
 
-  const useKeychain = process.platform === "darwin" && !cliEnv.RUNELAY_SKIP_KEYCHAIN;
+  const useKeychain = process.platform === "darwin" && !cliEnv.MCP_THISWAY_SKIP_KEYCHAIN;
   const clients = scanClientConfigs();
   const scan = scanFileCredentials(useKeychain);
   const keychain = useKeychain
@@ -318,7 +318,7 @@ export const runMigration = async (
   const warnings = (setup?.warnings ?? 0) + (connected?.warnings ?? 0);
   const firstFix = setup?.checks.find((check) => check.status === "warn" && check.fix)?.fix;
   printCard({
-    title: "Migrated to your runelay account",
+    title: "Migrated to your mcp-thisway account",
     stats: [
       [
         "Accounts",
@@ -326,15 +326,15 @@ export const runMigration = async (
       ],
       ["Memories", describePushCounts(sent.data.memories)],
       ["Skills", describePushCounts(sent.data.skills)],
-      ...(connected ? [["Agents", `${connected.registered} using runelay`] as [string, string]] : []),
+      ...(connected ? [["Agents", `${connected.registered} using mcp-thisway`] as [string, string]] : []),
       ...(archived.path
-        ? [["Archive", fileLink(archived.path, shortPath(archived.path, cliEnv.RUNELAY_HOME))] as [string, string]]
+        ? [["Archive", fileLink(archived.path, shortPath(archived.path, cliEnv.MCP_THISWAY_HOME))] as [string, string]]
         : []),
       ["Warnings", String(warnings)],
     ],
     next: pendingNames.length
       ? `sign in to ${joinNames(pendingNames).slice(2)} at ${hyperlink(reconnectUrl, reconnectUrl)}`
-      : (firstFix ?? (checkAfter ? "runelay status" : "runelay doctor")),
+      : (firstFix ?? (checkAfter ? "mcp-thisway status" : "mcp-thisway doctor")),
   });
   if (!json && pendingNames.length && openBrowser(reconnectUrl))
     console.log(dim(`  Opened ${hyperlink(reconnectUrl, reconnectUrl)}`));

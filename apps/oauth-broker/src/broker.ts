@@ -181,7 +181,7 @@ const clientMetadata = (origin: string) =>
   Response.json(
     {
       client_id: `${origin}${CLIENT_METADATA_PATH}`,
-      client_name: "runelay",
+      client_name: "mcp-thisway",
       client_uri: "https://runelay.com",
       logo_uri: "https://runelay.com/apple-touch-icon.png",
       redirect_uris: [`${origin}/${RELAY_ROUTE}/callback`],

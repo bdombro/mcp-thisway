@@ -1,4 +1,4 @@
-import { createOrganizationSchema, setActiveOrganizationSchema, updateOrganizationSchema } from "@runelay/shared";
+import { createOrganizationSchema, setActiveOrganizationSchema, updateOrganizationSchema } from "@mcp-thisway/shared";
 import { Hono } from "hono";
 import { requireAccount, requireSession } from "@/modules/auth/middlewares/authenticate";
 import {

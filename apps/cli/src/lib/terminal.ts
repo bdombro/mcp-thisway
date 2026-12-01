@@ -40,7 +40,7 @@ export const detectMotion = (args: string[], env: Env, isTTY: boolean) =>
   !args.includes(JSON_FLAG) &&
   !enabled(env.NO_COLOR) &&
   !enabled(env.CI) &&
-  !enabled(env.RUNELAY_NO_MOTION) &&
+  !enabled(env.MCP_THISWAY_NO_MOTION) &&
   env.TERM !== "dumb";
 
 export const detectUnicode = (env: Env, platform: string) =>

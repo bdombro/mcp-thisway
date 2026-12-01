@@ -1,5 +1,5 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import type { RecentUsageView } from "@runelay/shared";
+import type { RecentUsageView } from "@mcp-thisway/shared";
 import { motion } from "motion/react";
 import { formatNumber, formatRelative } from "@/lib/format";
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView, SourceView } from "@runelay/shared";
+import type { OAuthStartView, SourceView } from "@mcp-thisway/shared";
 import { createOAuthFetch, createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import { findSource, findSourceView } from "@/modules/sources/repositories/source.repository";
 import { body, call, signUp, type TestAccount } from "../../../../../test/helpers";
@@ -12,7 +12,7 @@ let server: FakeMcpServer;
 const restores: (() => void)[] = [];
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("MCP_THISWAY_ALLOW_PRIVATE_URLS", true));
   account = await signUp("Custom Client Owner");
   server = startFakeMcp({
     requireToken: true,
@@ -280,4 +280,42 @@ test("a Google source keeps its own client, needs the secret and drops the old l
   expect(stored?.customClient).toEqual({ clientId: CLIENT.clientId, clientSecret: CLIENT.clientSecret });
   expect(stored?.tokens).toBeUndefined();
   expect(stored?.google).toBeUndefined();
+});
+
+test("claudeCompat uses http://localhost:3118/callback and completes login via /callback", async () => {
+  await call("/v1/sources", {
+    method: "POST",
+    cookie: account.cookie,
+    json: {
+      name: "slack_compat",
+      config: { kind: "mcp", url: server.mcpUrl, claudeCompat: true },
+      oauthClient: CLIENT,
+    },
+  });
+  const login = await call("/v1/sources/slack_compat/oauth", { method: "POST", cookie: account.cookie });
+  const url = new URL((await body<OAuthStartView>(login)).data.authorizationUrl ?? "");
+  expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:3118/callback");
+
+  const callback = await call(`http://localhost:3118/callback?state=slack_compat&code=${GOOD_CODE}`, {
+    cookie: account.cookie,
+  });
+  expect(callback.status).toBe(302);
+  expect(callback.headers.get("location")).toBe("http://localhost:4312/connectors/slack_compat?oauth=done");
+  expect(server.tokenRequests.at(-1)?.form).toMatchObject({
+    grant_type: "authorization_code",
+    code: GOOD_CODE,
+    redirect_uri: "http://localhost:3118/callback",
+    client_id: CLIENT.clientId,
+  });
+  expect(findSourceView({ organizationId: account.organizationId, name: "slack_compat" }).data?.status).toBe("ok");
+
+  const toggled = await call("/v1/sources/slack_compat", {
+    method: "PATCH",
+    cookie: account.cookie,
+    json: { config: { kind: "mcp", url: server.mcpUrl } },
+  });
+  expect((await body<SourceView>(toggled)).data.status).toBe("needs_auth");
+  const oauth = findSource({ organizationId: account.organizationId, name: "slack_compat" }).data?.oauth;
+  expect(oauth?.tokens).toBeUndefined();
+  expect(oauth?.customClient).toEqual(CLIENT);
 });

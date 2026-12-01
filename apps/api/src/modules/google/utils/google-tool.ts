@@ -1,4 +1,4 @@
-import { fail } from "@runelay/shared";
+import { fail } from "@mcp-thisway/shared";
 import { z } from "zod";
 import type { JsonSchema, Tool } from "@/modules/connectors/types/connector.types";
 import type { GoogleApi, GoogleToolDefinition } from "@/modules/google/types/google.types";

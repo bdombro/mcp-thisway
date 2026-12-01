@@ -1,4 +1,4 @@
-import type { MemoryVersionView } from "@runelay/shared";
+import type { MemoryVersionView } from "@mcp-thisway/shared";
 import { motion } from "motion/react";
 import { UI_SPRING } from "@/components/ui/display/spring";
 import { formatDateTime } from "@/lib/format";

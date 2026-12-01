@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { attemptSync } from "@runelay/shared";
+import { attemptSync } from "@mcp-thisway/shared";
 import { MANUAL_MEMORY_STEPS, NATIVE_MEMORY_TARGETS } from "@/constants/agent-memory.constants";
 import { getIn, type JsonObject, parseJsonObject, setIn } from "@/lib/json";
 import { readTomlValue, setTomlValue } from "@/lib/toml";

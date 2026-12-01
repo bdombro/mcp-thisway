@@ -3,7 +3,7 @@ import { defineMessages } from "@/lib/i18n/define-messages";
 export const activityMessages = defineMessages(
   {
     title: "Atividade",
-    description: "Cada chamada que seus agentes fizeram pelo runelay, ao vivo.",
+    description: "Cada chamada que seus agentes fizeram pelo mcp-thisway, ao vivo.",
     live: "Ao vivo",
     stats: {
       calls: "Chamadas",
@@ -31,7 +31,7 @@ export const activityMessages = defineMessages(
     list: {
       total: { one: "{count} chamada", other: "{count} chamadas" },
       emptyTitle: "Nenhuma chamada ainda",
-      emptyDescription: "Quando um agente usar uma tool pelo runelay, ela aparece aqui na hora.",
+      emptyDescription: "Quando um agente usar uma tool pelo mcp-thisway, ela aparece aqui na hora.",
       emptyFilteredTitle: "Nada com esses filtros",
       emptyFilteredDescription: "Tente outro agente, conector ou status.",
       failed: "Falhou",
@@ -39,7 +39,7 @@ export const activityMessages = defineMessages(
   },
   {
     title: "Activity",
-    description: "Every call your agents made through runelay, live.",
+    description: "Every call your agents made through mcp-thisway, live.",
     live: "Live",
     stats: {
       calls: "Calls",
@@ -67,7 +67,7 @@ export const activityMessages = defineMessages(
     list: {
       total: { one: "{count} call", other: "{count} calls" },
       emptyTitle: "No calls yet",
-      emptyDescription: "When an agent uses a tool through runelay, it shows up here right away.",
+      emptyDescription: "When an agent uses a tool through mcp-thisway, it shows up here right away.",
       emptyFilteredTitle: "Nothing with these filters",
       emptyFilteredDescription: "Try another agent, connector or status.",
       failed: "Failed",

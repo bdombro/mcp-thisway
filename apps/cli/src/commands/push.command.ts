@@ -1,4 +1,4 @@
-import { type ImportResultView, ok, type Result } from "@runelay/shared";
+import { type ImportResultView, ok, type Result } from "@mcp-thisway/shared";
 import { plural } from "@/lib/format";
 import { printJson, wantsJson } from "@/lib/json-output";
 import { formatNote, formatRow, printCard, startStep } from "@/lib/ui";
@@ -39,7 +39,7 @@ export const runPush = async (connection: Connection) => {
     `${plural(memories.length, "memory", "memories")} (${pinned} pinned) · ${plural(skills.length, "skill", "skills")}`,
   );
 
-  const send = startStep("Sending to runelay");
+  const send = startStep("Sending to mcp-thisway");
   const pushed = await pushContext(connection, memories, skills);
   if (pushed.error) {
     send.fail(pushed.error.message);
@@ -76,7 +76,7 @@ export const pushCommand = async (args: string[] = []): Promise<Result<null>> =>
       ["Memories", describePushCounts(memories)],
       ["Skills", describePushCounts(skills)],
     ],
-    next: skipped ? "runelay pull, to bring the newer server copies down" : "runelay pull",
+    next: skipped ? "mcp-thisway pull, to bring the newer server copies down" : "mcp-thisway pull",
   });
   return ok(null);
 };

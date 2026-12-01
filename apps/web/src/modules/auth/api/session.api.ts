@@ -1,4 +1,4 @@
-import type { MeView, SetupStatusView } from "@runelay/shared";
+import type { MeView, SetupStatusView } from "@mcp-thisway/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 

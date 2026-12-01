@@ -3,11 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-discovery-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "mcp-thisway-discovery-"));
+process.env.MCP_THISWAY_HOME = home;
 
 const { discoverUrl } = await import("../../commands/login.command");
-const { DESKTOP_DISCOVERY_FILE: desktopFile } = await import("../../constants/cli.constants");
+const { SERVER_ENV_FILE: serverEnvFile } = await import("../../constants/cli.constants");
 const original = globalThis.fetch;
 
 const serve = (healthy: string[]) => {
@@ -20,36 +20,35 @@ const serve = (healthy: string[]) => {
   return probed;
 };
 
-const writeDesktop = (content: string) => {
-  mkdirSync(dirname(desktopFile), { recursive: true });
-  writeFileSync(desktopFile, content);
+const writeServerEnv = (content: string) => {
+  mkdirSync(dirname(serverEnvFile), { recursive: true });
+  writeFileSync(serverEnvFile, content);
 };
 
 afterEach(() => {
   globalThis.fetch = original;
-  rmSync(desktopFile, { force: true });
+  rmSync(serverEnvFile, { force: true });
 });
 
-test("the desktop app's published url wins over the default port", async () => {
-  writeDesktop(JSON.stringify({ url: "http://127.0.0.1:4317", pid: 42 }));
+test("the server env PUBLIC_URL wins over the default port", async () => {
+  writeServerEnv("PUBLIC_URL=http://127.0.0.1:4317\n");
   const probed = serve(["http://127.0.0.1:4317", "http://localhost:4312"]);
   expect(await discoverUrl()).toBe("http://127.0.0.1:4317");
   expect(probed).toEqual(["http://127.0.0.1:4317"]);
 });
 
-test("a stale desktop file falls back to localhost:4312", async () => {
-  writeDesktop(JSON.stringify({ url: "http://127.0.0.1:4320", pid: 42 }));
+test("a stale server env PUBLIC_URL falls back to localhost:4312", async () => {
+  writeServerEnv("PUBLIC_URL=http://127.0.0.1:4320\n");
   const probed = serve(["http://localhost:4312"]);
   expect(await discoverUrl()).toBe("http://localhost:4312");
   expect(probed).toEqual(["http://127.0.0.1:4320", "http://localhost:4312"]);
 });
 
-test("a missing or broken desktop file is ignored", async () => {
+test("a missing or unrelated server env file falls back to localhost:4312", async () => {
   serve(["http://localhost:4312"]);
   expect(await discoverUrl()).toBe("http://localhost:4312");
-  writeDesktop("{not json");
+  writeServerEnv("PORT=4312\n");
   expect(await discoverUrl()).toBe("http://localhost:4312");
-  writeDesktop(JSON.stringify({ pid: 1 }));
   serve([]);
   expect(await discoverUrl()).toBeNull();
 });

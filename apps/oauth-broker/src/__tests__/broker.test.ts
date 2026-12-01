@@ -136,7 +136,7 @@ describe("callback interstitial for remote instances", () => {
     const page = await response.text();
     expect(page).toContain("<h1>This login is going to</h1>");
     expect(page).toContain('<code class="origin">https://runelay.example.com</code>');
-    expect(page).toContain("Is this your runelay?");
+    expect(page).toContain("Is this your mcp-thisway?");
     expect(page).toContain('<form method="POST" action="/google/callback">');
     expect(page).toContain('name="decision" value="continue"');
     expect(page).toContain('name="decision" value="cancel"');
@@ -793,7 +793,7 @@ describe("mcp client metadata document", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(await response.json()).toEqual({
       client_id: `${ORIGIN}/mcp/client.json`,
-      client_name: "runelay",
+      client_name: "mcp-thisway",
       client_uri: "https://runelay.com",
       logo_uri: "https://runelay.com/apple-touch-icon.png",
       redirect_uris: [`${ORIGIN}/mcp/callback`],

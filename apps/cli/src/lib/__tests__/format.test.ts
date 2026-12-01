@@ -18,7 +18,7 @@ test("formats relative time", () => {
 test("masks keys and shortens paths", () => {
   expect(maskKey("rnl_abcdefghijklmnop")).toBe("rnl_…mnop");
   expect(maskKey("short")).toBe("••••");
-  expect(shortPath("/home/me/.config/runelay", "/home/me")).toBe("~/.config/runelay");
+  expect(shortPath("/home/me/.config/mcp-thisway", "/home/me")).toBe("~/.config/mcp-thisway");
   expect(plural(1, "agent", "agents")).toBe("1 agent");
   expect(plural(2, "agent", "agents")).toBe("2 agents");
 });
