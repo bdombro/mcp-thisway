@@ -1,4 +1,4 @@
-import { ok } from "@runelay/shared";
+import { ok } from "@toolway/shared";
 import { z } from "zod";
 import { GOOGLE_API } from "@/modules/google/constants/google.constants";
 import { defineGoogleTool } from "@/modules/google/utils/google-tool";

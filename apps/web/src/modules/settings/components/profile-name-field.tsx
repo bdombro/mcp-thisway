@@ -1,4 +1,4 @@
-import { type AuthUser, updateProfileSchema } from "@runelay/shared";
+import { type AuthUser, updateProfileSchema } from "@toolway/shared";
 import { translate, useT } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { useUpdateProfile } from "@/modules/settings/hooks/use-update-profile";

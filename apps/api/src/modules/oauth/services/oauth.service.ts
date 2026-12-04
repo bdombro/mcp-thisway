@@ -1,28 +1,34 @@
 import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
-import { attempt, fail, type McpRemoteConfig, type OAuthStartView, ok, type Result } from "@runelay/shared";
+import {
+  attempt,
+  callbackUrl,
+  fail,
+  type McpRemoteConfig,
+  type OAuthStartView,
+  ok,
+  type Result,
+} from "@toolway/shared";
+import { env } from "@/config/env";
 import { connectSource } from "@/modules/connectors/services/connection.service";
 import { completeGoogleLogin, startGoogleLogin } from "@/modules/google/services/google-auth.service";
 import { createOAuthFetch, createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
-import { relayCallbackUrl } from "@/modules/oauth/utils/oauth-broker";
-import { findSource, updateOAuth } from "@/modules/sources/repositories/source.repository";
+import { consumeOAuthAttempt, findOAuthAttempt } from "@/modules/oauth/repositories/oauth-attempt.repository";
+import { findSource, markConnected, updateOAuth } from "@/modules/sources/repositories/source.repository";
 import type { Source, SourceKey } from "@/modules/sources/types/source.types";
 
 const REDIRECT_REFUSED = /redirect[\s_-]?ur[il]/i;
+const exchanging = new Set<string>();
 
-const runMcpLogin = async (key: SourceKey, config: McpRemoteConfig, relay: boolean) => {
-  let authorizationUrl: string | null = null;
-  const provider = createOAuthProvider(
-    key,
-    (url) => {
-      authorizationUrl = url.toString();
-    },
-    { relay },
-  );
-  const result = await attempt(
-    () => auth(provider, { serverUrl: config.url, fetchFn: createOAuthFetch(key) }),
-    "OAUTH_FAILED",
-  );
-  return result.error ? result : ok<OAuthStartView>({ authorizationUrl });
+/** Provider response and request path for a direct OAuth callback. */
+type OAuthLoginCallback = {
+  /** Opaque state returned by the provider. */
+  attemptId?: string;
+  /** Path that received the callback, without its query string. */
+  callbackPath: string;
+  /** Authorization code returned on success. */
+  code?: string;
+  /** Provider rejection text, when the authorization request failed. */
+  providerError?: string;
 };
 
 const startMcpLogin = async (
@@ -36,24 +42,33 @@ const startMcpLogin = async (
   );
   if (cleared.error) return cleared;
 
-  const direct = await runMcpLogin(key, config, false);
-  const result =
-    direct.error && REDIRECT_REFUSED.test(direct.error.message) ? await runMcpLogin(key, config, true) : direct;
+  let authorizationUrl: string | null = null;
+  const result = await attempt(
+    () =>
+      auth(
+        createOAuthProvider(key, (url) => {
+          authorizationUrl = url.toString();
+        }),
+        { serverUrl: config.url, fetchFn: createOAuthFetch(key) },
+      ),
+    "OAUTH_FAILED",
+  );
   if (result.error && REDIRECT_REFUSED.test(result.error.message)) {
     return fail(
       "OAUTH_FAILED",
-      `${key.name} só aceita endereços de retorno aprovados por ele e recusou este runelay. Use "Usar meu próprio cliente OAuth" com um app OAuth seu, ou peça ao provedor para aprovar ${relayCallbackUrl()}.`,
+      `${key.name} rejected the OAuth callback URL. Register ${callbackUrl(env.TOOLWAY_URL, config.callbackPath)} with the provider and configure the client under "Use my own OAuth client".`,
     );
   }
   if (result.error && /HTTP 403/.test(result.error.message)) {
     return fail(
       "OAUTH_FAILED",
-      `${key.name} só libera login para apps aprovados por ele, e recusou este runelay. Use essa conta direto no agente.`,
+      'MCP client refused: this host only allows known clients. Configure an approved client ID and callback URL under "Use my own OAuth client".',
     );
   }
-  return result;
+  return result.error ? result : ok({ authorizationUrl });
 };
 
+/** Starts direct OAuth for a source, or connects immediately if no redirect is needed. */
 export const startLogin = async (key: SourceKey): Promise<Result<OAuthStartView>> => {
   const source = findSource(key);
   if (source.error) return source;
@@ -66,26 +81,66 @@ export const startLogin = async (key: SourceKey): Promise<Result<OAuthStartView>
   return ok({ authorizationUrl: started.data.authorizationUrl });
 };
 
-const exchangeMcpCode = async (key: SourceKey, config: McpRemoteConfig, code: string): Promise<Result<unknown>> =>
-  attempt(
-    () =>
-      auth(createOAuthProvider(key), {
+/** Validates the callback and completes one saved authorization attempt. */
+export const completeLogin = async (key: SourceKey, callback: OAuthLoginCallback): Promise<Result<null>> => {
+  const { attemptId, callbackPath, code, providerError } = callback;
+  if (!attemptId) return fail("INVALID_INPUT", "Missing OAuth state. Start sign-in again.");
+
+  const now = Date.now();
+  const found = findOAuthAttempt(attemptId, now);
+  if (found.error) return found;
+  // Use the epoch as a second cutoff to identify expired rows without accepting them.
+  const stored = found.data ? found : findOAuthAttempt(attemptId, now, now);
+  if (stored.error) return stored;
+  const saved = stored.data;
+  if (!saved) return fail("INVALID_INPUT", "Unknown OAuth state. Start sign-in again.");
+  if (saved.organizationId !== key.organizationId || saved.sourceName !== key.name) {
+    return fail("INVALID_INPUT", "OAuth state does not match the source.");
+  }
+  if (new URL(saved.redirectUri).pathname !== callbackPath) {
+    return fail("INVALID_INPUT", "OAuth callback path does not match the saved redirect URI.");
+  }
+  if (exchanging.has(attemptId)) return fail("INVALID_INPUT", "OAuth sign-in is already being completed.");
+  if (!found.data) {
+    const removed = consumeOAuthAttempt(attemptId, now, now);
+    return removed.error ? removed : fail("INVALID_INPUT", "OAuth state expired. Start sign-in again.");
+  }
+
+  // Keep duplicate callbacks out while the attempt is still needed for the provider exchange.
+  exchanging.add(attemptId);
+  try {
+    const exchanged = await attempt(async (): Promise<Result<null>> => {
+      if (providerError !== undefined) {
+        return fail(
+          "OAUTH_FAILED",
+          `Provider rejected OAuth authorization: ${providerError}. Check the local OAuth client and its registered callback URL (${saved.redirectUri}).`,
+        );
+      }
+      if (!code) return fail("INVALID_INPUT", "Missing OAuth authorization code.");
+      const source = findSource(key);
+      if (source.error) return source;
+      const { config } = source.data;
+      if (config.kind === "google") return completeGoogleLogin(key, code, saved);
+      if (config.kind !== "mcp") return fail("OAUTH_UNSUPPORTED");
+      const status = await auth(createOAuthProvider(key, undefined, saved), {
         serverUrl: config.url,
         authorizationCode: code,
         fetchFn: createOAuthFetch(key),
-      }),
-    "OAUTH_FAILED",
-  );
-
-export const completeLogin = async (key: SourceKey, code: string): Promise<Result<null>> => {
-  const source = findSource(key);
-  if (source.error) return source;
-  const { config } = source.data;
-  if (config.kind !== "mcp" && config.kind !== "google") return fail("OAUTH_UNSUPPORTED");
-  if (source.data.status === "ok" && source.data.oauth.tokens) return ok(null);
-  const exchanged =
-    config.kind === "google" ? await completeGoogleLogin(key, code) : await exchangeMcpCode(key, config, code);
-  if (exchanged.error) return exchanged;
+      });
+      return status === "AUTHORIZED"
+        ? ok(null)
+        : fail("OAUTH_FAILED", "OAuth token exchange did not authorize the source.");
+    }, "OAUTH_FAILED");
+    const consumed = consumeOAuthAttempt(attemptId, now);
+    if (consumed.error) return consumed;
+    if (!consumed.data) return fail("INVALID_INPUT", "OAuth state is no longer available. Start sign-in again.");
+    if (exchanged.error) return fail("OAUTH_FAILED", `OAuth token exchange failed: ${exchanged.error.message}`);
+    if (exchanged.data.error) return exchanged.data;
+  } finally {
+    exchanging.delete(attemptId);
+  }
   const connected = await connectSource(key);
-  return connected.error ? connected : ok(null);
+  if (connected.error) return connected;
+  const marked = markConnected(key);
+  return marked.error ? marked : ok(null);
 };

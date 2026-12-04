@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { googleServiceSchema } from "@runelay/shared";
+import { googleServiceSchema } from "@toolway/shared";
 import {
   GOOGLE_BASE_SCOPES,
   GOOGLE_REGISTERED_SCOPES,

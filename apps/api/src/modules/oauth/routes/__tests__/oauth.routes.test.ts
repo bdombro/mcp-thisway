@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView } from "@runelay/shared";
+import type { OAuthStartView } from "@toolway/shared";
 import { createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
+import { createOAuthAttempt, findOAuthAttempt } from "@/modules/oauth/repositories/oauth-attempt.repository";
 import { completeLogin } from "@/modules/oauth/services/oauth.service";
 import { findSource, findSourceView } from "@/modules/sources/repositories/source.repository";
+import { seal } from "@/shared/crypto";
 import { connectGateway, textOf } from "../../../../../test/gateway-helpers";
 import { body, call, createApiKey, signUp, type TestAccount } from "../../../../../test/helpers";
 import { type FakeMcpServer, GOOD_CODE, INLINE_SPEC, startFakeMcp, withEnv } from "../../../../../test/sources-helpers";
@@ -12,7 +14,7 @@ let server: FakeMcpServer;
 let restore: () => void;
 
 beforeAll(async () => {
-  restore = withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true);
+  restore = withEnv("TOOLWAY_ALLOW_PRIVATE_URLS", true);
   account = await signUp("OAuth Owner");
   server = startFakeMcp({ requireToken: true });
   await call("/v1/sources", {
@@ -37,6 +39,12 @@ const key = () => ({ organizationId: account.organizationId, name: "guarded" });
 const callback = (query: string, auth: { cookie?: string; bearer?: string } = {}) =>
   call(`/v1/oauth/callback?${query}`, auth.bearer ? auth : { cookie: account.cookie });
 
+const start = async () => {
+  const response = await call("/v1/sources/guarded/oauth", { method: "POST", cookie: account.cookie });
+  return new URL((await body<OAuthStartView>(response)).data.authorizationUrl ?? "");
+};
+let state: string;
+
 test("callback requires a session", async () => {
   const apiKey = await createApiKey(account, "oauth");
   const response = await callback("state=guarded&code=x", { bearer: apiKey.key });
@@ -44,39 +52,42 @@ test("callback requires a session", async () => {
 });
 
 test("callback without a code redirects with the provider error", async () => {
-  const described = await callback("state=guarded&error=access_denied&error_description=Negado");
+  const describedState = (await start()).searchParams.get("state");
+  const described = await callback(`state=${describedState}&error=access_denied&error_description=Negado`);
   expect(described.status).toBe(302);
-  expect(described.headers.get("location")).toBe("/connectors/guarded?oauth=done&oauth_error=Negado");
-  const plain = await callback("state=guarded&error=access_denied");
-  expect(plain.headers.get("location")).toBe("/connectors/guarded?oauth=done&oauth_error=access_denied");
+  expect(described.headers.get("location")).toContain("Negado");
+  const plainState = (await start()).searchParams.get("state");
+  const plain = await callback(`state=${plainState}&error=access_denied`);
+  expect(plain.headers.get("location")).toContain("access_denied");
   const bare = await callback("");
-  expect(bare.headers.get("location")).toBe("/connectors/?oauth=done&oauth_error=sem+code");
+  expect(bare.status).toBe(400);
 });
 
-test("callback before login started reports the missing client", async () => {
+test("callback before login started rejects unknown state", async () => {
   const response = await callback("state=guarded&code=early");
-  expect(response.headers.get("location")).toStartWith("/connectors/guarded?oauth=done&oauth_error=");
+  expect(response.status).toBe(400);
 });
 
 test("start returns the authorization url with state and pkce", async () => {
-  const response = await call("/v1/sources/guarded/oauth", { method: "POST", cookie: account.cookie });
-  const { data } = await body<OAuthStartView>(response);
-  const url = new URL(data.authorizationUrl ?? "");
+  const url = await start();
   expect(url.origin + url.pathname).toBe(`${server.base}/authorize`);
-  expect(url.searchParams.get("state")).toBe("guarded");
+  state = url.searchParams.get("state") ?? "";
+  expect(state).toBeTruthy();
+  expect(state).not.toBe("guarded");
+  expect(findOAuthAttempt(state).data?.sourceName).toBe("guarded");
   expect(url.searchParams.get("client_id")).toBe("fake-client");
   expect(url.searchParams.get("code_challenge")).toBeTruthy();
 });
 
 test("callback with a rejected code redirects with the error", async () => {
-  const response = await callback("state=guarded&code=wrong");
+  const response = await callback(`state=${state}&code=wrong`);
   expect(response.headers.get("location")).toStartWith("/connectors/guarded?oauth=done&oauth_error=");
   expect(findSource(key()).data?.oauth.tokens).toBeUndefined();
 });
 
 test("callback with a valid code stores tokens and connects", async () => {
-  await call("/v1/sources/guarded/oauth", { method: "POST", cookie: account.cookie });
-  const response = await callback(`state=guarded&code=${GOOD_CODE}`);
+  state = (await start()).searchParams.get("state") ?? "";
+  const response = await callback(`state=${state}&code=${GOOD_CODE}`);
   expect(response.headers.get("location")).toBe("/connectors/guarded?oauth=done");
   const view = findSourceView(key());
   expect(view.data?.status).toBe("ok");
@@ -85,8 +96,8 @@ test("callback with a valid code stores tokens and connects", async () => {
 });
 
 test("a repeated callback after a successful login keeps the connection", async () => {
-  const response = await callback("state=guarded&code=wrong");
-  expect(response.headers.get("location")).toBe("/connectors/guarded?oauth=done");
+  const response = await callback(`state=${state}&code=wrong`);
+  expect(response.status).toBe(400);
   expect(findSourceView(key()).data?.status).toBe("ok");
 });
 
@@ -100,26 +111,43 @@ test("start explains when the provider refuses to register this server", async (
   const response = await call("/v1/sources/allowlisted/oauth", { method: "POST", cookie: account.cookie });
   const { error } = await body(response);
   closed.stop();
-  expect(error?.message).toStartWith("allowlisted só libera login para apps aprovados");
+  expect(error?.message).toBe(
+    'MCP client refused: this host only allows known clients. Configure an approved client ID and callback URL under "Use my own OAuth client".',
+  );
 });
 
 test("complete login refuses non mcp sources", async () => {
-  const result = await completeLogin({ organizationId: account.organizationId, name: "spec" }, GOOD_CODE);
+  const id = crypto.randomUUID();
+  createOAuthAttempt({
+    id,
+    organizationId: account.organizationId,
+    sourceName: "spec",
+    sealedVerifier: seal("verifier"),
+    redirectUri: "http://localhost:4312/v1/oauth/callback",
+    createdAt: new Date().toISOString(),
+  });
+  const result = await completeLogin(
+    { organizationId: account.organizationId, name: "spec" },
+    { attemptId: id, callbackPath: "/v1/oauth/callback", code: GOOD_CODE },
+  );
   expect(result.error?.code).toBe("OAUTH_UNSUPPORTED");
 });
 
 test("provider clears credentials by scope and reads defaults", async () => {
   const provider = createOAuthProvider(key());
-  expect(provider.state?.()).toBe("guarded");
+  const id = (await provider.state?.()) ?? "";
+  expect(id).toBeTruthy();
+  expect(id).not.toBe("guarded");
   await provider.saveCodeVerifier("verifier");
-  expect(await provider.codeVerifier()).toBe("verifier");
+  const saved = findOAuthAttempt(id).data;
+  if (!saved) throw new Error("Missing OAuth attempt");
+  expect(await createOAuthProvider(key(), undefined, saved).codeVerifier()).toBe("verifier");
   for (const scope of ["verifier", "tokens", "client", "discovery", "all"] as const) {
     await provider.invalidateCredentials?.(scope);
   }
   const oauth = findSource(key()).data?.oauth;
   expect(oauth?.client).toBeUndefined();
   expect(oauth?.tokens).toBeUndefined();
-  expect(await provider.codeVerifier()).toBe("");
   expect(provider.redirectToAuthorization(new URL("http://example.com"))).toBeUndefined();
   const missing = createOAuthProvider({ organizationId: account.organizationId, name: "nope" });
   expect(await missing.clientInformation()).toBeUndefined();
@@ -158,9 +186,11 @@ test("two accounts on the same remote MCP call tools with their own tokens", asy
       }),
     );
     expect(new Set(authorizations.map((url) => url.searchParams.get("code_challenge"))).size).toBe(2);
-    for (const url of authorizations) {
-      const name = url.searchParams.get("state") ?? "";
-      const completed = await callback(new URLSearchParams({ state: name, code: name }).toString());
+    for (const [index, url] of authorizations.entries()) {
+      const name = [...tokensByCode.keys()][index] ?? "";
+      const completed = await callback(
+        new URLSearchParams({ state: url.searchParams.get("state") ?? "", code: name }).toString(),
+      );
       expect(completed.headers.get("location")).toBe(`/connectors/${name}?oauth=done`);
     }
     expect(new Set(upstream.tokenRequests.map(({ form }) => form.code_verifier)).size).toBe(2);

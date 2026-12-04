@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@toolway/shared";
 import { listLiveTools } from "@/modules/connectors/services/connection.service";
 import {
   SEARCH_DEFAULT_LIMIT,
@@ -9,7 +9,7 @@ import type { SearchToolsInput, ToolSummary } from "@/modules/gateway/types/gate
 
 export const searchTools = async (
   organizationId: string,
-  { query, source, limit }: SearchToolsInput,
+  { query, source, limit, schemas }: SearchToolsInput,
 ): Promise<Result<ToolSummary[]>> => {
   const tools = await listLiveTools(organizationId);
   if (tools.error) return tools;
@@ -25,7 +25,7 @@ export const searchTools = async (
     .slice(0, limit ?? (terms.length ? SEARCH_DEFAULT_LIMIT : tools.data.length))
     .map(({ tool }) => tool);
 
-  const detailed = matches.length <= SEARCH_DETAIL_LIMIT;
+  const detailed = schemas === true || matches.length <= SEARCH_DETAIL_LIMIT;
   return ok(
     matches.map((tool) => ({
       name: `${tool.source}.${tool.name}`,

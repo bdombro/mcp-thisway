@@ -9,5 +9,5 @@ export const approveCliAuthSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/, "Código inválido"),
+    .regex(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/, "Invalid code"),
 });

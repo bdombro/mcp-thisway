@@ -1,7 +1,7 @@
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { SourceView } from "@runelay/shared";
 import { useLocation } from "@tanstack/react-router";
+import type { SourceView } from "@toolway/shared";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ConnectorIcon } from "@/modules/catalog/components/connector-icon";

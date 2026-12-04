@@ -3,15 +3,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-mcp-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "toolway-mcp-"));
+process.env.TOOLWAY_HOME = home;
 
 const { mcpTargetsFor } = await import("../../constants/mcp-targets.constants");
 const { installedMcpTargets, readMcpRegistration, registerMcpTarget } = await import("../mcp-registration.service");
 const { buildAgentReports } = await import("../agent-report.service");
 
-const URL = "https://runelay.test/v1/mcp";
-const AUTH = "Bearer rnl_test";
+const URL = "https://toolway.test/v1/mcp";
+const AUTH = "Bearer tw_test";
 const noBinary = () => null;
 
 let root = "";
@@ -107,7 +107,7 @@ for (const { id, setup, file, path, entry } of jsonCases) {
     expect(installedMcpTargets(targets, noBinary).map((candidate) => candidate.id)).toContain(id);
     expect(registerMcpTarget(target, URL, AUTH).data).toEqual([file()]);
     const first = read(file());
-    expect(JSON.parse(first)).toEqual(nest(path, { runelay: entry }));
+    expect(JSON.parse(first)).toEqual(nest(path, { toolway: entry }));
     expect(registerMcpTarget(target, URL, AUTH).data).toEqual([]);
     expect(read(file())).toBe(first);
     expect(readMcpRegistration(target)).toEqual({ registered: true, message: null });
@@ -116,13 +116,13 @@ for (const { id, setup, file, path, entry } of jsonCases) {
   test(`${id}: keeps other keys, servers and order`, () => {
     setup();
     const other = { command: "npx", args: ["x"] };
-    const original = `${JSON.stringify({ theme: "dark", ...nest(path, { other, runelay: { url: "old" } }), last: 1 }, null, 2)}\n`;
+    const original = `${JSON.stringify({ theme: "dark", ...nest(path, { other, toolway: { url: "old" } }), last: 1 }, null, 2)}\n`;
     write(file(), original);
     expect(readMcpRegistration(targetOf(id)).registered).toBe(true);
     registerMcpTarget(targetOf(id), URL, AUTH);
     const next = read(file());
     expect(next).toBe(
-      `${JSON.stringify({ theme: "dark", ...nest(path, { other, runelay: entry }), last: 1 }, null, 2)}\n`,
+      `${JSON.stringify({ theme: "dark", ...nest(path, { other, toolway: entry }), last: 1 }, null, 2)}\n`,
     );
     registerMcpTarget(targetOf(id), URL, AUTH);
     expect(read(file())).toBe(next);
@@ -132,7 +132,7 @@ for (const { id, setup, file, path, entry } of jsonCases) {
     setup();
     write(file(), "{ broken, // comment\n");
     const result = registerMcpTarget(targetOf(id), URL, AUTH);
-    expect(result.error?.message).toContain("add runelay by hand");
+    expect(result.error?.message).toContain("add toolway by hand");
     expect(read(file())).toBe("{ broken, // comment\n");
     expect(readMcpRegistration(targetOf(id)).message).toContain(file());
   });
@@ -147,9 +147,9 @@ test("cursor: keeps a file without a trailing newline as it was", () => {
 
 test("gemini: replaces a legacy httpUrl entry entirely", () => {
   const file = join(root, ".gemini", "settings.json");
-  write(file, JSON.stringify({ mcpServers: { runelay: { httpUrl: "old", timeout: 5 } } }));
+  write(file, JSON.stringify({ mcpServers: { toolway: { httpUrl: "old", timeout: 5 } } }));
   registerMcpTarget(targetOf("gemini"), URL, AUTH);
-  expect(JSON.parse(read(file)).mcpServers.runelay).toEqual({
+  expect(JSON.parse(read(file)).mcpServers["toolway"]).toEqual({
     url: URL,
     type: "http",
     headers: { Authorization: AUTH },
@@ -161,8 +161,8 @@ test("antigravity: updates the legacy file only when it exists", () => {
   const current = join(root, ".gemini", "config", "mcp_config.json");
   write(legacy, JSON.stringify({ mcpServers: { other: { serverUrl: "x" } } }, null, 2));
   expect(registerMcpTarget(targetOf("antigravity"), URL, AUTH).data).toEqual([current, legacy]);
-  expect(Object.keys(JSON.parse(read(legacy)).mcpServers)).toEqual(["other", "runelay"]);
-  expect(JSON.parse(read(current)).mcpServers.runelay.serverUrl).toBe(URL);
+  expect(Object.keys(JSON.parse(read(legacy)).mcpServers)).toEqual(["other", "toolway"]);
+  expect(JSON.parse(read(current)).mcpServers["toolway"].serverUrl).toBe(URL);
 });
 
 test("opencode: writes a strict-JSON opencode.jsonc and refuses one with comments", () => {
@@ -170,7 +170,7 @@ test("opencode: writes a strict-JSON opencode.jsonc and refuses one with comment
   write(jsonc, '{\n  "model": "x"\n}\n');
   expect(registerMcpTarget(targetOf("opencode"), URL, AUTH).data).toEqual([jsonc]);
   expect(existsSync(join(root, ".config", "opencode", "opencode.json"))).toBe(false);
-  expect(JSON.parse(read(jsonc)).mcp.runelay.type).toBe("remote");
+  expect(JSON.parse(read(jsonc)).mcp["toolway"].type).toBe("remote");
 
   const commented = '{\n  // mine\n  "model": "x"\n}\n';
   write(jsonc, commented);
@@ -178,8 +178,8 @@ test("opencode: writes a strict-JSON opencode.jsonc and refuses one with comment
   expect(read(jsonc)).toBe(commented);
 });
 
-test("opencode: counts a runelay server declared in config.json", () => {
-  write(join(root, ".config", "opencode", "config.json"), JSON.stringify({ mcp: { runelay: { type: "remote" } } }));
+test("opencode: counts a toolway server declared in config.json", () => {
+  write(join(root, ".config", "opencode", "config.json"), JSON.stringify({ mcp: { toolway: { type: "remote" } } }));
   expect(readMcpRegistration(targetOf("opencode")).registered).toBe(true);
 });
 
@@ -196,7 +196,7 @@ test("hermes: writes the mcp_servers block, keeps the rest and is idempotent", (
     "mcp_servers:",
     "  github:",
     "    command: npx  # keep",
-    "  runelay:",
+    "  toolway:",
     "    url: old",
     "memory:",
     "  memory_enabled: false",
@@ -211,7 +211,7 @@ test("hermes: writes the mcp_servers block, keeps the rest and is idempotent", (
       "mcp_servers:",
       "  github:",
       "    command: npx  # keep",
-      "  runelay:",
+      "  toolway:",
       `    url: "${URL}"`,
       "    headers:",
       `      Authorization: "${AUTH}"`,
@@ -230,7 +230,7 @@ test("hermes: creates config.yaml and leaves a flow-style mcp_servers untouched"
   const file = join(root, ".hermes", "config.yaml");
   registerMcpTarget(targetOf("hermes"), URL, AUTH);
   expect(read(file)).toBe(
-    `mcp_servers:\n  runelay:\n    url: "${URL}"\n    headers:\n      Authorization: "${AUTH}"\n`,
+    `mcp_servers:\n  toolway:\n    url: "${URL}"\n    headers:\n      Authorization: "${AUTH}"\n`,
   );
 
   write(file, "mcp_servers: {}\n");
@@ -239,13 +239,13 @@ test("hermes: creates config.yaml and leaves a flow-style mcp_servers untouched"
 });
 
 test("report marks the new agents as supported and reads their entry", () => {
-  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { runelay: { url: URL } } }));
+  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { toolway: { url: URL } } }));
   write(join(root, ".openclaw", "openclaw.json"), JSON.stringify({ mcp: { servers: {} } }));
-  write(join(root, ".hermes", "config.yaml"), "mcp_servers:\n  runelay:\n    url: u\n");
+  write(join(root, ".hermes", "config.yaml"), "mcp_servers:\n  toolway:\n    url: u\n");
   mkdirSync(join(root, ".kimi-code"));
   write(
     join(root, ".openmausbot", "config.json"),
-    JSON.stringify({ mcpServers: { runelay: { type: "http", url: URL } } }),
+    JSON.stringify({ mcpServers: { toolway: { type: "http", url: URL } } }),
   );
   const byId = Object.fromEntries(buildAgentReports({ home: root, which: noBinary }).map((agent) => [agent.id, agent]));
   expect(byId.gemini).toMatchObject({ detected: true, mcpSupported: true, mcpRegistered: true });

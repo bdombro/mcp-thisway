@@ -1,5 +1,5 @@
-import type { MeView, OrganizationView, UpdateOrganizationInput } from "@runelay/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { MeView, OrganizationView, UpdateOrganizationInput } from "@toolway/shared";
 import { translateError } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { meQuery } from "@/modules/auth/api/session.api";

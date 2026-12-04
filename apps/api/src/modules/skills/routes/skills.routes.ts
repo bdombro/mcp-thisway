@@ -7,7 +7,7 @@ import {
   listSkillsSchema,
   updateSkillSchema,
   uploadSkillSchema,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { Hono } from "hono";
 import { z } from "zod";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";

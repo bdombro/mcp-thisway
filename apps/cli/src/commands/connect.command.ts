@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { attemptSync, fail, ok, type Result } from "@runelay/shared";
+import { attemptSync, fail, ok, type Result } from "@toolway/shared";
 import { writeInstructionBriefs } from "@/commands/pull.command";
 import {
   CLAUDE_SETTINGS_FILE,
@@ -9,7 +9,7 @@ import {
   CURSOR_CLI_COMMAND,
   CURSOR_CLI_CONFIG,
   TOML_HEADER_KEYS,
-  TOML_RUNELAY_HEADER,
+  TOML_TOOLWAY_HEADER,
 } from "@/constants/clients.constants";
 import { plural } from "@/lib/format";
 import { getIn, isObject } from "@/lib/json";
@@ -24,28 +24,28 @@ import { allowClaudeTools, allowCursorTools, codexToolApprovals } from "@/servic
 import type { Connection } from "@/types/config.types";
 import type { AgentReport } from "@/types/json-report.types";
 
-const RUNELAY_TABLE = /^\[(?!mcp_servers\.runelay[.\]])/m;
+const TOOLWAY_TABLE = /^\[(?!mcp_servers\.toolway[.\]])/m;
 
 export const withTomlBlock = (current: string, block: string) => {
-  const start = current.indexOf(TOML_RUNELAY_HEADER);
+  const start = current.indexOf(TOML_TOOLWAY_HEADER);
   if (start < 0) return `${current}${current.endsWith("\n") || !current ? "" : "\n"}\n${block}`;
-  const rest = current.slice(start + TOML_RUNELAY_HEADER.length);
-  const next = rest.search(RUNELAY_TABLE);
+  const rest = current.slice(start + TOML_TOOLWAY_HEADER.length);
+  const next = rest.search(TOOLWAY_TABLE);
   const tail = next < 0 ? "" : rest.slice(next);
   return `${current.slice(0, start)}${block}${tail ? `\n${tail}` : ""}`;
 };
 
 export const tomlAuthorization = (current: string) => {
-  const start = current.indexOf(TOML_RUNELAY_HEADER);
+  const start = current.indexOf(TOML_TOOLWAY_HEADER);
   if (start < 0) return null;
-  const rest = current.slice(start + TOML_RUNELAY_HEADER.length);
-  const next = rest.search(RUNELAY_TABLE);
+  const rest = current.slice(start + TOML_TOOLWAY_HEADER.length);
+  const next = rest.search(TOOLWAY_TABLE);
   return (next < 0 ? rest : rest.slice(0, next)).match(/Authorization\s*=\s*"([^"]+)"/)?.[1] ?? null;
 };
 
 export const tomlBlock = (client: keyof typeof TOML_HEADER_KEYS, url: string, authorization: string) =>
   [
-    `${TOML_RUNELAY_HEADER}\nurl = "${url}"\n${TOML_HEADER_KEYS[client]} = { Authorization = "${authorization}" }\n`,
+    `${TOML_TOOLWAY_HEADER}\nurl = "${url}"\n${TOML_HEADER_KEYS[client]} = { Authorization = "${authorization}" }\n`,
     ...(client === "codex" ? [codexToolApprovals()] : []),
   ].join("\n");
 
@@ -67,8 +67,8 @@ export interface ConnectSummary {
   agents: AgentConnection[];
 }
 
-export const NOW_USES = "now uses runelay";
-export const ALREADY_USES = "already uses runelay";
+export const NOW_USES = "now uses toolway";
+export const ALREADY_USES = "already uses toolway";
 
 const readOrEmpty = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : "");
 
@@ -81,7 +81,7 @@ const spawnText = async (command: string[]) => {
 const readClaudeEntry = () => {
   try {
     const parsed: unknown = JSON.parse(readOrEmpty(CLIENT_CONFIG_FILES.claude) || "{}");
-    const entry = isObject(parsed) ? getIn(parsed, "mcpServers.runelay") : undefined;
+    const entry = isObject(parsed) ? getIn(parsed, "mcpServers.toolway") : undefined;
     if (!isObject(entry)) return null;
     const headers = isObject(entry.headers) ? entry.headers : {};
     return { url: entry.url, authorization: headers.Authorization };
@@ -118,7 +118,7 @@ const connectClaude = async (step: Step, connection: Connection, url: string, de
   const authorization = `Bearer ${apiKey}`;
   if (current?.url === url && current.authorization === authorization)
     return { id: "claude", keyName, status: report(step, name, keyName, ok(false)) };
-  await spawnText(["claude", "mcp", "remove", "--scope", "user", "runelay"]);
+  await spawnText(["claude", "mcp", "remove", "--scope", "user", "toolway"]);
   const added = await spawnText([
     "claude",
     "mcp",
@@ -127,7 +127,7 @@ const connectClaude = async (step: Step, connection: Connection, url: string, de
     "user",
     "--transport",
     "http",
-    "runelay",
+    "toolway",
     url,
     "--header",
     `Authorization: ${authorization}`,
@@ -164,7 +164,7 @@ const reportAllowed = (step: Step, name: string, allowed: Result<boolean>) =>
         : {
             tone: allowed.data ? "ok" : "skip",
             name,
-            message: allowed.data ? "runelay memory tools allowed" : "runelay memory tools already allowed",
+            message: allowed.data ? "toolway memory tools allowed" : "toolway memory tools already allowed",
           },
     ),
   );
@@ -182,7 +182,7 @@ const allowClaude = (step: Step) => {
 const registerEverywhere = async (connection: Connection) => {
   const url = `${connection.url}/v1/mcp`;
   const deps = remoteAgentKeyDeps(connection);
-  const step = startStep("Registering the runelay MCP in your agents");
+  const step = startStep("Registering the toolway MCP in your agents");
   const agents: AgentConnection[] = [];
   const claude = await connectClaude(step, connection, url, deps);
   if (claude) agents.push(claude);
@@ -269,20 +269,21 @@ export const connectCommand = async (args: string[] = []): Promise<Result<null>>
   const connection = resolveConnection();
   if (connection.error) return connection;
   const summary = await runConnect(connection.data);
+  const agents = withKeyNames(buildAgentReports(), summary.agents);
+  const broken = agents.some((agent) => agent.detected && agent.mcpSupported && !agent.mcpRegistered);
   if (wantsJson(args)) {
-    const agents = withKeyNames(buildAgentReports(), summary.agents);
-    const broken = agents.some((agent) => agent.detected && agent.mcpSupported && !agent.mcpRegistered);
-    printJson({ command: "connect", ok: !broken, url: connection.data.url, agents });
+    printJson({ command: "connect", url: connection.data.url, agents });
   }
   printCard({
     title: "Connected",
     stats: [
-      ["Agents", `${summary.registered} using runelay${summary.failed ? ` · ${summary.failed} failed` : ""}`],
+      ["Agents", `${summary.registered} using toolway${summary.failed ? ` · ${summary.failed} failed` : ""}`],
       ["Native memory", `off in ${plural(summary.memoryOff, "agent", "agents")}`],
-      ["Instructions", `${plural(summary.instructions, "agent", "agents")} with the runelay rule`],
+      ["Instructions", `${plural(summary.instructions, "agent", "agents")} with the toolway rule`],
       ["Warnings", String(summary.warnings)],
     ],
-    next: summary.warnings ? "runelay doctor" : "runelay push",
+    next: summary.warnings ? "toolway doctor" : "toolway push",
   });
+  if (summary.failed || broken) process.exitCode = 1;
   return ok(null);
 };

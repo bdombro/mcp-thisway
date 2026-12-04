@@ -1,6 +1,7 @@
 import {
   COMMAND_GROUPS,
   COMMAND_GUIDE,
+  type CommandGuide,
   GLOBAL_FLAGS,
   HELP_FOOTER,
   HELP_INTRO,
@@ -10,7 +11,7 @@ import { nameColumn } from "@/lib/menu";
 import { accent, bold, dim, iconFor, padEnd } from "@/lib/terminal";
 
 export const renderHelp = () => {
-  const guides: Record<string, { usage: string; summary: string; details?: string }> = COMMAND_GUIDE;
+  const guides: Record<string, CommandGuide> = COMMAND_GUIDE;
   const column = nameColumn([
     ...Object.values(guides).map(({ usage }) => usage),
     ...GLOBAL_FLAGS.map(([flag]) => flag),
@@ -27,7 +28,7 @@ export const renderHelp = () => {
       "",
       `  ${bold(accent(title))}`,
       ...commands.flatMap((name) => {
-        const guide = guides[name] as { usage: string; summary: string; details?: string };
+        const guide = guides[name] as CommandGuide;
         return entry(iconFor(name), guide.usage, guide.summary, guide.details);
       }),
     ]),

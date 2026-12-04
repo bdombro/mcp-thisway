@@ -47,7 +47,7 @@ test("drive_download_link signs a link that streams the file without a session",
   const result = await tool?.call({ fileId: "v1" });
   const data = result?.data as { url: string; name: string; expiresAt: string };
   expect(data.name).toBe("Culto ação.mp4");
-  expect(data.url.startsWith(`${env.PUBLIC_URL}${DRIVE_FILES_PATH}/`)).toBe(true);
+  expect(data.url.startsWith(`${env.TOOLWAY_URL}${DRIVE_FILES_PATH}/`)).toBe(true);
   expect(Date.parse(data.expiresAt)).toBeGreaterThan(Date.now());
 
   const response = await call(pathOf(data.url));
@@ -67,7 +67,9 @@ test("tampered, expired or unknown links are refused", async () => {
   expect((await call(`${DRIVE_FILES_PATH}/${payload}.bad`)).status).toBe(404);
   expect((await call(`${DRIVE_FILES_PATH}/nothing`)).status).toBe(404);
   const old = signDriveLink(key(), "v1", Date.now() - DRIVE_LINK_TTL_MS - 1);
-  expect(verifyDriveLink(pathOf(old.url).split("/").at(-1) ?? "").error?.message).toBe("Link expirado. Peça um novo.");
+  expect(verifyDriveLink(pathOf(old.url).split("/").at(-1) ?? "").error?.message).toBe(
+    "Link expired. Request a new one.",
+  );
   expect((await call(pathOf(old.url))).status).toBe(404);
   const missing = signDriveLink(key(), "gone");
   google.routes.set("GET www.googleapis.com/drive/v3/files/gone", () => ({ status: 404, body: {} }));

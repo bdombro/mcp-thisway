@@ -1,4 +1,4 @@
-import { type OrganizationView, updateOrganizationSchema } from "@runelay/shared";
+import { type OrganizationView, updateOrganizationSchema } from "@toolway/shared";
 import { translate, useT } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { useUpdateOrganization } from "@/modules/organizations/hooks/use-update-organization";

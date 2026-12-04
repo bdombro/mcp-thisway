@@ -7,8 +7,11 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 interface PanelSectionProps {
+  /** Translation key for the section heading. */
   label: MessageKey;
+  /** Content displayed in the section. */
   children: ReactNode;
+  /** Whether the section can be collapsed. */
   collapsible?: boolean;
 }
 
@@ -16,7 +19,7 @@ const LABEL = "px-2.5 pb-1.5 text-[11px] tracking-[0.08em] text-muted-foreground
 
 export function PanelSection({ label, children, collapsible = false }: PanelSectionProps) {
   const t = useT();
-  const storageKey = `runelay-panel-section:${label}`;
+  const storageKey = `toolway-panel-section:${label}`;
   const [collapsed, setCollapsed] = useState(() => collapsible && readStorage(storageKey) === "true");
 
   if (!collapsible)

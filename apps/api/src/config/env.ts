@@ -1,4 +1,4 @@
-import { parseEnv } from "@runelay/shared";
+import { parseEnv } from "@toolway/shared";
 import { serverEnvSchema } from "./env.schema";
 
 export const env = parseEnv(serverEnvSchema);

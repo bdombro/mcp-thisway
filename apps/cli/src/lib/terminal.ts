@@ -40,7 +40,7 @@ export const detectMotion = (args: string[], env: Env, isTTY: boolean) =>
   !args.includes(JSON_FLAG) &&
   !enabled(env.NO_COLOR) &&
   !enabled(env.CI) &&
-  !enabled(env.RUNELAY_NO_MOTION) &&
+  !enabled(env.TOOLWAY_NO_MOTION) &&
   env.TERM !== "dumb";
 
 export const detectUnicode = (env: Env, platform: string) =>
@@ -192,9 +192,13 @@ export const padEnd = (text: string, width: number) => `${text}${" ".repeat(Math
 export const terminalColumns = () => process.stdout.columns || DEFAULT_COLUMNS;
 
 export interface BoxOptions {
+  /** Optional heading embedded in the top border. */
   title?: string;
+  /** Maximum box width in terminal columns. */
   maxWidth?: number;
+  /** Function used to color the border. */
   paintBorder?: (text: string) => string;
+  /** Characters used to draw the border. */
   chars?: BoxChars;
 }
 

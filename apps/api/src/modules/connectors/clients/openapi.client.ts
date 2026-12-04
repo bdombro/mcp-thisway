@@ -1,4 +1,4 @@
-import { attempt, fail, type OpenApiConfig, ok, type Result } from "@runelay/shared";
+import { attempt, fail, type OpenApiConfig, ok, type Result } from "@toolway/shared";
 import { ERROR_BODY_PREVIEW, OPENAPI_VERBS } from "@/modules/connectors/constants/connector.constants";
 import type {
   Connection,

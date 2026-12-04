@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fail, ok } from "@runelay/shared";
+import { fail, ok } from "@toolway/shared";
 import { EXECUTE_LIMITS } from "@/modules/gateway/constants/sandbox.constants";
 import { runInSandbox } from "@/modules/gateway/sandbox/run-in-sandbox";
 import type { ToolNamespace } from "@/modules/gateway/types/gateway.types";
@@ -114,13 +114,13 @@ describe("runInSandbox", () => {
     const startedAt = performance.now();
     const result = await run("while (true) {}");
     expect(result.error?.code).toBe("EXECUTE_FAILED");
-    expect(result.error?.message).toContain("processamento");
+    expect(result.error?.message).toContain("processing time");
     expect(performance.now() - startedAt).toBeLessThan(limits.cpuMs + 500);
   });
 
   test("interrupts an infinite loop after an awaited tool call", async () => {
     const result = await run("await tools.github.get_user({}); for (;;) {}");
-    expect(result.error?.message).toContain("processamento");
+    expect(result.error?.message).toContain("processing time");
   });
 
   test("hits the memory limit on a huge allocation", async () => {
@@ -128,7 +128,7 @@ describe("runInSandbox", () => {
       cpuMs: 5_000,
     });
     expect(result.error?.code).toBe("EXECUTE_FAILED");
-    expect(result.error?.message).toContain("memória");
+    expect(result.error?.message).toContain("memory");
   });
 
   test("stops deep recursion at the stack limit", async () => {
@@ -150,13 +150,13 @@ describe("runInSandbox", () => {
 
   test("fails fast when awaiting a promise that never settles", async () => {
     const result = await run("await new Promise(() => {});");
-    expect(result.error?.message).toContain("nunca resolve");
+    expect(result.error?.message).toContain("never resolves");
   });
 
   test("enforces the wall clock deadline while waiting on tools", async () => {
     const slow: ToolNamespace = { slow: { wait: () => new Promise(() => {}) } };
     const result = await runInSandbox("await tools.slow.wait();", slow, { ...limits, wallMs: 200 });
-    expect(result.error?.message).toContain("execute passou de 0.2s");
+    expect(result.error?.message).toContain("execute exceeded 0.2s");
   });
 
   test("describes a thrown primitive and a message-only object", async () => {
@@ -187,8 +187,8 @@ describe("runInSandbox", () => {
     Object.defineProperty(odd.odd, "gone", { enumerable: true, get: () => undefined });
     const result = await runInSandbox("return [await tools.odd.gone(), await tools.odd.bigint()];", odd, limits);
     expect(result.data?.result).toMatchObject([
-      { error: { code: "TOOL_NOT_FOUND", message: "a tool odd.gone não existe" } },
-      { error: { code: "TOOL_FAILED", message: "a resposta da tool não é JSON" } },
+      { error: { code: "TOOL_NOT_FOUND", message: "tool odd.gone does not exist" } },
+      { error: { code: "TOOL_FAILED", message: "the tool response is not JSON" } },
     ]);
   });
 

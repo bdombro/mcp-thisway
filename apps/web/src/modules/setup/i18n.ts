@@ -15,6 +15,7 @@ export const setupMessages = defineMessages(
       create: "Gerar chave do {client}",
       creating: "Gerando a chave do {client}…",
       onceNote: "Esta chave é só do {client} e aparece só agora. Dá para revogar a qualquer momento em",
+      keysLink: "Chaves de API",
     },
     sourcesConnected: {
       one: "Você já tem {count} conta conectada.",
@@ -28,42 +29,42 @@ export const setupMessages = defineMessages(
     agents: {
       commandLabel: "Cole no Terminal (Aplicativos › Utilitários › Terminal) e aperte Enter",
       copyCommand: "Copiar comando",
-      commandCaption: "Instala o runelay, abre o navegador para você aprovar e liga seus agentes. Leva 1 minuto.",
+      commandCaption: "Instala o Toolway, abre o navegador para você aprovar e liga seus agentes. Leva 1 minuto.",
       waiting: "Esperando seus agentes aparecerem…",
       waitingHint: "Abra o Claude Code ou o Cursor e mande qualquer mensagem.",
-      using: "{agent} está usando o runelay",
+      using: "{agent} está usando o Toolway",
       notYet: "{agent} ainda não",
       notYetHint: "Abra o {agent} e mande qualquer mensagem.",
       named: "o {agent}",
       cursorRules:
-        "Opcional: cole a regra do runelay em Cursor → Settings → Rules → User Rules para ele usar as memórias sempre.",
+        "Opcional: cole a regra do Toolway em Cursor → Settings → Rules → User Rules para ele usar as memórias sempre.",
       advanced: "Configurar à mão (avançado)",
     },
     done: {
       title: "Tudo pronto.",
-      using: "Usando o runelay:",
+      using: "Usando o Toolway:",
       tryIt: 'Abra o {agent} e peça: "o que você sabe sobre mim?"',
       overview: "Ir para a visão geral",
     },
     steps: {
       desktop: {
-        title: "Deixe o runelay sempre ligado",
+        title: "Deixe o Toolway sempre ligado",
         description:
-          "Os agentes só acham o runelay com o app rodando. Com esta opção ele abre junto com o computador, e fechar a janela o deixa na bandeja em vez de encerrar.",
+          "Os agentes só acham o Toolway com o app rodando. Com esta opção ele abre junto com o computador, e fechar a janela o deixa na bandeja em vez de encerrar.",
         doneSummary: "Abre com o computador.",
       },
       agents: {
         title: "Ligue seus agentes",
         description:
-          "Um comando só: ele traz suas memórias, habilidades e contas e liga todos os agentes do computador ao runelay.",
-        doneSummary: "Agentes usando o runelay.",
-        live: { one: "{agents} está usando o runelay.", other: "{agents} estão usando o runelay." },
+          "Um comando só: ele traz suas memórias, habilidades e contas e liga todos os agentes do computador ao Toolway.",
+        doneSummary: "Agentes usando o Toolway.",
+        live: { one: "{agents} está usando o Toolway.", other: "{agents} estão usando o Toolway." },
         pending: { one: "{agents} entra quando você abrir ele.", other: "{agents} entram quando você abrir eles." },
       },
       accounts: {
         title: "Conecte as contas que ainda faltam",
         description:
-          "Comece pelas que pedem login de novo. O login fica guardado com segurança no runelay, nunca no agente.",
+          "Comece pelas que pedem login de novo. O login fica guardado com segurança no Toolway, nunca no agente.",
         doneSummary: "Contas em dia.",
       },
     },
@@ -76,24 +77,24 @@ export const setupMessages = defineMessages(
       noAgents:
         "Não encontramos nenhum agente conhecido neste computador. Acabou de instalar um? Clique de novo. Usa outro app? Ligue ele aqui embaixo.",
       pendingLogins: "Contas que pedem para você entrar de novo: {count}",
-      imported: "Trouxe {memories} memórias e {skills} habilidades para o runelay.",
+      imported: "Trouxe {memories} memórias e {skills} habilidades para o Toolway.",
       state: { pending: "Em andamento", ok: "Pronto", warn: "Precisa de atenção" },
       steps: {
         preparing: "Preparando…",
         detect: "Procurando seus agentes…",
         migrate: "Trazendo memórias e habilidades…",
-        connect: "Ligando os agentes ao runelay…",
+        connect: "Ligando os agentes ao Toolway…",
         pull: "Atualizando as instruções dos agentes…",
         doctor: "Conferindo se ficou tudo certo…",
       },
       agent: {
         pending: "Conectando o {agent}…",
-        ready: "{agent} agora usa o runelay",
-        memoryReady: "{agent} agora guarda as memórias no runelay",
-        notHooked: "Não consegui ligar o {agent} ao runelay",
+        ready: "{agent} agora usa o Toolway",
+        memoryReady: "{agent} agora guarda as memórias no Toolway",
+        notHooked: "Não consegui ligar o {agent} ao Toolway",
         memoryOn: "{agent} ainda guarda memórias por conta própria",
         detail: {
-          notRegistered: "O runelay ainda não está na config de MCP dele. Tente de novo.",
+          notRegistered: "O Toolway ainda não está na config de MCP dele. Tente de novo.",
           memoryOn: "A memória própria dele continua ligada.",
           memoryManual: "Desligue a memória própria dele nas configurações do app.",
           memoryError: "Não consegui conferir a memória dele.",
@@ -101,25 +102,25 @@ export const setupMessages = defineMessages(
       },
       errors: {
         generic: "Algo deu errado. Tente de novo.",
-        unsupported: "Esta versão do app não consegue conectar os agentes. Atualize o runelay.",
+        unsupported: "Esta versão do app não consegue conectar os agentes. Atualize o Toolway.",
         missingKey: "Este computador ainda não tem uma chave para este servidor.",
         cliFailed: "Não consegui conferir os agentes deste computador.",
         unauthorized: "A chave deste computador não vale mais neste servidor.",
         rateLimited: "Muitas tentativas seguidas. Espere um minuto e tente de novo.",
-        unreachable: "Não consegui falar com o servidor do runelay.",
+        unreachable: "Não consegui falar com o servidor do Toolway.",
         details: "Detalhes",
       },
       checks: {
         instructions:
-          "Um arquivo de instruções manda o agente guardar memórias fora do runelay. Abra e apague essa linha.",
-        skills: "Algumas habilidades ainda não chegaram ao runelay",
+          "Um arquivo de instruções manda o agente guardar memórias fora do Toolway. Abra e apague essa linha.",
+        skills: "Algumas habilidades ainda não chegaram ao Toolway",
         leftoverMemories: "Algumas memórias antigas ficaram neste computador",
       },
       agents: {
         title: "Conectar meus agentes",
         description:
-          "Um clique: o runelay acha os agentes instalados neste computador, traz as memórias e habilidades deles e passa a cuidar de tudo.",
-        doneDescription: "Seus agentes já usam o runelay. Instalou um agente novo? Confira de novo.",
+          "Um clique: o Toolway acha os agentes instalados neste computador, traz as memórias e habilidades deles e passa a cuidar de tudo.",
+        doneDescription: "Seus agentes já usam o Toolway. Instalou um agente novo? Confira de novo.",
         action: "Conectar meus agentes",
         recheck: "Conferir de novo",
       },
@@ -144,7 +145,7 @@ export const setupMessages = defineMessages(
       accounts: {
         title: "Conectar minhas contas",
         description:
-          "Linear, GitHub, Notion e o resto entram uma vez aqui e aparecem em todos os agentes. O login fica guardado com segurança no runelay.",
+          "Linear, GitHub, Notion e o resto entram uma vez aqui e aparecem em todos os agentes. O login fica guardado com segurança no Toolway.",
         afterMigrate: {
           one: "O passo 1 já trouxe {count} conta dos seus agentes. Conecte aqui as contas que ainda faltam.",
           other: "O passo 1 já trouxe {count} contas dos seus agentes. Conecte aqui as contas que ainda faltam.",
@@ -173,6 +174,7 @@ export const setupMessages = defineMessages(
       create: "Generate {client} key",
       creating: "Generating the {client} key…",
       onceNote: "This key belongs to {client} alone and shows only now. You can revoke it anytime in",
+      keysLink: "API keys",
     },
     sourcesConnected: {
       one: "You already have {count} connected account.",
@@ -187,42 +189,42 @@ export const setupMessages = defineMessages(
       commandLabel: "Paste it into Terminal (Applications › Utilities › Terminal) and press Enter",
       copyCommand: "Copy command",
       commandCaption:
-        "Installs runelay, opens the browser for you to approve and hooks up your agents. Takes 1 minute.",
+        "Installs Toolway, opens the browser for you to approve and hooks up your agents. Takes 1 minute.",
       waiting: "Waiting for your agents to show up…",
       waitingHint: "Open Claude Code or Cursor and send any message.",
-      using: "{agent} is using runelay",
+      using: "{agent} is using Toolway",
       notYet: "{agent} not yet",
       notYetHint: "Open {agent} and send any message.",
       named: "{agent}",
       cursorRules:
-        "Optional: paste the runelay rule into Cursor → Settings → Rules → User Rules so it always uses your memories.",
+        "Optional: paste the Toolway rule into Cursor → Settings → Rules → User Rules so it always uses your memories.",
       advanced: "Set it up by hand (advanced)",
     },
     done: {
       title: "All set.",
-      using: "Using runelay:",
+      using: "Using Toolway:",
       tryIt: 'Open {agent} and ask: "what do you know about me?"',
       overview: "Go to overview",
     },
     steps: {
       desktop: {
-        title: "Keep runelay always on",
+        title: "Keep Toolway always on",
         description:
-          "Agents only find runelay while the app is running. With this option it opens with your computer, and closing the window keeps it in the tray instead of quitting.",
+          "Agents only find Toolway while the app is running. With this option it opens with your computer, and closing the window keeps it in the tray instead of quitting.",
         doneSummary: "Opens with the computer.",
       },
       agents: {
         title: "Hook up your agents",
         description:
-          "One command: it brings your memories, skills and accounts and hooks every agent on the computer up to runelay.",
-        doneSummary: "Agents using runelay.",
-        live: { one: "{agents} is using runelay.", other: "{agents} are using runelay." },
+          "One command: it brings your memories, skills and accounts and hooks every agent on the computer up to Toolway.",
+        doneSummary: "Agents using Toolway.",
+        live: { one: "{agents} is using Toolway.", other: "{agents} are using Toolway." },
         pending: { one: "{agents} joins when you open it.", other: "{agents} join when you open them." },
       },
       accounts: {
         title: "Connect the accounts still missing",
         description:
-          "Start with the ones asking to sign in again. Sign-ins stay safely stored in runelay, never in the agent.",
+          "Start with the ones asking to sign in again. Sign-ins stay safely stored in Toolway, never in the agent.",
         doneSummary: "Accounts up to date.",
       },
     },
@@ -235,24 +237,24 @@ export const setupMessages = defineMessages(
       noAgents:
         "We didn't find any known agent on this computer. Just installed one? Click again. Using another app? Hook it up below.",
       pendingLogins: "Accounts asking you to sign in again: {count}",
-      imported: "Brought {memories} memories and {skills} skills into runelay.",
+      imported: "Brought {memories} memories and {skills} skills into Toolway.",
       state: { pending: "In progress", ok: "Done", warn: "Needs attention" },
       steps: {
         preparing: "Getting ready…",
         detect: "Looking for your agents…",
         migrate: "Bringing memories and skills…",
-        connect: "Hooking the agents up to runelay…",
+        connect: "Hooking the agents up to Toolway…",
         pull: "Updating the agents' instructions…",
         doctor: "Checking everything worked…",
       },
       agent: {
         pending: "Connecting {agent}…",
-        ready: "{agent} now uses runelay",
-        memoryReady: "{agent} now keeps its memories in runelay",
-        notHooked: "Couldn't hook {agent} up to runelay",
+        ready: "{agent} now uses Toolway",
+        memoryReady: "{agent} now keeps its memories in Toolway",
+        notHooked: "Couldn't hook {agent} up to Toolway",
         memoryOn: "{agent} still keeps memories on its own",
         detail: {
-          notRegistered: "runelay isn't in its MCP config yet. Try again.",
+          notRegistered: "Toolway isn't in its MCP config yet. Try again.",
           memoryOn: "Its own memory is still on.",
           memoryManual: "Turn off its own memory in the app's settings.",
           memoryError: "Couldn't check its memory.",
@@ -260,25 +262,25 @@ export const setupMessages = defineMessages(
       },
       errors: {
         generic: "Something went wrong. Try again.",
-        unsupported: "This version of the app can't connect agents. Update runelay.",
+        unsupported: "This version of the app can't connect agents. Update Toolway.",
         missingKey: "This computer doesn't have a key for this server yet.",
         cliFailed: "Couldn't check the agents on this computer.",
         unauthorized: "This computer's key no longer works on this server.",
         rateLimited: "Too many attempts in a row. Wait a minute and try again.",
-        unreachable: "Couldn't reach the runelay server.",
+        unreachable: "Couldn't reach the Toolway server.",
         details: "Details",
       },
       checks: {
         instructions:
-          "An instructions file tells the agent to save memories outside runelay. Open it and delete that line.",
-        skills: "Some skills haven't reached runelay yet",
+          "An instructions file tells the agent to save memories outside Toolway. Open it and delete that line.",
+        skills: "Some skills haven't reached Toolway yet",
         leftoverMemories: "Some old memories were left on this computer",
       },
       agents: {
         title: "Connect my agents",
         description:
-          "One click: runelay finds the agents installed on this computer, brings in their memories and skills, and takes care of the rest.",
-        doneDescription: "Your agents already use runelay. Installed a new agent? Check again.",
+          "One click: Toolway finds the agents installed on this computer, brings in their memories and skills, and takes care of the rest.",
+        doneDescription: "Your agents already use Toolway. Installed a new agent? Check again.",
         action: "Connect my agents",
         recheck: "Check again",
       },
@@ -302,7 +304,7 @@ export const setupMessages = defineMessages(
       accounts: {
         title: "Connect my accounts",
         description:
-          "Linear, GitHub, Notion and the rest get connected once, here, and show up in every agent. Sign-ins stay safely stored in runelay.",
+          "Linear, GitHub, Notion and the rest get connected once, here, and show up in every agent. Sign-ins stay safely stored in Toolway.",
         afterMigrate: {
           one: "Step 1 already brought {count} account from your agents. Connect the accounts still missing here.",
           other: "Step 1 already brought {count} accounts from your agents. Connect the accounts still missing here.",

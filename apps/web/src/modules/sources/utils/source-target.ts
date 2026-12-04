@@ -1,4 +1,4 @@
-import type { GoogleConfig, SourceConfig } from "@runelay/shared";
+import type { GoogleConfig, SourceConfig } from "@toolway/shared";
 
 export const sourceTarget = (config: Exclude<SourceConfig, GoogleConfig>) => {
   if (config.kind === "stdio") return [config.command, ...config.args].join(" ");

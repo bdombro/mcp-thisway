@@ -1,7 +1,7 @@
 import { Logout03Icon, Settings01Icon } from "@hugeicons/core-free-icons";
-import type { AuthUser } from "@runelay/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import type { AuthUser } from "@toolway/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { DropdownMenu } from "@/components/ui/overlay/dropdown-menu";
@@ -10,10 +10,10 @@ import { DropdownMenuSeparator } from "@/components/ui/overlay/dropdown-menu-sep
 import { useT } from "@/lib/i18n";
 import { versionQuery } from "@/modules/system/api/system.api";
 import { SignOutDialog } from "./sign-out-dialog";
-import { openContribute, useContributeSeen } from "./use-contribute";
 import { UserAvatar } from "./user-avatar";
 
 interface RailUserMenuProps {
+  /** Signed-in user shown in the menu. */
   user: AuthUser;
 }
 
@@ -21,7 +21,6 @@ export function RailUserMenu({ user }: RailUserMenuProps) {
   const [open, setOpen] = useState(false);
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const t = useT();
-  const contributeSeen = useContributeSeen();
   const navigate = useNavigate();
   const { data: version } = useQuery(versionQuery);
 
@@ -41,12 +40,6 @@ export function RailUserMenu({ user }: RailUserMenuProps) {
             aria-label={t("layout.account.accountOf", { name: user.name })}
           >
             <UserAvatar name={user.name} seed={user.id} image={user.image} />
-            {!contributeSeen && (
-              <span
-                aria-hidden
-                className="absolute top-1.5 right-1.5 size-2 rounded-full bg-chart-1 ring-2 ring-rail"
-              />
-            )}
           </Button>
         }
       >
@@ -57,12 +50,6 @@ export function RailUserMenu({ user }: RailUserMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={Settings01Icon} onSelect={() => navigate({ to: "/settings/server" })}>
           {t("common.actions.settings")}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={openContribute}>
-          <span aria-hidden className="w-[15px] text-center text-[15px] leading-none">
-            ☕
-          </span>
-          {t("layout.account.contribute")}
         </DropdownMenuItem>
         <DropdownMenuItem
           icon={Logout03Icon}
@@ -75,7 +62,7 @@ export function RailUserMenu({ user }: RailUserMenuProps) {
         </DropdownMenuItem>
         {version && (
           <span className="block px-2.5 pt-1.5 pb-1 text-[11px] text-muted-foreground tabular-nums">
-            runelay v{version.current}
+            Toolway v{version.current}
           </span>
         )}
       </DropdownMenu>

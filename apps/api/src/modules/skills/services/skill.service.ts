@@ -8,8 +8,8 @@ import {
   type SkillView,
   type SkillWriteInput,
   type UpdateSkillInput,
-} from "@runelay/shared";
-import { splitFrontmatter } from "@runelay/shared/frontmatter";
+} from "@toolway/shared";
+import { splitFrontmatter } from "@toolway/shared/frontmatter";
 import {
   findSkill,
   insertSkill,
@@ -61,7 +61,7 @@ export const installSkillDocument = (
     body: body.trim(),
     files,
   });
-  if (!parsed.success) return fail("INVALID_INPUT", "The document does not produce a valid Runelay skill.");
+  if (!parsed.success) return fail("INVALID_INPUT", "The document does not produce a valid Toolway skill.");
   return createSkill(organizationId, parsed.data);
 };
 

@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, test } from "bun:test";
-import type { ActivityCallView, ActivitySummaryView, OnboardingView, Page } from "@runelay/shared";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import type { ActivityCallView, ActivitySummaryView, OnboardingView, Page } from "@toolway/shared";
 import { db } from "@/db/connection";
 import {
   listActivityCalls,
@@ -7,8 +7,11 @@ import {
   summarizeActivity,
 } from "@/modules/activity/repositories/activity.repository";
 import { describeOnboarding } from "@/modules/activity/services/activity.service";
+import { upsertSource } from "@/modules/sources/repositories/source.repository";
 import { withQueryFault } from "../../../../test/db-fault-helpers";
+import { OPENAPI_BULK_COUNT, openApiSpec } from "../../../../test/gateway-helpers";
 import { body, call, createApiKey, resetDatabase, signUp, type TestAccount } from "../../../../test/helpers";
+import { withEnv } from "../../../../test/sources-helpers";
 
 let account: TestAccount;
 let empty: TestAccount;
@@ -214,6 +217,43 @@ describe("tools", () => {
   test("works with an api key", async () => {
     const key = await createApiKey(empty, "tools-key");
     expect((await call("/v1/tools", { bearer: key.key })).status).toBe(200);
+  });
+});
+
+describe("tool detail", () => {
+  type ToolDetail = { name: string; description: string; inputSchema?: unknown };
+  let shop: TestAccount;
+  let restore: () => void;
+
+  beforeAll(async () => {
+    restore = withEnv("TOOLWAY_ALLOW_PRIVATE_URLS", true);
+    shop = await signUp("Tool Detail");
+    upsertSource(shop.organizationId, {
+      name: "shop",
+      config: { kind: "openapi", spec: JSON.stringify(openApiSpec()), baseUrl: "http://127.0.0.1:1", headers: {}, query: {} },
+    });
+  });
+
+  afterAll(() => restore());
+
+  test("returns name, description and input schema for a known target", async () => {
+    const response = await call("/v1/tools/shop.getItem", { cookie: shop.cookie });
+    const { data } = await body<ToolDetail>(response);
+    expect(response.status).toBe(200);
+    expect(data).toEqual({ name: "shop.getItem", description: expect.any(String), inputSchema: expect.any(Object) });
+  });
+
+  test("returns TOOL_NOT_FOUND for an unknown target", async () => {
+    const { error } = await body<ToolDetail>(await call("/v1/tools/shop.missing", { cookie: shop.cookie }));
+    expect(error?.code).toBe("TOOL_NOT_FOUND");
+  });
+
+  test("returns full detail for more than ten matches when schemas=true", async () => {
+    const { data } = await body<ToolDetail[]>(
+      await call("/v1/tools?query=bulk%20widget&schemas=true", { cookie: shop.cookie }),
+    );
+    expect(data).toHaveLength(OPENAPI_BULK_COUNT);
+    expect(data.every((tool) => tool.inputSchema !== undefined && tool.description.length > 160)).toBe(true);
   });
 });
 

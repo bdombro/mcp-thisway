@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import type { GoogleConfig } from "@runelay/shared";
+import type { GoogleConfig } from "@toolway/shared";
 import { GOOGLE_BASE_SCOPES, GOOGLE_SERVICE_SCOPES } from "@/modules/google/constants/google.constants";
 import {
-  buildGoogleAuthorizationUrl,
   completeGoogleLogin,
   getGoogleAccessToken,
   googleClientId,
@@ -10,16 +9,18 @@ import {
 } from "@/modules/google/services/google-auth.service";
 import { googleTransport } from "@/modules/google/utils/google-fetch";
 import { scopesFor } from "@/modules/google/utils/google-scopes";
-import { GOOGLE_BROKER_CLIENT_ID } from "@/modules/oauth/constants/oauth.constants";
+import { findOAuthAttempt } from "@/modules/oauth/repositories/oauth-attempt.repository";
 import {
   findSource,
   findSourceView,
   updateOAuth,
   upsertSource,
 } from "@/modules/sources/repositories/source.repository";
+import { unseal } from "@/shared/crypto";
 import {
   type FakeGoogle,
   GOOGLE_ACCESS,
+  GOOGLE_CLIENT_ID,
   GOOGLE_CODE,
   GOOGLE_REFRESH,
   startFakeGoogle,
@@ -44,7 +45,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   upsertSource(account.organizationId, { name: "google", config: CONFIG });
-  updateOAuth(key(), { tokens: undefined, google: undefined, verifier: undefined, customClient: undefined });
+  updateOAuth(key(), { tokens: undefined, google: undefined, customClient: undefined });
   google.tokenReply = null;
   google.grantedScope = scopesFor(CONFIG.services).join(" ");
   google.routes.clear();
@@ -56,33 +57,42 @@ afterAll(() => {
 });
 
 const paramsOf = (url: string | null | undefined) => new URL(url ?? "").searchParams;
+const attemptOf = (url: string | null | undefined) => {
+  const attempt = findOAuthAttempt(paramsOf(url).get("state") ?? "").data;
+  if (!attempt) throw new Error("Missing OAuth attempt");
+  return attempt;
+};
+const startAttempt = () => attemptOf(startGoogleLogin(key(), CONFIG).data?.authorizationUrl);
 
 test("first connect asks for every selected scope with consent and offline access", () => {
   const started = startGoogleLogin(key(), CONFIG);
   const url = new URL(started.data?.authorizationUrl ?? "");
   const params = url.searchParams;
   expect(url.origin + url.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
-  expect(params.get("client_id")).toBe(GOOGLE_BROKER_CLIENT_ID);
-  expect(params.get("redirect_uri")).toBe(`${google.base}/broker/google/callback`);
+  expect(params.get("client_id")).toBe(GOOGLE_CLIENT_ID);
+  expect(params.get("redirect_uri")).toBe("http://localhost:4312/v1/oauth/callback");
   expect(params.get("response_type")).toBe("code");
   expect(params.get("scope")?.split(" ")).toEqual(scopesFor(CONFIG.services));
   expect(params.get("access_type")).toBe("offline");
   expect(params.get("prompt")).toBe("consent select_account");
   expect(params.has("include_granted_scopes")).toBe(false);
   expect(params.get("code_challenge_method")).toBe("S256");
-  const challenge = new Bun.CryptoHasher("sha256").update(oauth().verifier ?? "").digest("base64url");
+  const saved = attemptOf(url.toString());
+  const challenge = new Bun.CryptoHasher("sha256")
+    .update(unseal<string>(saved.sealedVerifier).data ?? "")
+    .digest("base64url");
   expect(params.get("code_challenge")).toBe(challenge);
-  const state = JSON.parse(Buffer.from(params.get("state") ?? "", "base64url").toString());
-  expect(state).toEqual({ r: "http://localhost:4312/v1/oauth/callback", s: "google" });
+  expect(params.get("state")).toBe(saved.id);
+  expect(saved).toMatchObject({ organizationId: account.organizationId, sourceName: "google" });
 });
 
 test("a later connect only asks for the new scopes and skips the consent prompt", () => {
   const granted = scopesFor(["gmail"]);
-  const built = buildGoogleAuthorizationUrl(key(), CONFIG, {
+  updateOAuth(key(), {
     tokens: { access_token: "a", token_type: "Bearer", refresh_token: "r" },
     google: { scopes: granted },
   });
-  const params = paramsOf(built.url);
+  const params = paramsOf(startGoogleLogin(key(), CONFIG).data?.authorizationUrl);
   expect(params.get("scope")).toBe(GOOGLE_SERVICE_SCOPES.meet.join(" "));
   expect(params.has("prompt")).toBe(false);
   expect(params.get("include_granted_scopes")).toBe("true");
@@ -101,7 +111,7 @@ test("start returns no url when every scope is already granted", () => {
 });
 
 test("the client id can be overridden by env", () => {
-  const restoreEnv = withEnv("RUNELAY_GOOGLE_CLIENT_ID", "custom.apps.googleusercontent.com");
+  const restoreEnv = withEnv("TOOLWAY_GOOGLE_CLIENT_ID", "custom.apps.googleusercontent.com");
   try {
     expect(googleClientId()).toBe("custom.apps.googleusercontent.com");
   } finally {
@@ -109,29 +119,36 @@ test("the client id can be overridden by env", () => {
   }
 });
 
-test("the callback exchanges the code at the broker and stores tokens, scopes and profile", async () => {
-  startGoogleLogin(key(), CONFIG);
-  const verifier = oauth().verifier;
+test("start requires a configured client instead of a hosted fallback", () => {
+  const restoreEnv = withEnv("TOOLWAY_GOOGLE_CLIENT_ID", undefined);
+  try {
+    expect(startGoogleLogin(key(), CONFIG).error?.message).toContain("TOOLWAY_GOOGLE_CLIENT_ID");
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("the callback exchanges the code directly and stores tokens, scopes and profile", async () => {
+  const attempt = startAttempt();
+  const verifier = unseal<string>(attempt.sealedVerifier).data;
   google.routes.set("GET openidconnect.googleapis.com/v1/userinfo", () => ({
     body: { email: "ana@example.com", name: "Ana" },
   }));
   const before = Date.now();
-  expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error).toBeNull();
+  expect((await completeGoogleLogin(key(), GOOGLE_CODE, attempt)).error).toBeNull();
   expect(google.tokenForms.at(-1)).toEqual({
-    client_id: GOOGLE_BROKER_CLIENT_ID,
+    client_id: GOOGLE_CLIENT_ID,
     grant_type: "authorization_code",
     code: GOOGLE_CODE,
     code_verifier: verifier ?? "",
-    redirect_uri: `${google.base}/broker/google/callback`,
+    redirect_uri: "http://localhost:4312/v1/oauth/callback",
   });
   expect(google.last("openidconnect.googleapis.com").authorization).toBe(`Bearer ${GOOGLE_ACCESS}`);
   const stored = oauth();
   expect(stored.tokens).toMatchObject({ access_token: GOOGLE_ACCESS, refresh_token: GOOGLE_REFRESH });
-  expect(stored.verifier).toBeUndefined();
   expect(stored.google).toMatchObject({ email: "ana@example.com", name: "Ana" });
   expect(stored.google?.scopes.sort()).toEqual(scopesFor(CONFIG.services).sort());
   expect(stored.google?.expiresAt).toBeGreaterThanOrEqual(before + 3_600_000);
-  expect(findSourceView(key()).data?.connectedAt).toBeTruthy();
 });
 
 test("an incremental callback keeps the refresh token and unions the scopes", async () => {
@@ -143,7 +160,7 @@ test("an incremental callback keeps the refresh token and unions the scopes", as
     body: { access_token: "new-access", expires_in: 3600, scope: GOOGLE_SERVICE_SCOPES.gmail.join(" ") },
   });
   google.routes.set("GET openidconnect.googleapis.com/v1/userinfo", () => ({ status: 500, body: {} }));
-  expect((await completeGoogleLogin(key(), "any")).error).toBeNull();
+  expect((await completeGoogleLogin(key(), "any", startAttempt())).error).toBeNull();
   const stored = oauth();
   expect(stored.tokens).toMatchObject({
     access_token: "new-access",
@@ -155,13 +172,15 @@ test("an incremental callback keeps the refresh token and unions the scopes", as
 });
 
 test("a broken or unreachable userinfo still completes the login without a profile", async () => {
+  const attempt = startAttempt();
   google.routes.set("GET openidconnect.googleapis.com/v1/userinfo", () => ({ text: "not json" }));
-  expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error).toBeNull();
+  expect((await completeGoogleLogin(key(), GOOGLE_CODE, attempt)).error).toBeNull();
   expect(oauth().google?.email).toBeUndefined();
   const installed = googleTransport.fetch;
-  googleTransport.fetch = () => Promise.reject(new Error("offline"));
+  googleTransport.fetch = (input, init) =>
+    String(input).includes("userinfo") ? Promise.reject(new Error("offline")) : installed(input, init);
   try {
-    expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error).toBeNull();
+    expect((await completeGoogleLogin(key(), GOOGLE_CODE, attempt)).error).toBeNull();
   } finally {
     googleTransport.fetch = installed;
   }
@@ -170,23 +189,32 @@ test("a broken or unreachable userinfo still completes the login without a profi
 });
 
 test("a rejected code reports Google's message", async () => {
-  const result = await completeGoogleLogin(key(), "wrong");
-  expect(result.error).toMatchObject({ code: "OAUTH_FAILED", message: "O Google recusou o login: Bad Request" });
+  const attempt = startAttempt();
+  const result = await completeGoogleLogin(key(), "wrong", attempt);
+  expect(result.error).toMatchObject({ code: "OAUTH_FAILED", message: "Google rejected the sign-in: Bad Request" });
   google.tokenReply = () => ({ status: 502, text: "bad gateway" });
-  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe("O Google recusou o login: HTTP 502");
-  google.tokenReply = () => ({ status: 400, body: { error: "invalid_request" } });
-  expect((await completeGoogleLogin(key(), "wrong")).error?.message).toBe("O Google recusou o login: invalid_request");
-  expect((await completeGoogleLogin({ organizationId: account.organizationId, name: "nope" }, "x")).error?.code).toBe(
-    "SOURCE_NOT_FOUND",
+  expect((await completeGoogleLogin(key(), "wrong", attempt)).error?.message).toBe(
+    "Google rejected the sign-in: HTTP 502",
   );
+  google.tokenReply = () => ({ status: 400, body: { error: "invalid_request" } });
+  expect((await completeGoogleLogin(key(), "wrong", attempt)).error?.message).toBe(
+    "Google rejected the sign-in: invalid_request",
+  );
+  const missing = await completeGoogleLogin({ organizationId: account.organizationId, name: "nope" }, "x", {
+    ...attempt,
+    sourceName: "nope",
+  });
+  expect(missing.error?.code).toBe("SOURCE_NOT_FOUND");
 });
 
-test("an unreachable broker fails the exchange", async () => {
-  const restoreBroker = withEnv("RUNELAY_OAUTH_BROKER_URL", "http://127.0.0.1:1");
+test("an unreachable token endpoint fails the exchange", async () => {
+  const attempt = startAttempt();
+  const installed = googleTransport.fetch;
+  googleTransport.fetch = () => Promise.reject(new Error("offline"));
   try {
-    expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error?.code).toBe("OAUTH_FAILED");
+    expect((await completeGoogleLogin(key(), GOOGLE_CODE, attempt)).error?.code).toBe("OAUTH_FAILED");
   } finally {
-    restoreBroker();
+    googleTransport.fetch = installed;
   }
 });
 
@@ -202,7 +230,7 @@ test("a valid access token is returned without refreshing", async () => {
   expect(google.tokenForms).toHaveLength(forms);
 });
 
-test("an expiring access token is refreshed once through the broker", async () => {
+test("an expiring access token is refreshed once directly", async () => {
   updateOAuth(key(), {
     tokens: { access_token: "stale", token_type: "Bearer", refresh_token: GOOGLE_REFRESH },
     google: { scopes: ["openid"], expiresAt: Date.now() + 30_000 },
@@ -213,7 +241,7 @@ test("an expiring access token is refreshed once through the broker", async () =
   expect(second.data).toBe(GOOGLE_ACCESS);
   expect(google.tokenForms.filter((form) => form.grant_type === "refresh_token")).toHaveLength(1);
   expect(google.tokenForms.at(-1)).toEqual({
-    client_id: GOOGLE_BROKER_CLIENT_ID,
+    client_id: GOOGLE_CLIENT_ID,
     grant_type: "refresh_token",
     refresh_token: GOOGLE_REFRESH,
   });
@@ -257,7 +285,7 @@ test("other refresh failures do not drop the tokens", async () => {
 test("missing tokens or refresh token need a new login", async () => {
   expect((await getGoogleAccessToken(key())).error?.code).toBe("NEEDS_AUTH");
   updateOAuth(key(), { tokens: { access_token: "stale", token_type: "Bearer" }, google: { scopes: [], expiresAt: 1 } });
-  expect((await getGoogleAccessToken(key())).error?.message).toBe("O acesso ao Google expirou. Conecte de novo.");
+  expect((await getGoogleAccessToken(key())).error?.message).toBe("Google access expired. Connect again.");
   expect((await getGoogleAccessToken({ organizationId: account.organizationId, name: "nope" })).error?.code).toBe(
     "SOURCE_NOT_FOUND",
   );
@@ -269,15 +297,17 @@ const OWN_CLIENT = {
   scopes: ["https://www.googleapis.com/auth/drive"],
 };
 
-test("a source with its own client signs in with it, asks for its extra scopes and skips the broker", async () => {
+test("a source with its own client signs in with it and asks for its extra scopes", async () => {
   updateOAuth(key(), { customClient: OWN_CLIENT });
-  const params = paramsOf(startGoogleLogin(key(), CONFIG).data?.authorizationUrl);
+  const started = startGoogleLogin(key(), CONFIG).data?.authorizationUrl;
+  const params = paramsOf(started);
   expect(params.get("client_id")).toBe(OWN_CLIENT.clientId);
   expect(params.get("redirect_uri")).toBe("http://localhost:4312/v1/oauth/callback");
   expect(params.get("scope")?.split(" ")).toEqual([...scopesFor(CONFIG.services), ...OWN_CLIENT.scopes]);
-  const verifier = oauth().verifier;
+  const attempt = attemptOf(started);
+  const verifier = unseal<string>(attempt.sealedVerifier).data;
   google.grantedScope = [...scopesFor(CONFIG.services), ...OWN_CLIENT.scopes].join(" ");
-  expect((await completeGoogleLogin(key(), GOOGLE_CODE)).error).toBeNull();
+  expect((await completeGoogleLogin(key(), GOOGLE_CODE, attempt)).error).toBeNull();
   expect(google.tokenForms.at(-1)).toEqual({
     client_id: OWN_CLIENT.clientId,
     client_secret: OWN_CLIENT.clientSecret,

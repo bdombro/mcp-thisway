@@ -1,5 +1,4 @@
 export interface StoredConfig {
-  url: string;
   apiKey: string;
   organizationName: string;
 }

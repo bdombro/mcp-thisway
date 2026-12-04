@@ -1,5 +1,4 @@
-import { fail, type OrganizationRole, ok, type Result, type VersionView } from "@runelay/shared";
-import { env } from "@/config/env";
+import { ok, type Result, type VersionView } from "@toolway/shared";
 import { GATEWAY_INFO } from "@/modules/gateway/constants/gateway.constants";
 import {
   LATEST_RELEASE_TIMEOUT_MS,
@@ -22,7 +21,7 @@ export const resetLatestCache = () => {
 const fetchLatestRelease = async (): Promise<LatestRelease | null> => {
   try {
     const response = await fetch(LATEST_RELEASE_URL, {
-      headers: { accept: "application/vnd.github+json", "user-agent": "runelay" },
+      headers: { accept: "application/vnd.github+json", "user-agent": "toolway" },
       signal: AbortSignal.timeout(LATEST_RELEASE_TIMEOUT_MS),
     });
     if (!response.ok) return null;
@@ -54,11 +53,7 @@ export const isNewerVersion = (candidate: string, current: string) => {
   return false;
 };
 
-const updaterConfigured = () => Boolean(env.RUNELAY_UPDATER_URL && env.RUNELAY_UPDATER_TOKEN);
-
-export const canManageUpdates = (role: OrganizationRole | null) => role === "owner" || role === "admin";
-
-export const describeVersion = async (role: OrganizationRole | null): Promise<Result<VersionView>> => {
+export const describeVersion = async (): Promise<Result<VersionView>> => {
   const release = await latestRelease();
   return ok({
     current: GATEWAY_INFO.version,
@@ -66,17 +61,5 @@ export const describeVersion = async (role: OrganizationRole | null): Promise<Re
     notes: release?.notes ?? null,
     releaseUrl: release?.url ?? null,
     updateAvailable: release !== null && isNewerVersion(release.version, GATEWAY_INFO.version),
-    canUpdate: updaterConfigured() && canManageUpdates(role),
-    desktop: env.RUNELAY_DESKTOP,
   });
-};
-
-export const startUpdate = (role: OrganizationRole | null): Result<{ started: true }> => {
-  if (!canManageUpdates(role)) return fail("FORBIDDEN", "Só donos e admins podem atualizar o runelay.");
-  if (!env.RUNELAY_UPDATER_URL || !env.RUNELAY_UPDATER_TOKEN) return fail("UPDATE_UNAVAILABLE");
-  void fetch(`${env.RUNELAY_UPDATER_URL.replace(/\/$/, "")}/v1/update`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.RUNELAY_UPDATER_TOKEN}` },
-  }).catch(() => null);
-  return ok({ started: true });
 };

@@ -8,8 +8,9 @@ import {
   ok,
   type Result,
   type UpdateOrganizationInput,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { auth } from "@/modules/auth/lib/better-auth";
+import { hasBearer } from "@/modules/auth/services/auth.service";
 import {
   deleteOrganizationRows,
   findMembership,
@@ -38,8 +39,16 @@ export const createOrganization = async (
 ): Promise<Result<OrganizationView>> => {
   const taken = slugTaken(input.slug);
   if (taken.error) return taken;
-  if (taken.data) return fail("ALREADY_EXISTS", `O endereço "${input.slug}" já está em uso.`);
-  const created = await attempt(() => auth.api.createOrganization({ headers, body: input }), "STORAGE_FAILED");
+  if (taken.data) return fail("ALREADY_EXISTS", `The address "${input.slug}" is already in use.`);
+  // Key callers have no cookie session; better-auth rejects headers without one, so they go
+  // through the server-side userId path. Cookie callers keep headers so the new org becomes active.
+  const created = await attempt(
+    () =>
+      hasBearer(headers)
+        ? auth.api.createOrganization({ body: { ...input, userId } })
+        : auth.api.createOrganization({ headers, body: input }),
+    "STORAGE_FAILED",
+  );
   if (created.error) return created;
   if (!created.data) return fail("STORAGE_FAILED");
   const organization = findMembership(userId, created.data.id);

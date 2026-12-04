@@ -8,30 +8,38 @@ import {
   SKILL_EXPORT_LIMIT,
   type SkillExportView,
   type SkillListItemView,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { cliEnv } from "@/config/env";
 import { SKILL_MARKER_FILE, SKILLS_TARGET_DIR } from "@/constants/cli.constants";
 import { SKILL_ENTRY_FILE, SKILL_TARGETS } from "@/constants/context.constants";
 import { chunk } from "@/lib/chunk";
-import { exportSkills, listEnabledSkills } from "@/services/runelay-api.service";
+import { exportSkills, listEnabledSkills } from "@/services/toolway-api.service";
 import type { Connection } from "@/types/config.types";
 import type { SkillTarget } from "@/types/context.types";
 import type { SkillTargetPullSummary } from "@/types/skill-pull.types";
 
 export interface SkillMaterializeDeps {
+  /** Lists skills enabled for export. */
   listEnabledSkills: (connection: Connection) => Promise<Result<SkillListItemView[]>>;
+  /** Retrieves complete skills for the given slugs. */
   exportSkills: (connection: Connection, slugs: string[]) => Promise<Result<SkillExportView[]>>;
 }
 
 export interface ResolveSkillTargetsOptions {
+  /** Overrides agent-specific destinations with one directory. */
   customDir?: string;
+  /** Agent IDs to select explicitly. */
   agents?: readonly string[];
+  /** Candidate destinations for agent selection. */
   targets?: readonly SkillTarget[];
+  /** Destination used when no agent is detected. */
   fallbackDir?: string;
+  /** Checks whether an agent detection directory exists. */
   dirExists?: (path: string) => boolean;
 }
 
 export interface MaterializeSkillsOptions extends ResolveSkillTargetsOptions {
+  /** API operations used to retrieve skills. */
   deps?: SkillMaterializeDeps;
 }
 
@@ -55,7 +63,7 @@ const entryOf = ({ name, description, body }: SkillExportView) =>
 
 const replaceFolder = (target: string, skill: SkillExportView) =>
   attemptSync(() => {
-    const staging = `${target}.runelay-tmp`;
+    const staging = `${target}.toolway-tmp`;
     rmSync(staging, { recursive: true, force: true });
     mkdirSync(staging, { recursive: true });
     writeFileSync(join(staging, SKILL_ENTRY_FILE), entryOf(skill));
@@ -73,7 +81,7 @@ const replaceFolder = (target: string, skill: SkillExportView) =>
   }, "STORAGE_FAILED");
 
 export const resolveSkillTargets = ({
-  customDir = cliEnv.RUNELAY_SKILLS_DIR,
+  customDir = cliEnv.TOOLWAY_SKILLS_DIR,
   agents,
   targets = SKILL_TARGETS,
   fallbackDir = SKILLS_TARGET_DIR,
@@ -102,8 +110,11 @@ export const resolveSkillTargets = ({
 };
 
 interface PendingTargetWrite {
+  /** Index of the destination in the pull summary. */
   targetIndex: number;
+  /** Path of the skill folder at the destination. */
   targetPath: string;
+  /** Whether the skill folder already exists. */
   exists: boolean;
 }
 

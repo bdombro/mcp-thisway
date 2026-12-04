@@ -1,4 +1,4 @@
-import { SETUP_TOKEN_HEADER } from "@runelay/shared";
+import { SETUP_TOKEN_HEADER } from "@toolway/shared";
 import { app } from "@/app";
 import { db } from "@/db/connection";
 import { SETUP_TOKEN } from "@/modules/auth/lib/setup-token";
@@ -20,7 +20,7 @@ export type TestAccount = { userId: string; organizationId: string; email: strin
 
 export const signUp = async (name = "Tester"): Promise<TestAccount> => {
   sequence += 1;
-  const email = `user${sequence}-${crypto.randomUUID().slice(0, 8)}@runelay.test`;
+  const email = `user${sequence}-${crypto.randomUUID().slice(0, 8)}@toolway.test`;
   const response = await app.request("/v1/auth/sign-up/email", {
     method: "POST",
     headers: { "content-type": "application/json", origin: "http://localhost:4312", [SETUP_TOKEN_HEADER]: SETUP_TOKEN },

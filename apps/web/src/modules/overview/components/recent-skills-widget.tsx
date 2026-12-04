@@ -1,5 +1,5 @@
 import { BookOpen01Icon } from "@hugeicons/core-free-icons";
-import type { RecentUsageView } from "@runelay/shared";
+import type { RecentUsageView } from "@toolway/shared";
 import { useT } from "@/lib/i18n";
 import { RecentUsageRow } from "./recent-usage-row";
 import { WidgetCard } from "./widget-card";

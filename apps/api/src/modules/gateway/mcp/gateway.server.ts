@@ -9,7 +9,7 @@ import {
   skillFileSchema,
   skillSlugSchema,
   skillWriteSchema,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { z } from "zod";
 import { env } from "@/config/env";
 import { RESERVED_SOURCES } from "@/modules/activity/constants/activity.constants";
@@ -52,7 +52,7 @@ export const createGatewayServer = (caller: GatewayCaller) => {
   };
 
   server.registerTool("list_connections", { description: TOOL_DESCRIPTIONS.listConnections, inputSchema: {} }, () =>
-    track(RESERVED_SOURCES.runelay, "list_connections", () => {
+    track(RESERVED_SOURCES.toolway, "list_connections", () => {
       const views = listSourceViews(organizationId);
       return toToolResponse(views.error ? views : ok(views.data.map(redactView)));
     }),
@@ -69,7 +69,7 @@ export const createGatewayServer = (caller: GatewayCaller) => {
       },
     },
     (input) =>
-      track(RESERVED_SOURCES.runelay, "search_tools", async () =>
+      track(RESERVED_SOURCES.toolway, "search_tools", async () =>
         toToolResponse(await searchTools(organizationId, input)),
       ),
   );
@@ -87,7 +87,7 @@ export const createGatewayServer = (caller: GatewayCaller) => {
     },
   );
 
-  if (env.RUNELAY_ENABLE_EXECUTE) {
+  if (env.TOOLWAY_ENABLE_EXECUTE) {
     server.registerTool(
       "execute",
       { description: TOOL_DESCRIPTIONS.execute, inputSchema: { code: z.string() } },
@@ -99,7 +99,7 @@ export const createGatewayServer = (caller: GatewayCaller) => {
     "search_context",
     { description: TOOL_DESCRIPTIONS.searchContext, inputSchema: contextSearchSchema.shape },
     (input) =>
-      track(RESERVED_SOURCES.runelay, "search_context", () => toToolResponse(searchContext(organizationId, input))),
+      track(RESERVED_SOURCES.toolway, "search_context", () => toToolResponse(searchContext(organizationId, input))),
   );
 
   server.registerTool(

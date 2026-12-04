@@ -1,6 +1,6 @@
 import { cpSync, type Dirent, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { attemptSync, type Result } from "@runelay/shared";
+import { attemptSync, type Result } from "@toolway/shared";
 import { readMemories } from "@/services/context-reader.service";
 import type { ArchiveOutcome, ArchiveRequest } from "@/types/archive.types";
 

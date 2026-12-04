@@ -1,6 +1,55 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
+
+- Renamed mcp-thisway to Toolway and moved project identity to `bdombro/toolway`.
+- Removed the hosted Runelay OAuth broker and port 3118 listener. OAuth connects directly to providers, with an optional `callbackPath`.
+- Dashboard assets are built and served from the self-hosted application.
+- Renamed the server's `PUBLIC_URL` setting to `TOOLWAY_URL`, the same variable the CLI reads.
+- Renamed `ALLOW_SIGNUP`, `WEB_DIST`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` to `TOOLWAY_ALLOW_SIGNUP`, `TOOLWAY_WEB_DIST`, `TOOLWAY_GITHUB_LOGIN_CLIENT_ID` and `TOOLWAY_GITHUB_LOGIN_CLIENT_SECRET`.
+- The launchd service runs under zsh, so stdio connections get the `PATH` from `~/.zshenv`.
+- The server's `TOOLWAY_URL` is optional and defaults to `http://localhost:<PORT>`, so changing `PORT` alone keeps links and OAuth callbacks in sync. `bun run dev` trusts the Vite origin without changing it.
+- The CLI reads the server address only from `TOOLWAY_URL` (default `http://localhost:4312`). `login` and `setup` no longer take a URL, discover servers or save the URL.
+- `TOOLWAY_ENABLE_STDIO` and `TOOLWAY_ALLOW_PRIVATE_URLS` now default to `true`.
+- `TOOLWAY_DATA` now defaults to `~/.local/share/toolway` instead of `apps/api/data`, and the CLI stores `config.json`, `state.json`, and `archive/` there instead of `~/.config/toolway/` and `~/.toolway/`.
+
+### First release since FORKING
+
+- Forked from the MIT-licensed [Runelay `v0.6.12`](https://github.com/runelay/runelay/tree/v0.6.12)
+
+### CLI
+
+- The welcome banner and compact command headers use the Toolway identity.
+- Added `toolway <noun> <verb>` commands for `tools`, `sources`, `activity`, `memories`, `skills`, `catalog`, `context`, `keys`, and `orgs`.
+- `toolway sources add` replaces the standalone `import` command, and `toolway skills install` replaces `skills add`. Command aliases were removed.
+- `--json` output now prints only the data payload on success and `{"error":{"code","message"}}` on failure (dropping `ok` wrappers), exiting `0` on success, `1` on errors, and `2` on usage errors.
+
+### API
+
+- CLI keys created via `toolway login` are bound to the approving user and resolve user identity and organization role per request. Re-run `toolway login` to upgrade existing CLI keys.
+- Renamed `GET /v1/api-keys/:id/secret` to `GET /v1/api-keys/:id/reveal`.
+- Added `GET /v1/tools/:target` for single-tool schema lookup and `?schemas=true` on tool search.
+
+### Installation
+
+- Rebuilt Toolway from the MIT-licensed Runelay `v0.6.12` release.
+- Install and update on macOS with Just. The desktop app, updater, shell installers, and Docker packaging are no longer included.
+- Existing installs can require their SQLite database to be present at startup, so a wrong data path cannot create a fresh database.
+
+### Connectors
+
+- Remote MCP connectors can use a provider-specific OAuth callback path.
+- Explicit bearer tokens no longer trigger an OAuth fallback. Connector errors distinguish expired credentials, required sign-in, and providers that reject unknown clients.
+- Remote MCP connectors reopen explicitly rejected sessions and retry the rejected request once. Calls are not replayed after ambiguous failures.
+- Connector details show MCP handshake metadata, server instructions, and each tool's parameters and schema.
+- Call connector tools with `toolway call <source.tool>` or `POST /v1/sources/:name/tools/:tool/call`.
+- Bulk tool listing skips reconnecting errored sources for a 60-second cooldown; explicit test, edit, login, and call requests still connect immediately.
+
+### Errors
+
+- Server errors are in English. The web app still translates supported messages into Portuguese.
+
+The entries below describe historical upstream releases and may refer to retired features and links.
 
 ## v0.6.12
 

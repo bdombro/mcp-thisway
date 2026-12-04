@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@toolway/shared";
 import { countWarnings } from "@/commands/doctor.command";
 import { cliEnv } from "@/config/env";
 import { CONFIG_FILE } from "@/constants/cli.constants";
@@ -9,7 +9,7 @@ import { buildAgentReports } from "@/services/agent-report.service";
 import { resolveConnection } from "@/services/config.service";
 import { runDoctor } from "@/services/doctor.service";
 import { readLastPush } from "@/services/push-state.service";
-import { fetchStatus } from "@/services/runelay-api.service";
+import { fetchStatus } from "@/services/toolway-api.service";
 
 export const statusCommand = async (): Promise<Result<null>> => {
   const connection = resolveConnection();
@@ -30,21 +30,21 @@ export const statusCommand = async (): Promise<Result<null>> => {
   const lastPush = readLastPush();
   const next =
     checks.find((check) => check.status === "warn" && check.fix)?.fix ??
-    (connected < agents.length ? "runelay connect" : !lastPush ? "runelay push" : "runelay open");
+    (connected < agents.length ? "toolway connect" : !lastPush ? "toolway push" : "toolway open");
   printCard({
     title: organizationName,
     stats: [
       ["Server", hyperlink(url, url)],
       [
         "Key",
-        `${maskKey(apiKey)} ${dim(`${glyphs.meta} ${fromEnv ? "from RUNELAY_API_KEY" : shortPath(CONFIG_FILE, cliEnv.RUNELAY_HOME)}`)}`,
+        `${maskKey(apiKey)} ${dim(`${glyphs.meta} ${fromEnv ? "from TOOLWAY_API_KEY" : shortPath(CONFIG_FILE, cliEnv.TOOLWAY_HOME)}`)}`,
       ],
       [
         "Stored",
         `${plural(sources, "connection", "connections")} · ${plural(memories, "memory", "memories")} · ${plural(skills, "skill", "skills")}`,
       ],
       ["Last push", lastPush ? relativeTime(lastPush) : "never"],
-      ["Agents", `${connected} of ${agents.length} use runelay`],
+      ["Agents", `${connected} of ${agents.length} use toolway`],
       [
         "Doctor",
         warnings ? yellow(`${glyphs.warn} ${plural(warnings, "warning", "warnings")}`) : green(`${glyphs.ok} all good`),

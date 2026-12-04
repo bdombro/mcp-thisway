@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { readStorage, writeStorage } from "./storage";
 
-const STORAGE_KEY = "runelay-hide-names";
+const STORAGE_KEY = "toolway-hide-names";
 const listeners = new Set<() => void>();
 
 let hidden = readStorage(STORAGE_KEY) === "1";

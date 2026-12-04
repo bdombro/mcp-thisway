@@ -1,5 +1,5 @@
-import type { ActivitySummaryView } from "@runelay/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { ActivitySummaryView } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 export const activitySummaryQuery = (days: number) =>

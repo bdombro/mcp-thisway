@@ -6,7 +6,7 @@ import {
   type CreatedApiKeyView,
   ok,
   type Result,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import {
   deleteApiKeyRow,
   findApiKeyIdsByName,
@@ -28,9 +28,13 @@ export const createApiKey = async (
   organizationId: string,
   userId: string,
   name: string,
+  metadata?: Record<string, unknown>,
 ): Promise<Result<CreatedApiKeyView>> => {
   const created = await attempt(
-    () => auth.api.createApiKey({ body: { name, organizationId, userId } }),
+    () =>
+      auth.api.createApiKey({
+        body: { name, organizationId, userId, ...(metadata !== undefined ? { metadata } : {}) },
+      }),
     "STORAGE_FAILED",
   );
   if (created.error) return created;

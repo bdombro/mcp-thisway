@@ -1,5 +1,5 @@
-import type { ContextHitView, ToolView } from "@runelay/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { ContextHitView, ToolView } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 export const contextSearchQuery = (query: string, kind: ContextHitView["kind"]) =>

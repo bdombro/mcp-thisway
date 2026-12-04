@@ -1,3 +1,4 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type {
   CreateMemoryInput,
   MemoryGraphView,
@@ -8,8 +9,7 @@ import type {
   MemoryView,
   Page,
   UpdateMemoryInput,
-} from "@runelay/shared";
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+} from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 const PAGE_SIZE = 30;

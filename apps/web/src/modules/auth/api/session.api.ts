@@ -1,5 +1,5 @@
-import type { MeView, SetupStatusView } from "@runelay/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { MeView, SetupStatusView } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 export const meQuery = queryOptions({

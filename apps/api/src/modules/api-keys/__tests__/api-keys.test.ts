@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import type { ApiKeyView, AuditEventView, Page } from "@runelay/shared";
+import type { ApiKeyView, AuditEventView, Page } from "@toolway/shared";
 import { db } from "@/db/connection";
 import {
   deleteApiKeyRow,
@@ -23,7 +23,7 @@ test("creates an api key and lists it as recoverable", async () => {
   const response = await call("/v1/api-keys", { method: "POST", cookie: account.cookie, json: { name: "primeira" } });
   expect(response.status).toBe(201);
   const created = (await body<ApiKeyView & { key: string }>(response)).data;
-  expect(created.key.startsWith("rnl_")).toBe(true);
+  expect(created.key.startsWith("tw_")).toBe(true);
   expect(created.recoverable).toBe(true);
   const list = await call("/v1/api-keys", { cookie: account.cookie });
   const keys = (await body<ApiKeyView[]>(list)).data;
@@ -38,17 +38,20 @@ test("rejects an empty key name", async () => {
 
 test("reveals the secret of a key created through the vault", async () => {
   const created = await createApiKey(account, "revelar");
-  const response = await call(`/v1/api-keys/${created.id}/secret`, { cookie: account.cookie });
+  const response = await call(`/v1/api-keys/${created.id}/reveal`, { cookie: account.cookie });
   expect((await body<{ key: string }>(response)).data.key).toBe(created.key);
 });
 
 test("keys created outside the vault are listed as not recoverable and cannot be revealed", async () => {
   const legacy = await auth.api.createApiKey({
-    body: { name: "antiga", organizationId: account.organizationId, userId: account.userId },
+    body: { name: "antiga", organizationId: account.organizationId, userId: account.userId, prefix: "rnl_" },
   });
+  expect(legacy.key.startsWith("rnl_")).toBe(true);
+  const authenticated = await call("/v1/sources", { bearer: legacy.key });
+  expect(authenticated.status).toBe(200);
   const list = await body<ApiKeyView[]>(await call("/v1/api-keys", { cookie: account.cookie }));
   expect(list.data.find((key) => key.id === legacy.id)?.recoverable).toBe(false);
-  const response = await call(`/v1/api-keys/${legacy.id}/secret`, { cookie: account.cookie });
+  const response = await call(`/v1/api-keys/${legacy.id}/reveal`, { cookie: account.cookie });
   expect(response.status).toBe(404);
   expect((await body(response)).error?.code).toBe("API_KEY_NOT_FOUND");
 });
@@ -56,7 +59,7 @@ test("keys created outside the vault are listed as not recoverable and cannot be
 test("a corrupted sealed secret fails with STORAGE_FAILED", async () => {
   const created = await createApiKey(account, "corrompida");
   db.query("UPDATE api_key_secrets SET sealed = ? WHERE key_id = ?").run("bm9wZQ==", created.id);
-  const response = await call(`/v1/api-keys/${created.id}/secret`, { cookie: account.cookie });
+  const response = await call(`/v1/api-keys/${created.id}/reveal`, { cookie: account.cookie });
   expect(response.status).toBe(500);
   expect((await body(response)).error?.code).toBe("STORAGE_FAILED");
 });
@@ -74,7 +77,7 @@ test("deletes a key and its secret, then reports it as missing", async () => {
 test("keys of another organization are invisible", async () => {
   const other = await signUp("Outra Org");
   const created = await createApiKey(other, "alheia");
-  const response = await call(`/v1/api-keys/${created.id}/secret`, { cookie: account.cookie });
+  const response = await call(`/v1/api-keys/${created.id}/reveal`, { cookie: account.cookie });
   expect(response.status).toBe(404);
   expect(findApiKeyView(account.organizationId, created.id).error?.code).toBe("API_KEY_NOT_FOUND");
 });

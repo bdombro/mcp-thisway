@@ -1,8 +1,7 @@
 import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
-import type { CatalogView, SourceView } from "@runelay/shared";
+import type { CatalogView, SourceView } from "@toolway/shared";
 import { CATALOG, CATALOG_BY_URL_HASH } from "@/modules/catalog/constants/catalog.constants";
 import { GOOGLE_SOURCE_URL } from "@/modules/google/constants/google.constants";
-import { GITHUB_BROKER_CLIENT_ID } from "@/modules/oauth/constants/oauth.constants";
 import { findSource, updateOAuth } from "@/modules/sources/repositories/source.repository";
 import { hashUrl } from "@/modules/sources/utils/url-hash";
 import { body, call, signUp, type TestAccount } from "../../../../../test/helpers";
@@ -20,7 +19,7 @@ afterEach(() => {
 });
 
 const offline = () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("TOOLWAY_ALLOW_PRIVATE_URLS", true));
   const spy = spyOn(globalThis, "fetch").mockImplementation(
     Object.assign(() => Promise.reject(new Error("offline")), { preconnect: globalThis.fetch.preconnect }),
   );
@@ -106,13 +105,12 @@ test("installs a token connector with the token as a bearer header", async () =>
   expect(data).toMatchObject({ auth: "api_key", tokenUrl: "https://publish.buffer.com/settings/api" });
 });
 
-test("GitHub is a one click OAuth connector through the broker", async () => {
+test("GitHub is a direct OAuth connector", async () => {
   offline();
   const github = CATALOG.flatMap((section) => section.items).find((candidate) => candidate.id === "github");
   expect(github).toMatchObject({
     auth: "oauth",
     url: "https://api.githubcopilot.com/mcp/",
-    broker: { provider: "github", clientId: GITHUB_BROKER_CLIENT_ID, scopes: ["repo", "read:user"] },
   });
   expect(github?.tokenUrl).toBeUndefined();
   const response = await call("/v1/catalog/install", {
@@ -123,13 +121,9 @@ test("GitHub is a one click OAuth connector through the broker", async () => {
   expect(response.status).toBe(201);
   const { data } = await body<SourceView>(response);
   expect(data).toMatchObject({ name: "github", icon: "github", auth: "oauth", tokenUrl: null });
-  expect(findSource({ organizationId: account.organizationId, name: "github" }).data?.oauth.broker).toEqual(
-    github?.broker,
-  );
-  expect(findSource({ organizationId: account.organizationId, name: "linear" }).data?.oauth.broker).toBeUndefined();
 });
 
-test("a pasted GitHub token keeps working without the broker", async () => {
+test("a pasted GitHub token works as a bearer token", async () => {
   offline();
   await call("/v1/sources/github", { method: "DELETE", cookie: account.cookie });
   const response = await call("/v1/catalog/install", {
@@ -140,7 +134,6 @@ test("a pasted GitHub token keeps working without the broker", async () => {
   expect((await body<SourceView>(response)).data.config).toMatchObject({
     headers: { Authorization: "Bearer ghp_test" },
   });
-  expect(findSource({ organizationId: account.organizationId, name: "github" }).data?.oauth.broker).toBeUndefined();
 });
 
 test("Google is one catalog item per service: Agenda and Gmail are popular, the rest lead the work section", () => {
@@ -166,7 +159,7 @@ test("Google is one catalog item per service: Agenda and Gmail are popular, the 
     ["google_forms", "forms", "googleforms"],
     ["google_meet", "meet", "googlemeet"],
   ]);
-  expect(google.every((item) => item.auth === "oauth" && !item.broker)).toBe(true);
+  expect(google.every((item) => item.auth === "oauth")).toBe(true);
   expect(new Set(google.map((item) => hashUrl(item.url))).size).toBe(google.length);
 });
 

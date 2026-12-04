@@ -1,5 +1,5 @@
 import { Analytics01Icon } from "@hugeicons/core-free-icons";
-import type { ActivitySummaryView } from "@runelay/shared";
+import type { ActivitySummaryView } from "@toolway/shared";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { AreaSparkline } from "./area-sparkline";

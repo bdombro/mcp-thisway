@@ -151,9 +151,9 @@ test("slides_create_presentation creates slides with title and body and drops th
     "deleteObject",
   ]);
   expect(requests[0]).toMatchObject({
-    createSlide: { objectId: "runelay_slide_0", slideLayoutReference: { predefinedLayout: "TITLE_AND_BODY" } },
+    createSlide: { objectId: "toolway_slide_0", slideLayoutReference: { predefinedLayout: "TITLE_AND_BODY" } },
   });
-  expect(requests[2]).toEqual({ insertText: { objectId: "runelay_slide_0_body", text: "Olá" } });
+  expect(requests[2]).toEqual({ insertText: { objectId: "toolway_slide_0_body", text: "Olá" } });
   expect(requests[5]).toEqual({ deleteObject: { objectId: "blank" } });
 
   google.routes.set("POST slides.googleapis.com/v1/presentations", () => ({ body: { presentationId: "p2" } }));
@@ -513,7 +513,7 @@ test("slides_add_slide creates a title-and-body slide with a unique id", async (
   google.routes.set("POST slides.googleapis.com/v1/presentations/p1:batchUpdate", () => ({ body: {} }));
   const result = await run("slides_add_slide", { presentationId: "p1", title: "Novo", body: "Texto", index: 1 });
   const { slideId } = result.data as { slideId: string };
-  expect(slideId).toMatch(/^runelay_[0-9a-f]{32}$/);
+  expect(slideId).toMatch(/^toolway_[0-9a-f]{32}$/);
   expect(result.data).toEqual({ presentationId: "p1", slideId, url: "https://docs.google.com/presentation/d/p1/edit" });
   const update = google.last();
   expect(update).toMatchObject({ method: "POST", path: "/v1/presentations/p1:batchUpdate" });
@@ -581,7 +581,7 @@ test("drive_list_files searches without trashed files and can stay inside a fold
   expect(google.last().query.get("q")).toBe("('it\\'s' in parents)");
   await run("drive_list_files", { includeTrashed: true });
   expect(google.last().query.has("q")).toBe(false);
-  expect(tools.get("drive_list_files")?.description).toContain("only reaches files runelay created");
+  expect(tools.get("drive_list_files")?.description).toContain("only reaches files Toolway created");
 });
 
 test("drive_get_file, drive_create_folder and drive_update_file send the right requests", async () => {

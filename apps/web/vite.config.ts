@@ -12,7 +12,7 @@ export default defineConfig({
     proxy: Object.fromEntries(
       ["/v1", "/health"].map((path) => [
         path,
-        { target: process.env.RUNELAY_API_URL ?? "http://localhost:4312", changeOrigin: false },
+        { target: process.env.TOOLWAY_API_URL ?? "http://localhost:4312", changeOrigin: false },
       ]),
     ),
   },

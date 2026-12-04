@@ -21,7 +21,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: runelay version
+      label: Toolway version
       placeholder: v0.1.1
     validations:
       required: true

@@ -1,4 +1,4 @@
-import { type ImportResultView, ok, type Result } from "@runelay/shared";
+import { type ImportResultView, ok, type Result } from "@toolway/shared";
 import { plural } from "@/lib/format";
 import { printJson, wantsJson } from "@/lib/json-output";
 import { formatNote, formatRow, printCard, startStep } from "@/lib/ui";
@@ -39,7 +39,7 @@ export const runPush = async (connection: Connection) => {
     `${plural(memories.length, "memory", "memories")} (${pinned} pinned) · ${plural(skills.length, "skill", "skills")}`,
   );
 
-  const send = startStep("Sending to runelay");
+  const send = startStep("Sending to toolway");
   const pushed = await pushContext(connection, memories, skills);
   if (pushed.error) {
     send.fail(pushed.error.message);
@@ -63,7 +63,6 @@ export const pushCommand = async (args: string[] = []): Promise<Result<null>> =>
   if (wantsJson(args)) {
     printJson({
       command: "push",
-      ok: true,
       imported: { memories: memories.written, skills: skills.written },
       unchanged: { memories: memories.unchanged, skills: skills.unchanged },
       skipped: { memories: memories.skipped, skills: skills.skipped },
@@ -76,7 +75,7 @@ export const pushCommand = async (args: string[] = []): Promise<Result<null>> =>
       ["Memories", describePushCounts(memories)],
       ["Skills", describePushCounts(skills)],
     ],
-    next: skipped ? "runelay pull, to bring the newer server copies down" : "runelay pull",
+    next: skipped ? "toolway pull, to bring the newer server copies down" : "toolway pull",
   });
   return ok(null);
 };

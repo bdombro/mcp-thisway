@@ -1,5 +1,5 @@
-import type { Page, SkillListItemView, SkillView } from "@runelay/shared";
 import { type InfiniteData, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Page, SkillListItemView, SkillView } from "@toolway/shared";
 import { translate, translateError } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { skillQuery, updateSkill } from "@/modules/skills/api/skills.api";

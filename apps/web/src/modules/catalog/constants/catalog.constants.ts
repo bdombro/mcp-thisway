@@ -7,8 +7,6 @@ export const CONNECTOR_TITLE: Record<ConnectorTab, MessageKey> = {
   installed: "catalog.title.installed",
 };
 
-export const SIMPLE_ICONS_URL = "https://cdn.simpleicons.org";
-
 export const FULL_BLEED_ICONS = new Set(["/logos/conty.png", "/logos/doop.png"]);
 
 export const FEATURED_PITCH: Partial<Record<string, MessageKey>> = {

@@ -1,6 +1,6 @@
 import type { MessageKey } from "@/lib/i18n";
 
-export type SetupStepId = "desktop" | "agents" | "accounts";
+export type SetupStepId = "agents" | "accounts";
 
 export interface SetupStepDefinition {
   id: SetupStepId;

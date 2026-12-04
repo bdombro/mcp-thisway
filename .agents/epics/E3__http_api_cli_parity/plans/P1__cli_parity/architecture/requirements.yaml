@@ -1,0 +1,461 @@
+schema: architecture-requirements/v2
+requirements:
+  D1/R1:
+    topics:
+      - path: topics/cli.md#A1
+        satisfies: "Noun/verb dispatch with usage errors."
+      - path: topics/cli.md#A5
+        satisfies: "rm confirms on a TTY unless --yes."
+      - path: topics/cli.md#A6
+        satisfies: "Help lists every group."
+      - path: topics/cli.md#A7
+        satisfies: "No aliases."
+    tasks:
+      - id: T030
+        checks: [C1]
+      - id: T033
+        checks: [C1]
+      - id: T035
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+      - id: T065
+        checks: [C1]
+      - id: T067
+        checks: [C1]
+      - id: T068
+        checks: [C1]
+      - id: T069
+        checks: [C1]
+      - id: T070
+        checks: [C1]
+      - id: T071
+        checks: [C1]
+    unsatisfied: null
+  D1/R2:
+    topics:
+      - path: topics/cli.md#A2
+        satisfies: "JSON data payload, error envelope, exit codes."
+      - path: topics/cli.md#A3
+        satisfies: "Tables by default."
+      - path: topics/api.md#A8
+        satisfies: "USAGE error code maps to exit 2."
+    tasks:
+      - id: T001
+        checks: [C1]
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T032
+        checks: [C1]
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+      - id: T059
+        checks: [C1]
+      - id: T061
+        checks: [C1]
+      - id: T062
+        checks: [C1]
+      - id: T063
+        checks: [C1]
+      - id: T064
+        checks: [C1]
+    unsatisfied: null
+  D1/R3:
+    topics:
+      - path: topics/api.md#A5
+        satisfies: "Tool detail route and schemas flag."
+      - path: topics/cli.md#A1
+        satisfies: "tools, sources read, and activity nouns."
+    tasks:
+      - id: T002
+        checks: [C1]
+      - id: T004
+        checks: [C1]
+      - id: T006
+        checks: [C1]
+      - id: T007
+        checks: [C1]
+      - id: T008
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+    unsatisfied: null
+  D1/R4:
+    topics:
+      - path: topics/api.md#A2
+        satisfies: "User keys see unredacted config."
+      - path: topics/api.md#A3
+        satisfies: "Partial PATCH keeps secrets."
+      - path: topics/cli.md#A9
+        satisfies: "sources add owns imports."
+    tasks:
+      - id: T003
+        checks: [C1]
+      - id: T019
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T034
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T066
+        checks: [C1]
+    unsatisfied: null
+  D1/R5:
+    topics:
+      - path: topics/cli.md#A1
+        satisfies: "memories, skills, catalog, context nouns."
+      - path: topics/cli.md#A8
+        satisfies: "skills install."
+    tasks:
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+    unsatisfied: null
+  D1/R6:
+    topics:
+      - path: topics/api.md#A4
+        satisfies: "Org management with user keys."
+      - path: topics/api.md#A7
+        satisfies: "Key reveal route."
+      - path: topics/cli.md#A1
+        satisfies: "keys and orgs nouns plus doctor version."
+    tasks:
+      - id: T014
+        checks: [C1]
+      - id: T017
+        checks: [C1]
+      - id: T018
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+      - id: T060
+        checks: [C1]
+    unsatisfied: null
+  D1/R7:
+    topics:
+      - path: topics/api.md#A1
+        satisfies: "User-bound keys resolved per request."
+    tasks:
+      - id: T009
+        checks: [C1]
+      - id: T010
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+    unsatisfied: null
+  D1/R8:
+    topics:
+      - path: topics/api.md#A6
+        satisfies: "60-second reconnect cooldown."
+    tasks:
+      - id: T005
+        checks: [C1]
+      - id: T007
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A1:
+    tasks:
+      - id: T009
+        checks: [C1]
+      - id: T010
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A2:
+    tasks:
+      - id: T019
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A3:
+    tasks:
+      - id: T003
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A4:
+    tasks:
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A5:
+    tasks:
+      - id: T002
+        checks: [C1]
+      - id: T004
+        checks: [C1]
+      - id: T006
+        checks: [C1]
+      - id: T007
+        checks: [C1]
+      - id: T008
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A6:
+    tasks:
+      - id: T005
+        checks: [C1]
+      - id: T007
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A7:
+    tasks:
+      - id: T017
+        checks: [C1]
+      - id: T018
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/api.md#A8:
+    tasks:
+      - id: T001
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A1:
+    tasks:
+      - id: T033
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A2:
+    tasks:
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A3:
+    tasks:
+      - id: T032
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A4:
+    tasks:
+      - id: T034
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A5:
+    tasks:
+      - id: T033
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A6:
+    tasks:
+      - id: T035
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T067
+        checks: [C1]
+      - id: T068
+        checks: [C1]
+      - id: T069
+        checks: [C1]
+      - id: T070
+        checks: [C1]
+      - id: T071
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A7:
+    tasks:
+      - id: T035
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A8:
+    tasks:
+      - id: T035
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T065
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A9:
+    tasks:
+      - id: T035
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T066
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A10:
+    tasks:
+      - id: T059
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/cli.md#A11:
+    tasks:
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T060
+        checks: [C1]
+      - id: T061
+        checks: [C1]
+      - id: T062
+        checks: [C1]
+      - id: T063
+        checks: [C1]
+      - id: T064
+        checks: [C1]
+    unsatisfied: null

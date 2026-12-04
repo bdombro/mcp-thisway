@@ -16,8 +16,8 @@ import { body, call, createApiKey, resetDatabase, signUp, type TestAccount } fro
 
 const mcpUpstream = startMcpUpstream();
 const openApiUpstream = startOpenApiUpstream();
-const previousAllowPrivate = env.RUNELAY_ALLOW_PRIVATE_URLS;
-const previousEnableExecute = env.RUNELAY_ENABLE_EXECUTE;
+const previousAllowPrivate = env.TOOLWAY_ALLOW_PRIVATE_URLS;
+const previousEnableExecute = env.TOOLWAY_ENABLE_EXECUTE;
 
 let account: TestAccount;
 let apiKey: { id: string; key: string };
@@ -36,8 +36,8 @@ const callGateway = async (name: string, args: Record<string, unknown> = {}) => 
 };
 
 beforeAll(async () => {
-  env.RUNELAY_ALLOW_PRIVATE_URLS = true;
-  env.RUNELAY_ENABLE_EXECUTE = true;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = true;
+  env.TOOLWAY_ENABLE_EXECUTE = true;
   resetDatabase();
   account = await signUp("Gateway");
   apiKey = await createApiKey(account, "gateway");
@@ -53,13 +53,13 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
-  env.RUNELAY_ENABLE_EXECUTE = true;
+  env.TOOLWAY_ENABLE_EXECUTE = true;
 });
 
 afterAll(async () => {
   await gateway.close();
-  env.RUNELAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
-  env.RUNELAY_ENABLE_EXECUTE = previousEnableExecute;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
+  env.TOOLWAY_ENABLE_EXECUTE = previousEnableExecute;
   mcpUpstream.server.stop(true);
   openApiUpstream.server.stop(true);
 });
@@ -86,12 +86,12 @@ describe("gateway route", () => {
       "write_skill",
       "write_skill_file",
     ]);
-    expect(gateway.getInstructions()).toContain("runelay aggregates every account");
+    expect(gateway.getInstructions()).toContain("Toolway aggregates every account");
     expect(gateway.getInstructions()).toContain("Write skills with write_skill");
   });
 
   test("hides execute when it is disabled", async () => {
-    env.RUNELAY_ENABLE_EXECUTE = false;
+    env.TOOLWAY_ENABLE_EXECUTE = false;
     const client = await connectGateway(apiKey.key);
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name)).not.toContain("execute");

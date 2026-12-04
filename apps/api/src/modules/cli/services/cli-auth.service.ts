@@ -7,7 +7,7 @@ import {
   ok,
   type Result,
   type StartCliAuthInput,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { env } from "@/config/env";
 import { createApiKey, deleteApiKey } from "@/modules/api-keys/services/api-key.service";
 import {
@@ -52,12 +52,12 @@ export const startCliAuth = ({ device }: StartCliAuthInput): Result<CliAuthStart
     return ok({
       code,
       pollToken,
-      verificationUrl: `${env.PUBLIC_URL}/cli/authorize?code=${code}`,
+      verificationUrl: `${env.TOOLWAY_URL}/cli/authorize?code=${code}`,
       expiresAt,
       intervalSeconds: CLI_AUTH_POLL_INTERVAL_SECONDS,
     });
   }
-  return fail("STORAGE_FAILED", "Não consegui gerar um código livre. Tente de novo.");
+  return fail("STORAGE_FAILED", "Couldn't generate a free code. Try again.");
 };
 
 export const findCliAuthRequest = (code: string): Result<CliAuthRequestView> => findPendingCliAuth(code);
@@ -70,7 +70,7 @@ export const approveCliAuth = async (
   const request = findPendingCliAuth(code);
   if (request.error) return request;
   const name = `${CLI_KEY_NAME_PREFIX} ${request.data.device}`.slice(0, CLI_KEY_NAME_MAX).trim();
-  const created = await createApiKey(organizationId, userId, name);
+  const created = await createApiKey(organizationId, userId, name, { userId });
   if (created.error) return created;
   const approved = markCliAuthApproved(code, organizationId, seal(created.data.key));
   if (approved.error || !approved.data) {

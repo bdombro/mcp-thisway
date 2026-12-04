@@ -1,0 +1,66 @@
+schema: architecture-gate/v1
+checks:
+  requirement_traceability:
+    owner: machine
+    status: ✅
+    evidence:
+      - "architecture-requirements/v2 contains every D1/R1-R20 and every A anchor with reverse T/C mappings; validator-backed on final run"
+  decision_traceability:
+    owner: machine
+    status: ✅
+    evidence:
+      - "identity A1-A6 and oauth A1-A5 each map to existing task C1 checks; no architecture decision is taskless"
+  task_scope:
+    owner: machine
+    status: ✅
+    evidence:
+      - "432 frozen task templates have valid scope shapes; one production file is the default and every multi-file task is explicitly exceptional"
+  exclusive_ownership:
+    owner: machine
+    status: ✅
+    evidence:
+      - "Every task files list is enumerated exactly and validator-owned path overlap is absent"
+  brief_completeness:
+    owner: machine
+    status: ✅
+    evidence:
+      - "Every task has Contract, Purpose, Inputs, Exports, Side effects and errors, and Checklist; deletion tasks use the lean delete contract"
+  dependency_waves:
+    owner: machine
+    status: ✅
+    evidence:
+      - "11 exact dependency edges derive acyclic waves; moved API service dependents are wave 2"
+  concurrency:
+    owner: machine
+    status: ✅
+    evidence:
+      - "wave distribution: W1=421, W2=11"
+  dependency_intent:
+    owner: human
+    status: ✅
+    evidence:
+      - "T216 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T220 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T221 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T222 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T223 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T225 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T228 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T230 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T261 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T267 depends on T002: the target path move must exist before the dependent import rewrite begins."
+      - "T276 depends on T002: the target path move must exist before the dependent import rewrite begins."
+    approved_by: user
+  multi_file_exceptions:
+    owner: human
+    status: ✅
+    evidence:
+      - "T001 atomic-bundle: Workspace manifests and bun.lock form one generated package-resolution state. Files: package.json, apps/api/package.json, apps/cli/package.json, apps/web/package.json, packages/shared/package.json, bun.lock"
+      - "T002 atomic-bundle: One tracked module path must move from the old product name to the new owner. Files: apps/cli/src/services/mcp-thisway-api.service.ts, apps/cli/src/services/toolway-api.service.ts"
+      - "T003 atomic-bundle: The executable rename from bin/mcp-thisway to bin/toolway is one path move. Files: bin/mcp-thisway, bin/toolway"
+      - "T004 atomic-bundle: The executable rename from bin/mcp-thisway-add to bin/toolway-add is one path move. Files: bin/mcp-thisway-add, bin/toolway-add"
+      - "T005 atomic-bundle: The executable rename from bin/mcp-thisway-server to bin/toolway-server is one path move. Files: bin/mcp-thisway-server, bin/toolway-server"
+      - "T032 deletion-set: Every file is obsolete hosted OAuth infrastructure retired under the same direct-OAuth replacement. Files: apps/oauth-broker/README.md, apps/oauth-broker/package.json, apps/oauth-broker/src/__tests__/broker.test.ts, apps/oauth-broker/src/broker.ts, apps/oauth-broker/src/index.ts, apps/oauth-broker/src/page.ts, apps/oauth-broker/src/providers.ts, apps/oauth-broker/src/state.ts, apps/oauth-broker/tsconfig.json, apps/oauth-broker/wrangler.jsonc"
+      - "T033 deletion-set: These API files exclusively implement or test broker, CIMD, relay, or broker state removed by direct OAuth. Files: apps/api/src/modules/oauth/routes/__tests__/oauth-broker.routes.test.ts, apps/api/src/modules/oauth/routes/__tests__/oauth-cimd.routes.test.ts, apps/api/src/modules/oauth/routes/__tests__/oauth-relay.routes.test.ts, apps/api/src/modules/oauth/types/oauth.types.ts, apps/api/src/modules/oauth/utils/oauth-broker.ts"
+      - "T035 deletion-set: Both unreferenced legacy brand banners are retired together after README uses Toolway-owned imagery. Files: docs/images/banner-dark.svg, docs/images/banner-light.svg"
+    approved_by: user

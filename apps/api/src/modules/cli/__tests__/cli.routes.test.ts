@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import type { CliAuthPollView, CliAuthRequestView, CliAuthStartView, CliStatusView } from "@runelay/shared";
+import type { CliAuthPollView, CliAuthRequestView, CliAuthStartView, CliStatusView } from "@toolway/shared";
 import { db } from "@/db/connection";
 import * as apiKeyService from "@/modules/api-keys/services/api-key.service";
 import { findCliStatus } from "@/modules/cli/repositories/cli-auth.repository";
@@ -89,7 +89,7 @@ describe("start", () => {
       () => ({ run: () => ({ changes: 0 }) }),
     );
     expect(result.error?.code).toBe("STORAGE_FAILED");
-    expect(result.error?.message).toContain("código livre");
+    expect(result.error?.message).toContain("free code");
   });
 });
 
@@ -140,7 +140,7 @@ describe("approve and poll", () => {
     expect(rowOf(data.code)?.organization_id).toBe(account.organizationId);
     const first = await poll(data.pollToken);
     expect(first.data.status).toBe("approved");
-    expect(first.data.apiKey?.startsWith("rnl_")).toBe(true);
+    expect(first.data.apiKey?.startsWith("tw_")).toBe(true);
     expect(first.data.organizationName).toBeTruthy();
     const keys = db
       .query<{ name: string }, [string]>("SELECT name FROM apikey WHERE referenceId = ?")

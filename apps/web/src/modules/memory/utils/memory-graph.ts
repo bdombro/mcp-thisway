@@ -1,4 +1,4 @@
-import type { MemoryGraphNodeView, MemoryGraphView } from "@runelay/shared";
+import type { MemoryGraphNodeView, MemoryGraphView } from "@toolway/shared";
 import type { LinkObject, NodeObject } from "force-graph";
 import { GRAPH } from "@/modules/memory/constants/memory.constants";
 

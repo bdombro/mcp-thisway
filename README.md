@@ -1,17 +1,11 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg" />
-  <img src=".github/assets/banner-light.svg" alt="runelay: all your agents, one brain" width="100%" />
-</picture>
+# Toolway
 
 <p align="center">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-f0a050?style=flat-square" />
-  <img alt="self-hosted" src="https://img.shields.io/badge/self--hosted-docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
   <img alt="MCP" src="https://img.shields.io/badge/protocol-MCP-7c5cff?style=flat-square" />
   <img alt="Bun" src="https://img.shields.io/badge/runtime-bun-fbf0df?style=flat-square&logo=bun&logoColor=black" />
   <img alt="SQLite" src="https://img.shields.io/badge/db-sqlite-0f80cc?style=flat-square&logo=sqlite&logoColor=white" />
 </p>
-
-<p align="center"><a href="https://runelay.com">runelay.com</a></p>
 
 <p align="center">
   Connect Linear, GitHub and Notion <b>once</b>. Bring the skills and memories you already have.<br />
@@ -20,18 +14,15 @@
 
 <p align="center">
   <a href="#-quick-start"><b>Quick start</b></a> ·
-  <a href="#-connect-your-agents"><b>Connect agents</b></a> ·
-  <a href="https://docs.runelay.com"><b>Docs</b></a> ·
-  <a href="https://x.com/andersonbrdev"><b>Follow the build</b></a> ·
-  <a href="https://github.com/sponsors/Andsu-dev"><b>☕ Support</b></a>
+  <a href="#-connect-your-agents"><b>Connect agents</b></a>
 </p>
 
 <br />
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/dark-overview.webp" />
-    <img src=".github/assets/light-overview.webp" alt="runelay dashboard: connected accounts, tool calls per agent and recent activity" width="960" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-overview.webp" />
+    <img src="docs/images/light-overview.webp" alt="Toolway dashboard: connected accounts, tool calls per agent and recent activity" width="960" />
   </picture>
 </p>
 
@@ -39,120 +30,80 @@
 
 Every agent lives on its own island. You log into Linear four times, copy the same skill to four folders, and teach Claude a rule that Codex never hears about.
 
-runelay is the bridge: **one MCP endpoint, on your server**, in front of every account, skill and memory. It runs no model. Your agent thinks; runelay is where it finds tools and context.
-
-```mermaid
-flowchart LR
-  subgraph A[" Your agents "]
-    CC[Claude Code]
-    CX[Codex]
-    CU[Cursor]
-    GK[Grok]
-  end
-  R((runelay))
-  subgraph B[" Your stuff "]
-    AC[Linear · GitHub · Notion · any OpenAPI]
-    SK[Skills]
-    ME[Memory]
-  end
-  CC & CX & CU & GK -- "Bearer rnl_…" --> R
-  R --> AC & SK & ME
-  classDef hub fill:#f0a050,stroke:#f0a050,color:#111,font-weight:bold
-  class R hub
-```
-
-## 🧩 What you get
-
-| | |
-|---|---|
-| 🔌 **Connect once** | ~25 curated MCP servers with one-click OAuth, plus any remote MCP, local MCP or OpenAPI spec. |
-| 🧠 **Shared memory** | Notes linked with `[[slug]]`, versioned, with health checks. What one agent learns, all of them know. |
-| 📚 **Skills that travel** | Your `SKILL.md` folders, searchable and served on demand. |
-| 📥 **Import in one go** | Memories, skills and instructions from Claude Code, Codex, Cursor, Grok, Gemini and OpenCode. |
-| 🔑 **One key per agent** | Revoke one without touching the others. Every call audited. |
-| 🏠 **Yours** | One container, SQLite, no third-party services. MIT. |
+Toolway gives your agents one MCP endpoint for tools, skills, and memory on your server. It doesn't run a model.
 
 ## 🎬 Features
+
+How each one actually works, including the sharp edges: [docs/features](docs/features/README.md).
 
 <table>
 <tr>
 <td width="45%">
 <h3>Connect once, every agent gets it</h3>
 <p>Search the catalog and install a connector with one click. Public ones are ready right away, the rest ask for an OAuth sign-in once. Every agent in the organization sees its tools.</p>
-<p><a href="https://docs.runelay.com/connections/">Docs →</a></p>
 </td>
-<td><img src=".github/assets/features/catalog.webp" alt="Searching the catalog for Hugging Face and installing it with one click" width="100%" /></td>
+<td><img src="docs/images/features/catalog.webp" alt="The connector catalog with example providers and install options" width="100%" /></td>
 </tr>
 <tr>
 <td width="45%">
 <h3>Memory your agents share</h3>
 <p>Notes linked with <code>[[slug]]</code>, versioned and checked for broken links or isolated notes. Switch to the graph to see how they connect.</p>
-<p><a href="https://docs.runelay.com/memories-and-skills/">Docs →</a></p>
 </td>
-<td><img src=".github/assets/features/memory.webp" alt="The memory list switching to the graph view of linked notes" width="100%" /></td>
+<td><img src="docs/images/features/memory.webp" alt="Example linked notes in shared memory" width="100%" /></td>
 </tr>
 <tr>
 <td width="45%">
 <h3>Skills that travel</h3>
 <p>Your <code>SKILL.md</code> folders in one place. Turn a skill off without deleting it, open it to read or edit the instructions.</p>
-<p><a href="https://docs.runelay.com/memories-and-skills/#skills">Docs →</a></p>
 </td>
-<td><img src=".github/assets/features/skills.webp" alt="Turning a skill off and on, then opening its SKILL.md" width="100%" /></td>
+<td><img src="docs/images/features/skills.webp" alt="An example skill open for inspection" width="100%" /></td>
 </tr>
 <tr>
 <td width="45%">
 <h3>One key per agent</h3>
 <p>Create a key for each agent and get its config ready to paste for Claude Code, Codex, Grok and Cursor. Revoke one without touching the others.</p>
-<p><a href="https://docs.runelay.com/connect-agents/">Docs →</a></p>
 </td>
-<td><img src=".github/assets/features/keys.webp" alt="Creating an API key for Grok and showing the config for each agent" width="100%" /></td>
+<td><img src="docs/images/features/keys.webp" alt="Example API keys named for individual agents" width="100%" /></td>
 </tr>
 <tr>
 <td width="45%">
 <h3>See what your agents use</h3>
 <p>Calls, error rate and daily activity on the overview. The activity log shows every tool call, live, filtered by agent or connector.</p>
-<p><a href="https://docs.runelay.com/security/#abuse-and-visibility">Docs →</a></p>
 </td>
-<td><img src=".github/assets/features/usage.webp" alt="The overview charts, then the activity log filtered by the Codex agent" width="100%" /></td>
+<td><img src="docs/images/features/usage.webp" alt="Example MCP calls and their results in the activity log" width="100%" /></td>
 </tr>
 <tr>
 <td width="45%">
 <h3>Hook up every agent in one command</h3>
-<p>The setup guide gives you one command that installs the CLI, signs in through the browser and wires every agent on the computer. Each one gets a check when it is using runelay.</p>
-<p><a href="https://docs.runelay.com/cli/#setup">Docs →</a></p>
+<p>After installing with Just, <code>toolway setup</code> signs in through the browser and configures supported agents.</p>
 </td>
-<td><img src=".github/assets/features/setup.webp" alt="The setup guide with the one-line command and a check for each connected agent" width="100%" /></td>
+<td><img src="docs/images/features/setup.webp" alt="The setup guide with the MCP endpoint and client options" width="100%" /></td>
 </tr>
 </table>
 
 ## 🚀 Quick start
 
-```sh
-curl -fsSL runelay.com/install | sh
-```
+The Just tasks install a macOS user service from this checkout. You'll need Bun, Just, and `~/.local/bin` on your `PATH`.
 
-That is it. The script creates `~/runelay`, writes a `.env` with a fresh `RUNELAY_SECRET`, pulls the image and starts it on `127.0.0.1:4312`. Open the link it prints, create your account and follow **Acesso → Configurar agentes**.
+1. Run `bun install` from the repository root.
+2. For a **new install only**, copy `.env.example` to `.env`. Set `TOOLWAY_SECRET` to a new random value (for example, generate one with `openssl rand -hex 32`).
+3. Run `just install`, then open the dashboard with `just open` if it didn't open automatically. Complete first-time account setup.
 
-### Or the desktop app
+Use `just update` after updating the source, `just stop` to stop the service, and `just start` to start it again. `just uninstall` removes the service and command links without removing your configuration or database.
 
-No Docker needed: grab runelay for [Mac (Apple silicon)](https://runelay.com/download/mac), [Mac (Intel)](https://runelay.com/download/mac-intel), [Windows](https://runelay.com/download/windows) or [Linux](https://runelay.com/download/linux) (AppImage, also for [arm64](https://runelay.com/download/linux-arm)). The app runs the same server on `127.0.0.1:4312`, so the CLI and your agents find it on their own. Data lives in the app folder (`~/Library/Application Support/runelay` on Mac); the secret is kept in the system keychain when one is available.
-
-The builds are not signed yet. On Mac, right-click the app and choose **Open** the first time. On Windows, choose **More info → Run anyway**. Keep the app running while your agents use it; quitting it stops the server.
+Toolway stores its database as `toolway.db` in `TOOLWAY_DATA`. Set `TOOLWAY_REQUIRE_EXISTING_DB=true` to prevent startup from creating a new database when the configured one is missing.
 
 ### Migrate in one command
 
 On the computer where your agents live:
 
 ```sh
-curl -fsSL runelay.com/cli | sh
-runelay migrate
+toolway migrate
 ```
 
 `migrate` logs in through the browser if needed, then reads Claude Code, Codex, Cursor, Grok, Gemini and OpenCode: MCP servers, memories, skills and global instructions. It shows a summary per agent, asks once and sends everything.
 
-Some accounts come connected, others ask for login, and local command servers stay on the agent. What each agent brings: [Migrate from your agents](https://docs.runelay.com/migrate/).
-
-Installer options, Docker Compose by hand, building from source, HTTPS and environment variables: [Self-hosting](https://docs.runelay.com/self-hosting/).
+Some accounts come connected, others ask for login, and local command servers stay on the agent.
 
 ## 🤖 Connect your agents
 
@@ -162,58 +113,54 @@ Installer options, Docker Compose by hand, building from source, HTTPS and envir
 **Claude Code**
 
 ```sh
-claude mcp add --scope user --transport http runelay https://runelay.example.com/v1/mcp \
-  --header "Authorization: Bearer rnl_..."
+claude mcp add --scope user --transport http toolway http://localhost:4312/v1/mcp \
+  --header "Authorization: Bearer tw_..."
 ```
 
-Codex, Grok and Cursor configs: [Connect agents](https://docs.runelay.com/connect-agents/).
+**All of them at once** with the CLI: `toolway login`, then `toolway connect`.
 
-**All of them at once** with the CLI (see below): `runelay login`, then `runelay connect`.
+OAuth connects directly to the provider. The callback uses `TOOLWAY_URL` and defaults to `/v1/oauth/callback`; set an optional `callbackPath` on a connection when the provider requires a different local path, such as `/callback`. See [OAuth for remote MCP](docs/oauth/README.md).
 
 ## 📥 Bring your context
 
-The `runelay` CLI runs on your computer, because that is where your agents keep their files. Install it, log in through the browser, done: no env vars, no keys to copy.
+The `toolway` CLI runs on the computer where your agents keep their files. After installing with Just, log in through the browser:
 
 ```sh
-curl -fsSL runelay.com/cli | sh
-
-runelay login      # finds your server, opens the browser, saves this computer's key
-runelay status     # server, organization and what is stored in it
-runelay open       # opens the dashboard in the browser
-runelay push       # memories, skills and global instructions from every installed agent
-runelay pull       # brief into CLAUDE.md and AGENTS.md, new skills into ~/.claude/skills
-runelay sync       # push, then pull
-runelay connect    # registers the runelay MCP in Claude Code, Codex, Cursor and Grok
-runelay import     # MCP servers from Claude, Codex, Grok and Cursor configs become connections
-runelay logout     # revokes this computer's key and clears the config
+toolway login        # finds your server, opens the browser, saves this computer's key
+toolway status       # server, organization and what is stored in it
+toolway open         # opens the dashboard in the browser
+toolway push         # memories, skills and global instructions from every installed agent
+toolway pull         # brief into CLAUDE.md and AGENTS.md, new skills for connected agents
+toolway sync         # push, then pull
+toolway connect      # registers the MCP in Claude Code, Codex, Cursor and Grok
+toolway sources add  # add a connection or import mcpServers configs
+toolway logout       # revokes this computer's key and clears the config
 ```
 
-Every command, CI usage and what `push` reads from each agent: [CLI](https://docs.runelay.com/cli/) and [Memories and skills](https://docs.runelay.com/memories-and-skills/).
+Manage tools, connections, context, keys and organizations with `toolway <noun> <verb>`:
 
-## 📖 Docs
+```sh
+toolway tools search|list|get
+toolway sources list|get|tools|add|edit|rm|test|login|account
+toolway activity [summary]
+toolway memories list|get|versions|add|edit|rm|import
+toolway skills list|get|files|install|edit|rm
+toolway catalog search|install
+toolway context search|brief
+toolway keys list|add|reveal|rm|activity
+toolway orgs list|add|rename|rm|use
+```
 
-Everything else lives at **[docs.runelay.com](https://docs.runelay.com)**:
-
-- [MCP tools](https://docs.runelay.com/mcp-tools/) and [REST API](https://docs.runelay.com/rest-api/)
-- [🔒 Security](https://docs.runelay.com/security/)
-- [Operations: backup, update, health](https://docs.runelay.com/operations/)
-- [Integrations](https://docs.runelay.com/integrations/) and [Desktop app](https://docs.runelay.com/desktop-app/)
-- [Troubleshooting](https://docs.runelay.com/troubleshooting/) and [FAQ](https://docs.runelay.com/faq/)
-- [Development](https://docs.runelay.com/development/)
+Run `toolway --help` for the full command list.
 
 ## 🗺️ Roadmap
 
 - Tools page with per-tool approval policies
 - Organization members and invites
 - Activity log per API key
-- Menu bar app for macOS (reconnect alerts)
 
-## ☕ Support runelay
+## Credits
 
-runelay is free, MIT licensed and built by one person. If it saves you time, sponsoring it on GitHub keeps it alive: [github.com/sponsors/Andsu-dev](https://github.com/sponsors/Andsu-dev).
+Thanks to Anderson Medeiros and the upstream contributors. This project is based on their MIT-licensed v0.6.12 release. See [LICENSE](LICENSE).
 
-<br />
-
-<p align="center">
-  MIT · made by <a href="https://x.com/andersonbrdev"><b>@andersonbrdev</b></a> · <a href="https://runelay.com">runelay.com</a>. Follow the build on X.
-</p>
+See [CHANGELOG.md](CHANGELOG.md) for release history and [bdombro/toolway](https://github.com/bdombro/toolway) for the project repository.

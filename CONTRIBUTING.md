@@ -1,25 +1,22 @@
 # Contributing
 
-Thanks for helping with runelay.
+Thanks for helping with Toolway.
 
 ## Setup
 
 ```sh
 bun install
-cp .env.example .env          # PUBLIC_URL=http://localhost:5173 for dev
+cp .env.example .env          # set TOOLWAY_SECRET
 bun run seed                  # demo user, organization, connections and an API key
-bun run dev                   # API on :4312, panel on :5173
+bun run dev                   # API on :4312, panel on :5173 (trusted in dev)
 ```
 
 ## Before opening a PR
 
 ```sh
-bun run check       # biome format + lint
 bun run typecheck
 bun test
 ```
-
-CI runs the same three steps on every pull request.
 
 ## Pull requests
 

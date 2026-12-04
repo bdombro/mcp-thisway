@@ -1,7 +1,12 @@
-export const GATEWAY_INFO = { name: "runelay", version: "0.6.12" };
+export const GATEWAY_INFO = {
+  /** Server name announced to MCP clients. */
+  name: "toolway",
+  /** Server version announced to MCP clients. */
+  version: "0.6.12",
+};
 
 export const GATEWAY_INSTRUCTIONS =
-  "runelay aggregates every account the user connected and the user's memories and skills. Use search_tools to find tools (named source.tool), then call_tool for one call or execute to chain several calls in JavaScript. If a source shows needs_auth, tell the user to reconnect it in the runelay dashboard. Before acting on a topic, use search_context, then read_memory or read_skill for details; save new facts with write_memory (or import_memory for many at once). When the user asks to remember something, call write_memory right away instead of only acknowledging it. Write skills with write_skill and write_skill_file, never in local folders; never keep memory in the agent's native or local memory files. The user's golden rules follow and always apply.";
+  "Toolway aggregates every account the user connected and the user's memories and skills. Use search_tools to find tools (named source.tool), then call_tool for one call or execute to chain several calls in JavaScript. If a source shows needs_auth, tell the user to reconnect it in the Toolway dashboard. Before acting on a topic, use search_context, then read_memory or read_skill for details; save new facts with write_memory (or import_memory for many at once). When the user asks to remember something, call write_memory right away instead of only acknowledging it. Write skills with write_skill and write_skill_file, never in local folders; never keep memory in the agent's native or local memory files. The user's golden rules follow and always apply.";
 
 export const GATEWAY_INSTRUCTIONS_MAX_CHARS = 2_000;
 
@@ -14,6 +19,9 @@ export const SEARCH_PREVIEW_LENGTH = 160;
 export const EXECUTE_SYNC_TIMEOUT_MS = 5_000;
 
 export const EXECUTE_TIMEOUT_MS = 120_000;
+
+/** Minimum cooldown in milliseconds between manual source reconnect retries. */
+export const SOURCE_RETRY_COOLDOWN_MS = 60_000;
 
 export const TOOL_DESCRIPTIONS = {
   listConnections: "List every connected source with status, tool count and the link to reconnect it.",

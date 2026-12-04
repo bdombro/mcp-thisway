@@ -1,4 +1,4 @@
-import { type AuthUser, fail, ok, type Result } from "@runelay/shared";
+import { type AuthUser, fail, ok, type Result } from "@toolway/shared";
 import { auth } from "@/modules/auth/lib/better-auth";
 import { findMembershipRole } from "@/modules/auth/repositories/membership.repository";
 import type { Principal } from "@/modules/auth/types/auth.types";
@@ -16,7 +16,14 @@ export const principalFromApiKey = async (headers: Headers): Promise<Principal |
   if (!key) return null;
   const verified = await auth.api.verifyApiKey({ body: { key } }).catch(() => null);
   if (!verified?.valid || !verified.key) return null;
-  return { organizationId: verified.key.referenceId, userId: null, apiKeyId: verified.key.id, authMethod: "api_key" };
+  const metadataUserId = verified.key.metadata?.userId;
+  const userId = typeof metadataUserId === "string" ? metadataUserId : null;
+  return {
+    organizationId: verified.key.referenceId,
+    userId,
+    apiKeyId: verified.key.id,
+    authMethod: userId ? "user_key" : "api_key",
+  };
 };
 
 export const sessionOf = async (

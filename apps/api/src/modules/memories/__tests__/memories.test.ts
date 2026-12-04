@@ -6,7 +6,7 @@ import type {
   MemoryVersionView,
   MemoryView,
   Page,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { db } from "@/db/connection";
 import {
   deleteMemoryRow,

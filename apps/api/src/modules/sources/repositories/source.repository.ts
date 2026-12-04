@@ -8,7 +8,7 @@ import {
   type SourceStatus,
   type SourcesSummaryView,
   type SourceView,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { db } from "@/db/connection";
 import { CATALOG_BY_URL_HASH, googleSourceUrl } from "@/modules/catalog/constants/catalog.constants";
 import { grantedServices } from "@/modules/google/utils/google-scopes";
@@ -135,7 +135,7 @@ export const findSourceView = ({ organizationId, name }: SourceKey): Result<Sour
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  if (!row.data) return fail("SOURCE_NOT_FOUND", `Conexão "${name}" não encontrada.`);
+  if (!row.data) return fail("SOURCE_NOT_FOUND", `Connection "${name}" not found.`);
   return decryptView(row.data);
 };
 
@@ -148,7 +148,7 @@ export const findSource = ({ organizationId, name }: SourceKey): Result<Source> 
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  if (!row.data) return fail("SOURCE_NOT_FOUND", `Conexão "${name}" não encontrada.`);
+  if (!row.data) return fail("SOURCE_NOT_FOUND", `Connection "${name}" not found.`);
   return decrypt(row.data);
 };
 
@@ -163,7 +163,7 @@ export const insertSource = (organizationId: string, { name, config }: CreateSou
     "STORAGE_FAILED",
   );
   if (saved.error) return saved;
-  return saved.data.changes ? ok(null) : fail("ALREADY_EXISTS", `Já existe uma conexão chamada "${name}".`);
+  return saved.data.changes ? ok(null) : fail("ALREADY_EXISTS", `A connection named "${name}" already exists.`);
 };
 
 const UPSERT_SQL = `${INSERT_SQL}

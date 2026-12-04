@@ -1,7 +1,7 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@toolway/shared";
 import { runConnect, withKeyNames } from "@/commands/connect.command";
 import { checkSetup } from "@/commands/doctor.command";
-import { normalizeUrl, signIn } from "@/commands/login.command";
+import { signIn } from "@/commands/login.command";
 import { runMigration } from "@/commands/migrate.command";
 import { describeSkillCounts, runPull } from "@/commands/pull.command";
 import { NO_BROWSER_FLAG } from "@/constants/cli.constants";
@@ -13,7 +13,6 @@ import { accent, bold, dim, glyphs, hyperlink } from "@/lib/terminal";
 import { formatRow, printCard } from "@/lib/ui";
 import { buildAgentReports, toCheckReport } from "@/services/agent-report.service";
 import { resolveConnection } from "@/services/config.service";
-import type { Connection } from "@/types/config.types";
 import type { SetupReport } from "@/types/json-report.types";
 
 export const SETUP_PHASES = [
@@ -28,20 +27,16 @@ const phase = (index: number) =>
     `\n${accent(glyphs.step)} ${dim(`${index + 1}/${SETUP_PHASES.length}`)} ${bold(SETUP_PHASES[index] ?? "")}`,
   );
 
-export const needsSignIn = (connection: Result<Connection>, urlArgument: string | undefined) =>
-  Boolean(connection.error) || Boolean(urlArgument && normalizeUrl(urlArgument) !== connection.data?.url);
-
 export const setupCommand = async (args: string[] = []): Promise<Result<null>> => {
-  const urlArgument = args.find((arg) => !arg.startsWith("-"));
   const verbose = process.argv.includes(VERBOSE_FLAG);
   phase(0);
   const existing = resolveConnection();
-  const signedIn = needsSignIn(existing, urlArgument);
+  const signedIn = Boolean(existing.error);
   if (signedIn) {
-    const logged = await signIn(urlArgument, { browser: !args.includes(NO_BROWSER_FLAG), discover: true });
+    const logged = await signIn({ browser: !args.includes(NO_BROWSER_FLAG) });
     if (logged.error) return logged;
   } else if (existing.data)
-    console.log(formatRow({ tone: "skip", name: "runelay", message: `already signed in to ${existing.data.url}` }));
+    console.log(formatRow({ tone: "skip", name: "toolway", message: `already signed in to ${existing.data.url}` }));
   const connection = resolveConnection();
   if (connection.error) return connection;
 
@@ -61,7 +56,6 @@ export const setupCommand = async (args: string[] = []): Promise<Result<null>> =
   if (wantsJson(args))
     printJson({
       command: "setup",
-      ok: connected.failed === 0 && pulled.warnings === 0,
       url: panel,
       organizationName: outcome?.organizationName ?? panel,
       signedIn,
@@ -77,18 +71,19 @@ export const setupCommand = async (args: string[] = []): Promise<Result<null>> =
   printCard({
     title: warnings ? "Set up, with warnings" : "All set. Go back to your browser.",
     stats: [
-      ["Agents", `${connected.registered} using runelay${connected.failed ? ` · ${connected.failed} failed` : ""}`],
+      ["Agents", `${connected.registered} using toolway${connected.failed ? ` · ${connected.failed} failed` : ""}`],
       [
         "Accounts",
         `${outcome?.imported.sources ?? 0} sent${pending.length ? ` · ${pending.length} need a login` : ""}`,
       ],
       ["Memories", outcome?.memories ?? "nothing sent"],
       ["Skills", `${outcome?.skills ?? "nothing sent"} · pulled ${describeSkillCounts(pulled.counts)}`],
-      ["Instructions", `${plural(pulled.files, "agent", "agents")} with the runelay rule`],
+      ["Instructions", `${plural(pulled.files, "agent", "agents")} with the toolway rule`],
       ["Warnings", String(warnings)],
     ],
     next: `open ${hyperlink(panel, panel)}`,
     footer: warnings ? undefined : sponsorLine(),
   });
+  if (connected.failed > 0 || pulled.warnings > 0) process.exitCode = 1;
   return ok(null);
 };

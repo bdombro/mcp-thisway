@@ -1,8 +1,12 @@
-export const API_KEY_PREFIX = "rnl_";
+/** Prefix for newly issued keys; verification uses the full credential. */
+export const API_KEY_PREFIX = "tw_";
 
 export const AUTH_BASE_PATH = "/v1/auth";
 
-export const SIGNUP_CLOSED_MESSAGE = "Os cadastros estão fechados. Peça acesso a quem administra este runelay.";
+/** Vite dev server origin, trusted only when NODE_ENV is development. */
+export const DEV_WEB_ORIGIN = "http://localhost:5173";
+
+export const SIGNUP_CLOSED_MESSAGE = "Sign-ups are closed. Ask whoever runs this Toolway instance for access.";
 
 export const PERSONAL_ORGANIZATION_NAME = "Pessoal";
 
@@ -11,12 +15,12 @@ export const PERSONAL_SLUG_FALLBACK = "pessoal";
 export const API_KEY_ACTIONS = ["create", "read", "update", "delete"] as const;
 
 export const SETUP_TOKEN_REQUIRED_MESSAGE =
-  "Para criar a primeira conta, use o link de primeiro acesso que aparece no log do servidor ou no fim da instalação.";
+  "To create the first account, use the setup link shown in the server log or at the end of installation.";
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 
 export const MCP_PATH = "/v1/mcp";
 
-export const PROFILE_INVALID_MESSAGE = "Nome ou foto inválidos. A foto precisa ser uma imagem de até 400 KB.";
+export const PROFILE_INVALID_MESSAGE = "Invalid name or photo. The photo must be an image of at most 400 KB.";
 
 export const ORGANIZATION_DATA_TABLES = [
   "sources",

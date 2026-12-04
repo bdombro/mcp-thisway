@@ -1,5 +1,5 @@
-import type { ApproveCliAuthInput, CliAuthRequestView } from "@runelay/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { ApproveCliAuthInput, CliAuthRequestView } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 export const cliAuthRequestQuery = (code: string) =>

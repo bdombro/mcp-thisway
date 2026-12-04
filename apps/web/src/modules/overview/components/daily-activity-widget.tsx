@@ -1,5 +1,5 @@
 import { ChartHistogramIcon } from "@hugeicons/core-free-icons";
-import type { DailyCallsView } from "@runelay/shared";
+import type { DailyCallsView } from "@toolway/shared";
 import { useState } from "react";
 import { formatCompact, formatDay, formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n";

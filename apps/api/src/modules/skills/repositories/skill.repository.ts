@@ -16,7 +16,7 @@ import {
   type SkillListItemView,
   type SkillView,
   type UpdateSkillInput,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { db } from "@/db/connection";
 import { SKILL_LIST_COLUMNS } from "@/modules/skills/constants/skill.constants";
 import type { SkillContent, SkillDetailRow, SkillListRow, StoredSkillRow } from "@/modules/skills/types/skill.types";
@@ -107,7 +107,7 @@ export const findSkill = (organizationId: string, slug: string): Result<SkillVie
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  if (!row.data) return fail("SKILL_NOT_FOUND", `Habilidade "${slug}" não encontrada.`);
+  if (!row.data) return fail("SKILL_NOT_FOUND", `Skill "${slug}" not found.`);
   const { files, enabled, ...rest } = row.data;
   return attemptSync(
     () => ({ ...rest, enabled: enabled === 1, files: JSON.parse(files) as SkillFileRefView[] }),
@@ -148,7 +148,7 @@ export const findSkillFile = (organizationId: string, slug: string, path: string
     "STORAGE_FAILED",
   );
   if (row.error) return row;
-  return row.data ? ok(row.data) : fail("SKILL_FILE_NOT_FOUND", `Arquivo "${path}" não encontrado em "${slug}".`);
+  return row.data ? ok(row.data) : fail("SKILL_FILE_NOT_FOUND", `File "${path}" not found in "${slug}".`);
 };
 
 export const skillExists = (organizationId: string, slug: string): Result<boolean> => {
@@ -178,7 +178,7 @@ export const upsertSkillFile = (
     "STORAGE_FAILED",
   );
   if (written.error) return written;
-  return written.data ? ok(null) : fail("SKILL_NOT_FOUND", `Habilidade "${slug}" não encontrada.`);
+  return written.data ? ok(null) : fail("SKILL_NOT_FOUND", `Skill "${slug}" not found.`);
 };
 
 export const insertSkill = (organizationId: string, input: CreateSkillInput): Result<null> => {
@@ -198,7 +198,7 @@ export const insertSkill = (organizationId: string, input: CreateSkillInput): Re
     "STORAGE_FAILED",
   );
   if (written.error) return written;
-  return written.data ? ok(null) : fail("ALREADY_EXISTS", `Já existe uma habilidade "${input.slug}".`);
+  return written.data ? ok(null) : fail("ALREADY_EXISTS", `A skill named "${input.slug}" already exists.`);
 };
 
 export const updateSkillRow = (organizationId: string, slug: string, input: UpdateSkillInput): Result<null> => {
@@ -228,7 +228,7 @@ export const updateSkillRow = (organizationId: string, slug: string, input: Upda
     "STORAGE_FAILED",
   );
   if (written.error) return written;
-  return written.data ? ok(null) : fail("SKILL_NOT_FOUND", `Habilidade "${slug}" não encontrada.`);
+  return written.data ? ok(null) : fail("SKILL_NOT_FOUND", `Skill "${slug}" not found.`);
 };
 
 export const deleteSkillRow = (organizationId: string, slug: string): Result<null> => {
@@ -242,7 +242,7 @@ export const deleteSkillRow = (organizationId: string, slug: string): Result<nul
     "STORAGE_FAILED",
   );
   if (deleted.error) return deleted;
-  return deleted.data ? ok(null) : fail("SKILL_NOT_FOUND", `Habilidade "${slug}" não encontrada.`);
+  return deleted.data ? ok(null) : fail("SKILL_NOT_FOUND", `Skill "${slug}" not found.`);
 };
 
 export const upsertSkills = (organizationId: string, skills: ImportedSkillInput[]): Result<ImportResultView> =>

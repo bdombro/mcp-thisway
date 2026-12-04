@@ -1,6 +1,13 @@
-import type { CreateSourceInput } from "@runelay/shared";
+import type { CreateSourceInput } from "@toolway/shared";
 
-export const SEED_USER = { email: "me@runelay.local", password: "senha-forte-123", name: "Anderson" };
+export const SEED_USER = {
+  /** Sign-in address for the local demo account. */
+  email: "me@toolway.local",
+  /** Password for the local demo account. */
+  password: "senha-forte-123",
+  /** Display name for the local demo account. */
+  name: "Toolway Demo",
+};
 
 export const SEED_API_KEY_NAME = "seed";
 

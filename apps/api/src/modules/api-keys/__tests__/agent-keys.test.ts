@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import { type AgentApiKeyView, ok } from "@runelay/shared";
+import { type AgentApiKeyView, ok } from "@toolway/shared";
 import { db } from "@/db/connection";
 import * as apiKeyRepository from "@/modules/api-keys/repositories/api-key.repository";
 import { findApiKeyIdsByName, findOrganizationOwner } from "@/modules/api-keys/repositories/api-key.repository";
@@ -31,7 +31,7 @@ test("an api key creates a named agent key for the same organization", async () 
   expect(response.status).toBe(201);
   const { data } = await body<AgentApiKeyView>(response);
   expect(data).toMatchObject({ name: "Cursor · laptop", recoverable: true, rotated: 0 });
-  expect(data.key.startsWith("rnl_")).toBe(true);
+  expect(data.key.startsWith("tw_")).toBe(true);
   const status = await call("/v1/cli/status", { bearer: data.key });
   expect(status.status).toBe(200);
   expect(findApiKeyIdsByName(account.organizationId, "Cursor · laptop").data).toEqual([data.id]);

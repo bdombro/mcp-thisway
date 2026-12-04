@@ -6,7 +6,7 @@ import { OPENAPI_BULK_COUNT, openApiSpec, startOpenApiUpstream } from "../../../
 
 const upstream = startOpenApiUpstream();
 const key = { organizationId: "org-openapi", name: "shop" };
-const previousAllowPrivate = env.RUNELAY_ALLOW_PRIVATE_URLS;
+const previousAllowPrivate = env.TOOLWAY_ALLOW_PRIVATE_URLS;
 
 const config = (overrides: Partial<Parameters<typeof connectOpenApi>[1]> = {}) => ({
   kind: "openapi" as const,
@@ -30,11 +30,11 @@ const toolOf = (connection: Connection, name: string) => {
 };
 
 beforeAll(() => {
-  env.RUNELAY_ALLOW_PRIVATE_URLS = true;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = true;
 });
 
 afterAll(() => {
-  env.RUNELAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
   upstream.server.stop(true);
 });
 

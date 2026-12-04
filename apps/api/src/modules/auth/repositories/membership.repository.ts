@@ -5,7 +5,7 @@ import {
   ok,
   type Result,
   type UpdateOrganizationInput,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { db } from "@/db/connection";
 import { ORGANIZATION_DATA_TABLES, PERSONAL_ORGANIZATION_NAME } from "@/modules/auth/constants/auth.constants";
 import { slugify } from "@/modules/auth/utils/slugify";

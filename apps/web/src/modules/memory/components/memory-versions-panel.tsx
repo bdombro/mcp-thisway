@@ -1,5 +1,5 @@
-import type { MemoryVersionView } from "@runelay/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import type { MemoryVersionView } from "@toolway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";

@@ -3,7 +3,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { AuthorHandleLink } from "@/components/brand/author-handle-link";
 import { buttonVariants } from "@/components/ui/action/button";
 import { IconAction } from "@/components/ui/action/icon-action";
 import { useT } from "@/lib/i18n";
@@ -12,7 +11,9 @@ import { useSetupProgress } from "@/modules/setup/hooks/use-setup-progress";
 import { ProgressRing } from "./progress-ring";
 
 interface GettingStartedCardProps {
+  /** Organization whose setup progress is shown. */
   organizationId: string;
+  /** Called when the setup link is followed. */
   onNavigate?: () => void;
 }
 
@@ -20,7 +21,7 @@ const EASE = [0.2, 0, 0, 1] as const;
 
 export function GettingStartedCard({ organizationId, onNavigate }: GettingStartedCardProps) {
   const t = useT();
-  const storageKey = `runelay-onboarding-dismissed:${organizationId}`;
+  const storageKey = `toolway-onboarding-dismissed:${organizationId}`;
   const [dismissed, setDismissed] = useState(() => readStorage(storageKey) === "true");
   const { currentStep, completed, total, finished, loaded } = useSetupProgress(organizationId);
   const visible = loaded && !dismissed && !finished;
@@ -30,7 +31,7 @@ export function GettingStartedCard({ organizationId, onNavigate }: GettingStarte
     writeStorage(storageKey, "true");
   };
 
-  if (loaded && finished) return <AuthorHandleLink />;
+  if (loaded && finished) return null;
 
   return (
     <AnimatePresence initial={false}>

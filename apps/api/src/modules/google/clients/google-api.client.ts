@@ -1,4 +1,4 @@
-import { attempt, fail, ok, type Result } from "@runelay/shared";
+import { attempt, fail, ok, type Result } from "@toolway/shared";
 import { GOOGLE_ERROR_PREVIEW } from "@/modules/google/constants/google.constants";
 import type { GoogleApi, GoogleRawResponse, GoogleRequest } from "@/modules/google/types/google.types";
 import { googleFetch } from "@/modules/google/utils/google-fetch";

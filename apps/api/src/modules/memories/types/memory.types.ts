@@ -1,4 +1,4 @@
-import type { MemoryGraphNodeView, MemoryImportItemInput, MemoryListItemView, MemoryView } from "@runelay/shared";
+import type { MemoryGraphNodeView, MemoryImportItemInput, MemoryListItemView, MemoryView } from "@toolway/shared";
 
 export interface MemoryListRow extends Omit<MemoryListItemView, "pinned"> {
   pinned: 0 | 1;

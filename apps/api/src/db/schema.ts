@@ -113,4 +113,14 @@ export const MIGRATIONS = [
     created_at TEXT NOT NULL DEFAULT (${SQL_NOW})
   )`,
   "CREATE INDEX IF NOT EXISTS cli_auth_requests_expires ON cli_auth_requests (expires_at)",
+  `CREATE TABLE oauth_attempts (
+    id TEXT NOT NULL PRIMARY KEY,
+    organization_id TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    sealed_verifier TEXT NOT NULL,
+    redirect_uri TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (${SQL_NOW})
+  )`,
+  "CREATE INDEX oauth_attempts_organization_source ON oauth_attempts (organization_id, source_name)",
+  "CREATE INDEX oauth_attempts_created ON oauth_attempts (created_at)",
 ];

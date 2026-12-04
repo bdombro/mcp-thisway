@@ -1,7 +1,10 @@
-import { fail, ok, type Result } from "@runelay/shared";
+import { fail, ok, type Result, type SourceToolsView } from "@toolway/shared";
 import { connectMcpRemote, connectStdio } from "@/modules/connectors/clients/mcp.client";
 import { connectOpenApi } from "@/modules/connectors/clients/openapi.client";
-import type { Connection, Tool } from "@/modules/connectors/types/connector.types";
+import type { Connection, Tool, ToolArgs } from "@/modules/connectors/types/connector.types";
+import { SOURCE_RETRY_COOLDOWN_MS } from "@/modules/gateway/constants/gateway.constants";
+import { callTrackedTool } from "@/modules/gateway/services/tool-call.service";
+import type { GatewayCaller } from "@/modules/gateway/types/gateway.types";
 import { connectGoogle } from "@/modules/google/clients/google.client";
 import { findSource, listSources, updateStatus } from "@/modules/sources/repositories/source.repository";
 import type { Source, SourceKey } from "@/modules/sources/types/source.types";
@@ -9,6 +12,10 @@ import type { Source, SourceKey } from "@/modules/sources/types/source.types";
 const live = new Map<string, Connection>();
 
 const liveKey = ({ organizationId, name }: SourceKey) => `${organizationId}/${name}`;
+
+// Errored sources wait out the cooldown before background listing reconnects them.
+const coolingDown = (source: Source) =>
+  source.status === "error" && Date.now() - Date.parse(source.updatedAt) < SOURCE_RETRY_COOLDOWN_MS;
 
 const open = (source: Source): Promise<Result<Connection>> => {
   if (source.config.kind === "openapi") return connectOpenApi(source, source.config);
@@ -46,15 +53,41 @@ export const listLiveTools = async (organizationId: string): Promise<Result<Tool
   const enabled = sources.data.filter((source) => source.enabled);
   await Promise.all(
     enabled
-      .filter((source) => !live.has(liveKey(source)) && source.status !== "needs_auth")
+      .filter((source) => !live.has(liveKey(source)) && source.status !== "needs_auth" && !coolingDown(source))
       .map((source) => connectSource(source)),
   );
-  return ok(enabled.flatMap((source) => live.get(liveKey(source))?.tools ?? []));
+  return ok(
+    enabled.filter((source) => !coolingDown(source)).flatMap((source) => live.get(liveKey(source))?.tools ?? []),
+  );
+};
+
+export const listSourceTools = async (key: SourceKey): Promise<Result<SourceToolsView>> => {
+  const source = findSource(key);
+  if (source.error) return source;
+  if (!source.data.enabled || source.data.status === "needs_auth" || source.data.status === "error") {
+    return ok({ meta: null, instructions: null, tools: [] });
+  }
+  let connection = live.get(liveKey(key));
+  if (!connection) {
+    const connected = await connectSource(key);
+    if (connected.error) return ok({ meta: null, instructions: null, tools: [] });
+    connection = connected.data;
+  }
+  return ok({
+    meta: connection.meta ?? null,
+    instructions: connection.instructions ?? null,
+    tools: connection.tools.map(({ name, source: sourceName, description, inputSchema }) => ({
+      name,
+      fullName: `${sourceName}.${name}`,
+      description,
+      inputSchema,
+    })),
+  });
 };
 
 export const findTool = async (organizationId: string, fullName: string): Promise<Result<Tool>> => {
   const separator = fullName.indexOf(".");
-  if (separator < 1) return fail("TOOL_NOT_FOUND", `Use o nome completo fonte.tool (recebi "${fullName}").`);
+  if (separator < 1) return fail("TOOL_NOT_FOUND", `Use the full source.tool name (got "${fullName}").`);
   const key = { organizationId, name: fullName.slice(0, separator) };
   const toolName = fullName.slice(separator + 1);
   if (!live.has(liveKey(key))) {
@@ -62,5 +95,19 @@ export const findTool = async (organizationId: string, fullName: string): Promis
     if (connected.error) return connected;
   }
   const tool = live.get(liveKey(key))?.tools.find((candidate) => candidate.name === toolName);
-  return tool ? ok(tool) : fail("TOOL_NOT_FOUND", `Tool "${fullName}" não encontrada. Use search_tools.`);
+  return tool ? ok(tool) : fail("TOOL_NOT_FOUND", `Tool "${fullName}" not found. Use search_tools.`);
+};
+
+export const callSourceTool = async (
+  caller: GatewayCaller,
+  name: string,
+  toolName: string,
+  args: ToolArgs,
+): Promise<Result<unknown>> => {
+  const source = findSource({ organizationId: caller.organizationId, name });
+  if (source.error) return source;
+  if (!source.data.enabled) return fail("CONNECTION_FAILED", `Connection "${name}" is paused.`);
+  const tool = await findTool(caller.organizationId, `${name}.${toolName}`);
+  if (tool.error) return tool;
+  return callTrackedTool(caller, tool.data, args);
 };

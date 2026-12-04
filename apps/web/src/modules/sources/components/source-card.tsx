@@ -1,6 +1,6 @@
 import { Delete02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
-import type { SourceView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { SourceView } from "@toolway/shared";
 import { useState } from "react";
 import { IconAction } from "@/components/ui/action/icon-action";
 import { Switch } from "@/components/ui/form/switch";

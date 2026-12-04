@@ -1,4 +1,4 @@
-import type { GoogleService } from "@runelay/shared";
+import type { GoogleService } from "@toolway/shared";
 import {
   GOOGLE_BASE_SCOPES,
   GOOGLE_IMPLIED_SCOPES,

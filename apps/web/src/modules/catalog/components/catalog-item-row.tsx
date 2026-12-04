@@ -1,4 +1,4 @@
-import type { CatalogConnectorView } from "@runelay/shared";
+import type { CatalogConnectorView } from "@toolway/shared";
 import { CatalogItemActions } from "./catalog-item-actions";
 import { ConnectorIcon } from "./connector-icon";
 import { ConnectorStatusDot } from "./connector-status-dot";

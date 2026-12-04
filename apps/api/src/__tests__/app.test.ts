@@ -21,14 +21,14 @@ test("unknown api routes return NOT_FOUND", async () => {
 
 test("non api routes fall back to the web index", async () => {
   const response = await call("/some/page");
-  expect(await response.text()).toContain("<title>runelay</title>");
+  expect(await response.text()).toContain("<title>toolway</title>");
 });
 
 test("session cookie and api key both authenticate", async () => {
   const me = await call("/v1/me", { cookie: account.cookie });
   expect(me.status).toBe(200);
   const key = await createApiKey(account);
-  expect(key.key.startsWith("rnl_")).toBe(true);
+  expect(key.key.startsWith("tw_")).toBe(true);
   const memories = await call("/v1/memories", { bearer: key.key });
   expect(memories.status).toBe(200);
 });

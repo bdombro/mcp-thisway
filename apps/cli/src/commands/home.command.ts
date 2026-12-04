@@ -1,4 +1,4 @@
-import { ok, type Result } from "@runelay/shared";
+import { ok, type Result } from "@toolway/shared";
 import { countWarnings } from "@/commands/doctor.command";
 import { COMMAND_GROUPS, COMMAND_GUIDE, type GuideName } from "@/constants/cli.constants";
 import { PRIMARY_COMMANDS } from "@/constants/commands.constants";
@@ -52,7 +52,7 @@ const stateBadge = (id: string, snapshot: HomeSnapshot) => {
   if (!connected) return "";
   if (id === "connect")
     return agentsMissing
-      ? yellow(`${glyphs.warn} ${plural(agentsMissing, "agent", "agents")} without runelay`)
+      ? yellow(`${glyphs.warn} ${plural(agentsMissing, "agent", "agents")} without toolway`)
       : green(`${glyphs.ok} ${plural(agents, "agent", "agents")}`);
   if (id === "doctor")
     return warnings
@@ -105,7 +105,7 @@ export const homeCommand = async (version: string): Promise<Result<null>> => {
   }
   if (chosen.id === "skills") {
     const source = await ask("GitHub repository, skills.sh link or local file");
-    return source ? PRIMARY_COMMANDS.skills(["add", source]) : ok(null);
+    return source ? PRIMARY_COMMANDS.skills(["install", source]) : ok(null);
   }
   return PRIMARY_COMMANDS[chosen.id as Exclude<GuideName, "help">]([]);
 };

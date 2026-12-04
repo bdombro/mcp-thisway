@@ -1,11 +1,7 @@
-import type { GoogleService } from "@runelay/shared";
-import { env } from "@/config/env";
+import type { GoogleService } from "@toolway/shared";
 import type { CatalogEntry, CatalogSection } from "@/modules/catalog/types/catalog.types";
 import { GOOGLE_SOURCE_URL } from "@/modules/google/constants/google.constants";
-import { GITHUB_BROKER_CLIENT_ID } from "@/modules/oauth/constants/oauth.constants";
 import { hashUrl } from "@/modules/sources/utils/url-hash";
-
-const GITHUB_CLIENT_ID = env.RUNELAY_GITHUB_CLIENT_ID || GITHUB_BROKER_CLIENT_ID;
 
 export const CATALOG: CatalogSection[] = [
   {
@@ -36,7 +32,6 @@ export const CATALOG: CatalogSection[] = [
         url: "https://api.githubcopilot.com/mcp/",
         icon: "github",
         auth: "oauth",
-        broker: { provider: "github", clientId: GITHUB_CLIENT_ID, scopes: ["repo", "read:user"] },
       },
       {
         id: "google_calendar",
@@ -208,7 +203,7 @@ export const CATALOG: CatalogSection[] = [
       {
         id: "google_drive",
         name: "Google Drive",
-        description: "Arquivos criados pelo runelay no seu Drive.",
+        description: "Arquivos criados pelo Toolway no seu Drive.",
         url: "https://www.googleapis.com/drive/v3",
         icon: "googledrive",
         auth: "oauth",

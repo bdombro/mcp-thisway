@@ -1,7 +1,7 @@
 import { ArrowLeft02Icon, ArrowRight01Icon, PinIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { MemoryListItemView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { MemoryListItemView } from "@toolway/shared";
 import { MaskedName } from "@/components/ui/display/masked-name";
 import { formatDate } from "@/lib/format";
 import { useT } from "@/lib/i18n";

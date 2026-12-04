@@ -1,6 +1,6 @@
 import { Edit02Icon } from "@hugeicons/core-free-icons";
-import type { SkillView } from "@runelay/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { SkillView } from "@toolway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";

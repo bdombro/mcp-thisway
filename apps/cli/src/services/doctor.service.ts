@@ -7,7 +7,7 @@ import {
   CLIENT_CONFIG_FILES,
   type ClientId,
   TOML_HEADER_KEYS,
-  TOML_RUNELAY_HEADER,
+  TOML_TOOLWAY_HEADER,
 } from "@/constants/clients.constants";
 import {
   CLAUDE_PROJECTS_DIR,
@@ -54,9 +54,9 @@ const okCheck = (label: string): DoctorCheck => ({ status: "ok", label, details:
 const checkNativeMemory = (input: DoctorInput): DoctorCheck[] => [
   ...inspectNativeMemory(input.nativeMemory).map(({ target, result }) => {
     const { agent } = target;
-    if (result.error) return warn(`${agent}: couldn't read ${target.file}`, [result.error.message], "runelay connect");
+    if (result.error) return warn(`${agent}: couldn't read ${target.file}`, [result.error.message], "toolway connect");
     return result.data.length
-      ? warn(`${agent}: native memory is on`, [`${result.data.join(", ")} in ${target.file}`], "runelay connect")
+      ? warn(`${agent}: native memory is on`, [`${result.data.join(", ")} in ${target.file}`], "toolway connect")
       : okCheck(`${agent}: native memory is off`);
   }),
   ...installedManualSteps(input.manualMemory).map(
@@ -68,10 +68,13 @@ const checkNativeMemory = (input: DoctorInput): DoctorCheck[] => [
   ),
 ];
 
-const hasRunelayServer = (client: ClientId, content: string) => {
-  if (client in TOML_HEADER_KEYS) return content.split("\n").some((line) => line.trim() === TOML_RUNELAY_HEADER);
-  const config = JSON.parse(content) as { mcpServers?: Record<string, unknown> };
-  return Boolean(config.mcpServers?.runelay);
+const hasToolwayServer = (client: ClientId, content: string) => {
+  if (client in TOML_HEADER_KEYS) return content.split("\n").some((line) => line.trim() === TOML_TOOLWAY_HEADER);
+  const config = JSON.parse(content) as {
+    /** MCP servers configured by name. */
+    mcpServers?: Record<string, unknown>;
+  };
+  return Boolean(config.mcpServers?.["toolway"]);
 };
 
 const checkMcpTargets = (input: DoctorInput) =>
@@ -79,9 +82,9 @@ const checkMcpTargets = (input: DoctorInput) =>
     .filter(({ detect }) => detect.some((path) => existsSync(path)))
     .map((target) => {
       const { registered, message } = readMcpRegistration(target);
-      if (registered) return okCheck(`${target.name}: runelay MCP registered`);
-      if (message) return warn(`${target.name}: couldn't read the config`, [message], "runelay connect");
-      return warn(`${target.name}: runelay MCP missing from ${target.files[0]}`, [], "runelay connect");
+      if (registered) return okCheck(`${target.name}: toolway MCP registered`);
+      if (message) return warn(`${target.name}: couldn't read the config`, [message], "toolway connect");
+      return warn(`${target.name}: toolway MCP missing from ${target.files[0]}`, [], "toolway connect");
     });
 
 const checkMcpRegistration = (input: DoctorInput) => [
@@ -91,13 +94,13 @@ const checkMcpRegistration = (input: DoctorInput) => [
       const agent = CLIENT_AGENT_LABELS[client];
       let registered = false;
       try {
-        registered = hasRunelayServer(client, readFileSync(file, "utf8"));
+        registered = hasToolwayServer(client, readFileSync(file, "utf8"));
       } catch (error) {
-        return warn(`${agent}: couldn't read ${file}`, [(error as Error).message], "runelay connect");
+        return warn(`${agent}: couldn't read ${file}`, [(error as Error).message], "toolway connect");
       }
       return registered
-        ? okCheck(`${agent}: runelay MCP registered`)
-        : warn(`${agent}: runelay MCP missing from ${file}`, [], "runelay connect");
+        ? okCheck(`${agent}: toolway MCP registered`)
+        : warn(`${agent}: toolway MCP missing from ${file}`, [], "toolway connect");
     }),
   ...checkMcpTargets(input),
 ];
@@ -135,9 +138,9 @@ const checkInstructions = (input: DoctorInput) => {
   return [
     {
       ...warn(
-        "Instructions tell agents to save memory outside runelay",
+        "Instructions tell agents to save memory outside toolway",
         conflicts.map(({ path, line, text }) => `${path}:${line}  ${text}`),
-        "edit these lines so memory is saved only through runelay (write_memory)",
+        "edit these lines so memory is saved only through toolway (write_memory)",
       ),
       paths: [...new Set(conflicts.map(({ path }) => path))],
     },
@@ -157,7 +160,7 @@ const checkLeftoverMemories = (input: DoctorInput) => {
     ...input.extraMemoryDirs.filter((directory) => existsSync(directory) && statSync(directory).isDirectory()),
   ].filter(hasMemoryFiles);
   return leftovers.length
-    ? [warn(`${leftovers.length} local agent memory folders left`, leftovers, "runelay migrate")]
+    ? [warn(`${leftovers.length} local agent memory folders left`, leftovers, "toolway migrate")]
     : [okCheck("No local memory left")];
 };
 
@@ -187,11 +190,11 @@ const localSkillRoots = (directories: string[]) =>
 const checkSkillsPushed = (input: DoctorInput) => {
   const roots = localSkillRoots(input.skillDirs);
   if (!roots.length) return [okCheck("No local skills to push")];
-  if (input.lastPushAt === null) return [warn(`${roots.length} local skills, never pushed`, [], "runelay push")];
+  if (input.lastPushAt === null) return [warn(`${roots.length} local skills, never pushed`, [], "toolway push")];
   const lastPushAt = input.lastPushAt;
   const changed = roots.filter((root) => latestChange(root) > lastPushAt);
   return changed.length
-    ? [warn(`${changed.length} skills changed since the last push`, changed, "runelay push")]
+    ? [warn(`${changed.length} skills changed since the last push`, changed, "toolway push")]
     : [okCheck("Local skills are pushed")];
 };
 

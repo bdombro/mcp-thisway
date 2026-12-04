@@ -1,17 +1,22 @@
 import { hostname } from "node:os";
-import type { AgentApiKeyView, Result } from "@runelay/shared";
+import type { AgentApiKeyView, Result } from "@toolway/shared";
 import { AGENT_KEY_NAME_MAX } from "@/constants/cli.constants";
-import { checkAgentKey, issueAgentKey } from "@/services/runelay-api.service";
+import { checkAgentKey, issueAgentKey } from "@/services/toolway-api.service";
 import type { Connection } from "@/types/config.types";
 
 export interface AgentKey {
+  /** Key used to authenticate the agent. */
   apiKey: string;
+  /** Issued key name, or null when the computer key is used. */
   keyName: string | null;
 }
 
 export interface AgentKeyDeps {
+  /** Issues a key for the agent. */
   issue: (name: string) => Promise<Result<AgentApiKeyView>>;
+  /** Checks whether an existing key is valid for the agent. */
   works: (keyName: string, apiKey: string) => Promise<boolean>;
+  /** Host label override for key naming. */
   host?: string;
 }
 

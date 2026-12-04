@@ -15,7 +15,7 @@ import { SidePanel } from "./side-panel";
 
 const PANEL_WIDTH = 248;
 const COLLAPSED_GAP = 8;
-const COLLAPSED_KEY = "runelay-panel-collapsed";
+const COLLAPSED_KEY = "toolway-panel-collapsed";
 
 export function AppShell() {
   const t = useT();

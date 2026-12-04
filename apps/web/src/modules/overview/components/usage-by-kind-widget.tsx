@@ -1,5 +1,5 @@
 import { PieChartIcon } from "@hugeicons/core-free-icons";
-import type { RankedCountView } from "@runelay/shared";
+import type { RankedCountView } from "@toolway/shared";
 import { formatCompact, formatPercent } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { USAGE_KINDS } from "@/modules/overview/constants/overview.constants";

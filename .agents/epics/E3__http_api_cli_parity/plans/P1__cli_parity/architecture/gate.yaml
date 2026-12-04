@@ -1,0 +1,49 @@
+schema: architecture-gate/v1
+checks:
+  requirement_traceability:
+    owner: machine
+    status: ✅
+    evidence:
+      - "architecture-requirements/v2 maps every D1/R1-R8 and every api A1-A8 and cli A1-A11 anchor to task C1 checks; validator-backed"
+  decision_traceability:
+    owner: machine
+    status: ✅
+    evidence:
+      - "api A1-A8 and cli A1-A11 each map to at least one task C1 check; no architecture decision is taskless"
+  task_scope:
+    owner: machine
+    status: ✅
+    evidence:
+      - "57 tasks: 43 single-file, 14 file-pair (production file plus its dedicated test); no atomic-bundle or deletion-set"
+  exclusive_ownership:
+    owner: machine
+    status: ✅
+    evidence:
+      - "Every task lists exact files; no path is owned twice"
+  brief_completeness:
+    owner: machine
+    status: ✅
+    evidence:
+      - "Every task has Contract, Purpose, Inputs, Exports, Side effects and errors, JSDoc, and Checklist"
+  dependency_waves:
+    owner: machine
+    status: ✅
+    evidence:
+      - "No depends_on edges; consumers build against frozen Inputs/Exports, so all tasks are wave 1"
+  concurrency:
+    owner: machine
+    status: ✅
+    evidence:
+      - "wave distribution: W1=57"
+  dependency_intent:
+    owner: human
+    status: ✅
+    approved_by: user
+    evidence:
+      - "No dependency edges: noun commands, routes, and docs implement against frozen contracts in parallel."
+  multi_file_exceptions:
+    owner: human
+    status: ✅
+    approved_by: user
+    evidence:
+      - "None: every multi-file task is a production file plus its dedicated test."

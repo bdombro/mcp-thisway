@@ -6,8 +6,8 @@ import {
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { SourceView } from "@runelay/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
+import type { SourceView } from "@toolway/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { IconAction } from "@/components/ui/action/icon-action";
@@ -26,6 +26,7 @@ import { RenameSourceDialog } from "./rename-source-dialog";
 import { SourceConnectButton } from "./source-connect-button";
 import { SourceEditor } from "./source-editor";
 import { SourceStatusDot } from "./source-status-dot";
+import { SourceToolsSection } from "./source-tools-section";
 
 interface SourceDetailProps {
   source: SourceView;
@@ -135,6 +136,7 @@ export function SourceDetail({ source, oauthError }: SourceDetailProps) {
       ) : (
         <SourceEditor key={source.updatedAt} source={source} config={config} />
       )}
+      <SourceToolsSection source={source} />
       <RenameSourceDialog key={name} name={name} open={renaming} onOpenChange={setRenaming} />
     </div>
   );

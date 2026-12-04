@@ -1,4 +1,4 @@
-import { ok } from "@runelay/shared";
+import { ok } from "@toolway/shared";
 import { z } from "zod";
 import { GOOGLE_API } from "@/modules/google/constants/google.constants";
 import { defineGoogleTool } from "@/modules/google/utils/google-tool";
@@ -53,7 +53,7 @@ export const formsTools = [
         required: z.boolean().default(false),
       })
       .refine((input) => input.type !== "choice" || (input.options?.length ?? 0) > 0, {
-        message: "Perguntas de escolha precisam de options.",
+        message: "Choice questions require options.",
         path: ["options"],
       }),
     run: async (api, { formId, title, type, options, required }) => {

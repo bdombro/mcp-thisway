@@ -1,7 +1,8 @@
-import { activityCallsSchema, activityRangeSchema, toolSearchSchema } from "@runelay/shared";
+import { activityCallsSchema, activityRangeSchema, ok, toolSearchSchema } from "@toolway/shared";
 import { Hono } from "hono";
 import { describeOnboarding, listActivityCalls, summarizeActivity } from "@/modules/activity/services/activity.service";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";
+import { findTool } from "@/modules/connectors/services/connection.service";
 import { searchTools } from "@/modules/gateway/services/search.service";
 import { respond } from "@/shared/http";
 import type { AppEnv } from "@/shared/types/app.types";
@@ -24,4 +25,10 @@ export const toolsRoutes = new Hono<AppEnv>()
   .use(requireOrganization)
   .get("/", validate("query", toolSearchSchema), async (c) =>
     respond(c, await searchTools(c.var.organizationId, c.req.valid("query"))),
-  );
+  )
+  .get("/:target", async (c) => {
+    const name = c.req.param("target");
+    const tool = await findTool(c.var.organizationId, name);
+    if (tool.error) return respond(c, tool);
+    return respond(c, ok({ name, description: tool.data.description, inputSchema: tool.data.inputSchema }));
+  });

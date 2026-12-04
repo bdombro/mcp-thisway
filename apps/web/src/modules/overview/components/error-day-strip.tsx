@@ -1,4 +1,4 @@
-import type { DailyCallsView } from "@runelay/shared";
+import type { DailyCallsView } from "@toolway/shared";
 import { useState } from "react";
 import { formatDay } from "@/lib/format";
 import { useT } from "@/lib/i18n";

@@ -1,4 +1,4 @@
-import type { AuditEventView } from "@runelay/shared";
+import type { AuditEventView } from "@toolway/shared";
 import { formatShortDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,10 @@
 import { ApiIcon, ComputerTerminal01Icon } from "@hugeicons/core-free-icons";
-import type { GoogleService, SourceKind, SourceStatus } from "@runelay/shared";
+import {
+  DEFAULT_OAUTH_CALLBACK_PATH,
+  type GoogleService,
+  type SourceKind,
+  type SourceStatus,
+} from "@toolway/shared";
 import type { MessageKey } from "@/lib/i18n";
 import type { DraftKind } from "@/modules/sources/schemas/source-draft.schema";
 
@@ -46,4 +51,4 @@ export const GOOGLE_SERVICE_LABEL: Record<GoogleService, MessageKey> = {
   meet: "sources.google.services.meet",
 };
 
-export const OAUTH_CALLBACK_PATH = "/v1/oauth/callback";
+export const OAUTH_CALLBACK_PATH = DEFAULT_OAUTH_CALLBACK_PATH;

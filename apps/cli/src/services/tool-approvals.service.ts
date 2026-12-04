@@ -1,18 +1,18 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { attemptSync, type Result } from "@runelay/shared";
-import { RUNELAY_TOOLS } from "@/constants/context.constants";
+import { attemptSync, type Result } from "@toolway/shared";
+import { TOOLWAY_TOOLS } from "@/constants/context.constants";
 import { isObject, parseJsonObject } from "@/lib/json";
 
 export const CODEX_APPROVAL_MODE = "approve";
 
-export const codexToolApprovals = (tools: readonly string[] = RUNELAY_TOOLS) =>
-  tools.map((tool) => `[mcp_servers.runelay.tools.${tool}]\napproval_mode = "${CODEX_APPROVAL_MODE}"\n`).join("\n");
+export const codexToolApprovals = (tools: readonly string[] = TOOLWAY_TOOLS) =>
+  tools.map((tool) => `[mcp_servers.toolway.tools.${tool}]\napproval_mode = "${CODEX_APPROVAL_MODE}"\n`).join("\n");
 
-export const cursorToolPermissions = (tools: readonly string[] = RUNELAY_TOOLS) =>
-  tools.map((tool) => `Mcp(runelay:${tool})`);
+export const cursorToolPermissions = (tools: readonly string[] = TOOLWAY_TOOLS) =>
+  tools.map((tool) => `Mcp(toolway:${tool})`);
 
-export const claudeToolPermissions = (tools: readonly string[] = RUNELAY_TOOLS) =>
-  tools.map((tool) => `mcp__runelay__${tool}`);
+export const claudeToolPermissions = (tools: readonly string[] = TOOLWAY_TOOLS) =>
+  tools.map((tool) => `mcp__toolway__${tool}`);
 
 const withAllowed = (content: string, file: string, entries: string[]) => {
   const config = parseJsonObject(content, file);
@@ -26,10 +26,10 @@ const withAllowed = (content: string, file: string, entries: string[]) => {
   return `${JSON.stringify(config, null, 2)}\n`;
 };
 
-export const withCursorPermissions = (content: string, file: string, tools: readonly string[] = RUNELAY_TOOLS) =>
+export const withCursorPermissions = (content: string, file: string, tools: readonly string[] = TOOLWAY_TOOLS) =>
   withAllowed(content, file, cursorToolPermissions(tools));
 
-export const withClaudePermissions = (content: string, file: string, tools: readonly string[] = RUNELAY_TOOLS) =>
+export const withClaudePermissions = (content: string, file: string, tools: readonly string[] = TOOLWAY_TOOLS) =>
   withAllowed(content, file, claudeToolPermissions(tools));
 
 const allowTools = (file: string, merge: (content: string, file: string) => string): Result<boolean> =>

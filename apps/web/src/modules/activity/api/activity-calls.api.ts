@@ -1,5 +1,5 @@
-import type { ActivityCallView, Page } from "@runelay/shared";
 import { infiniteQueryOptions } from "@tanstack/react-query";
+import type { ActivityCallView, Page } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 const PAGE_SIZE = 40;

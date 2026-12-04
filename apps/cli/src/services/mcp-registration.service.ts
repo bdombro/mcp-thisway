@@ -1,12 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { attemptSync, type Result } from "@runelay/shared";
+import { attemptSync, type Result } from "@toolway/shared";
 import { MCP_TARGETS } from "@/constants/mcp-targets.constants";
 import { getIn, isObject, parseJsonObject, setIn } from "@/lib/json";
 import { readYamlBlock, setYamlBlock } from "@/lib/yaml";
 import type { McpRegistration, McpTarget } from "@/types/mcp-target.types";
 
-const SERVER_NAME = "runelay";
+const SERVER_NAME = "toolway";
 
 type Which = (command: string) => string | null;
 
@@ -19,7 +19,7 @@ const parseJsonConfig = (content: string, file: string) => {
     return parseJsonObject(content, file);
   } catch (error) {
     if (error instanceof SyntaxError)
-      throw new Error(`${file} isn't valid JSON (${error.message}); add runelay by hand`);
+      throw new Error(`${file} isn't valid JSON (${error.message}); add toolway by hand`);
     throw error;
   }
 };

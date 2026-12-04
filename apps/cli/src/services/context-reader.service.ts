@@ -6,8 +6,8 @@ import {
   memoryTypeSchema,
   type SkillFileInput,
   skillSlugSchema,
-} from "@runelay/shared";
-import { splitFrontmatter } from "@runelay/shared/frontmatter";
+} from "@toolway/shared";
+import { splitFrontmatter } from "@toolway/shared/frontmatter";
 import { SKILL_MARKER_FILE } from "@/constants/cli.constants";
 import {
   BINARY_EXTENSIONS,

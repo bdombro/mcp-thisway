@@ -11,7 +11,7 @@ import { contextRoutes } from "@/modules/context/routes/context.routes";
 import { gatewayRoutes } from "@/modules/gateway/routes/gateway.routes";
 import { googleFilesRoutes } from "@/modules/google/routes/google-files.routes";
 import { memoriesRoutes } from "@/modules/memories/routes/memories.routes";
-import { oauthRoutes } from "@/modules/oauth/routes/oauth.routes";
+import { oauthCallbackMiddleware, oauthRoutes } from "@/modules/oauth/routes/oauth.routes";
 import { meRoutes, organizationsRoutes } from "@/modules/organizations/routes/organizations.routes";
 import { skillsRoutes } from "@/modules/skills/routes/skills.routes";
 import { sourcesRoutes } from "@/modules/sources/routes/sources.routes";
@@ -42,8 +42,9 @@ export const app = new Hono()
   .get("/health", (c) => c.text("ok"))
   .route("/v1", v1)
   .all("/v1/*", (c) => respondError(c, "NOT_FOUND"))
-  .use("*", serveStatic({ root: env.WEB_DIST }))
-  .get("*", serveStatic({ root: env.WEB_DIST, path: "index.html" }))
+  .use("*", oauthCallbackMiddleware)
+  .use("*", serveStatic({ root: env.TOOLWAY_WEB_DIST }))
+  .get("*", serveStatic({ root: env.TOOLWAY_WEB_DIST, path: "index.html" }))
   .notFound((c) => respondError(c, "NOT_FOUND"))
   .onError((error, c) => respondError(c, "INTERNAL", error.message));
 

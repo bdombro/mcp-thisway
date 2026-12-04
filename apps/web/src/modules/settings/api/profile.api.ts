@@ -1,4 +1,4 @@
-import type { UpdateProfileInput } from "@runelay/shared";
+import type { UpdateProfileInput } from "@toolway/shared";
 import { authClient } from "@/lib/auth-client";
 import { translate } from "@/lib/i18n";
 

@@ -9,7 +9,7 @@ test("appends the section when it is missing", () => {
 });
 
 test("replaces a child key and keeps the indent and the other keys", () => {
-  const tail = "    char_limit: 2200\nmcp_servers:\n  runelay:\n    url: u\n";
+  const tail = "    char_limit: 2200\nmcp_servers:\n  toolway:\n    url: u\n";
   const current = `memory:\n    memory_enabled: true  # on\n${tail}`;
   const next = setYamlValue(current, "memory", "memory_enabled", "false");
   expect(next).toBe(`memory:\n    memory_enabled: false\n${tail}`);
@@ -30,11 +30,11 @@ test("refuses a flow-style section", () => {
   expect(() => setYamlValue("memory: { memory_enabled: true }\n", "memory", "memory_enabled", "false")).toThrow();
 });
 
-const runelay = { url: "u", headers: { Authorization: "a" } };
+const toolway = { url: "u", headers: { Authorization: "a" } };
 
 test("appends the block section when it is missing", () => {
-  expect(setYamlBlock("model: x", "mcp_servers", "runelay", runelay)).toBe(
-    'model: x\nmcp_servers:\n  runelay:\n    url: "u"\n    headers:\n      Authorization: "a"\n',
+  expect(setYamlBlock("model: x", "mcp_servers", "toolway", toolway)).toBe(
+    'model: x\nmcp_servers:\n  toolway:\n    url: "u"\n    headers:\n      Authorization: "a"\n',
   );
 });
 
@@ -42,7 +42,7 @@ test("replaces only the child block and keeps siblings, comments and the next se
   const current = [
     "mcp_servers:",
     "  # servers",
-    "  runelay:",
+    "  toolway:",
     "    url: old",
     "    timeout: 5",
     "",
@@ -51,12 +51,12 @@ test("replaces only the child block and keeps siblings, comments and the next se
     "memory:",
     "  memory_enabled: false",
   ].join("\n");
-  const next = setYamlBlock(current, "mcp_servers", "runelay", runelay);
+  const next = setYamlBlock(current, "mcp_servers", "toolway", toolway);
   expect(next).toBe(
     [
       "mcp_servers:",
       "  # servers",
-      "  runelay:",
+      "  toolway:",
       '    url: "u"',
       "    headers:",
       '      Authorization: "a"',
@@ -67,20 +67,20 @@ test("replaces only the child block and keeps siblings, comments and the next se
       "  memory_enabled: false",
     ].join("\n"),
   );
-  expect(setYamlBlock(next, "mcp_servers", "runelay", runelay)).toBe(next);
-  expect(readYamlBlock(next, "mcp_servers", "runelay")).toBe(
-    '  runelay:\n    url: "u"\n    headers:\n      Authorization: "a"',
+  expect(setYamlBlock(next, "mcp_servers", "toolway", toolway)).toBe(next);
+  expect(readYamlBlock(next, "mcp_servers", "toolway")).toBe(
+    '  toolway:\n    url: "u"\n    headers:\n      Authorization: "a"',
   );
   expect(readYamlBlock(next, "mcp_servers", "missing")).toBeUndefined();
 });
 
 test("adds the child block after the last server with the section indent", () => {
-  const next = setYamlBlock("mcp_servers:\n    github:\n        command: npx\n\nmodel: x\n", "mcp_servers", "runelay", {
+  const next = setYamlBlock("mcp_servers:\n    github:\n        command: npx\n\nmodel: x\n", "mcp_servers", "toolway", {
     url: "u",
   });
-  expect(next).toBe('mcp_servers:\n    github:\n        command: npx\n    runelay:\n        url: "u"\n\nmodel: x\n');
+  expect(next).toBe('mcp_servers:\n    github:\n        command: npx\n    toolway:\n        url: "u"\n\nmodel: x\n');
 });
 
 test("refuses a flow-style block section", () => {
-  expect(() => setYamlBlock("mcp_servers: {}\n", "mcp_servers", "runelay", runelay)).toThrow();
+  expect(() => setYamlBlock("mcp_servers: {}\n", "mcp_servers", "toolway", toolway)).toThrow();
 });

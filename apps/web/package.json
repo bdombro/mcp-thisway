@@ -1,5 +1,5 @@
 {
-  "name": "@runelay/web",
+  "name": "@toolway/web",
   "version": "0.6.12",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.2.3",
     "@hugeicons/react": "^1.1.9",
-    "@runelay/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.27",
+    "@toolway/shared": "workspace:*",
     "better-auth": "1.7.28",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -1,4 +1,4 @@
-import { checkAgentKeySchema, createApiKeySchema, paginationSchema } from "@runelay/shared";
+import { checkAgentKeySchema, createApiKeySchema, paginationSchema } from "@toolway/shared";
 import { Hono } from "hono";
 import {
   checkAgentApiKey,
@@ -36,7 +36,7 @@ const sessionKeyRoutes = new Hono<SessionEnv>()
     const { cursor, limit } = c.req.valid("query");
     return respond(c, listKeyActivity(c.var.organizationId, c.req.param("id"), cursor, limit));
   })
-  .get("/:id/secret", (c) => respond(c, revealApiKey(c.var.organizationId, c.req.param("id"))))
+  .get("/:id/reveal", (c) => respond(c, revealApiKey(c.var.organizationId, c.req.param("id"))))
   .delete("/:id", (c) => respond(c, deleteApiKey(c.var.organizationId, c.req.param("id"))));
 
 export const apiKeysRoutes = new Hono().route("/agent", agentKeyRoutes).route("/", sessionKeyRoutes);

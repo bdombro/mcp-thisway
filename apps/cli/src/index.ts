@@ -1,4 +1,4 @@
-import type { AppError, Result } from "@runelay/shared";
+import type { AppError, Result } from "@toolway/shared";
 import type { ErrorHint } from "@/constants/ui.constants";
 import packageJson from "../package.json";
 
@@ -12,10 +12,10 @@ const reportError = async (
   const { printJson, wantsJson } = await import("@/lib/json-output");
   const { decorated, red } = await import("@/lib/terminal");
   const verbose = process.argv.includes("--verbose");
-  process.exitCode = 1;
+  process.exitCode = error.code === "USAGE" ? 2 : 1;
   if (wantsJson(process.argv)) {
     console.error(error.message);
-    printJson({ ok: false, error: { code: error.code, message: error.message } });
+    printJson({ error: { code: error.code, message: error.message } });
     return;
   }
   if (!decorated || !process.stderr.isTTY) {
@@ -59,8 +59,8 @@ const run = async () => {
   const command = COMMANDS[name];
   if (!command) {
     const { UNKNOWN_COMMAND_HINT } = await import("@/constants/ui.constants");
-    if (!decorated) console.log(renderHelp());
-    await reportError({ code: "NOT_FOUND", message: `Unknown command "${name}".` }, undefined, {
+    if (!decorated) console.error(renderHelp());
+    await reportError({ code: "USAGE", message: `Unknown command "${name}".` }, undefined, {
       hint: UNKNOWN_COMMAND_HINT,
     });
     return;

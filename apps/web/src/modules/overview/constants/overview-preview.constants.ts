@@ -1,4 +1,4 @@
-import type { ActivitySummaryView, RankedCountView, SourcesSummaryView } from "@runelay/shared";
+import type { ActivitySummaryView, RankedCountView, SourcesSummaryView } from "@toolway/shared";
 
 const PREVIEW_END = Date.UTC(2026, 10, 13);
 const DAY_MS = 86_400_000;

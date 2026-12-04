@@ -1,4 +1,4 @@
-import type { ApiKeyView } from "@runelay/shared";
+import type { ApiKeyView } from "@toolway/shared";
 import { formatList } from "@/lib/format";
 import type { Translator } from "@/lib/i18n/translate";
 import { CLIENT_SNIPPETS } from "@/modules/api-keys/constants/client-snippets.constants";

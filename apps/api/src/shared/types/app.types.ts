@@ -1,4 +1,4 @@
-import type { AuthUser, OrganizationRole } from "@runelay/shared";
+import type { AuthUser, OrganizationRole } from "@toolway/shared";
 import type { AuthMethod } from "@/modules/auth/types/auth.types";
 
 export interface AppEnv {
@@ -22,8 +22,10 @@ export interface AccountEnv {
 export interface SessionEnv {
   Variables: AccountEnv["Variables"] & {
     organizationId: string;
-    apiKeyId: null;
-    authMethod: "session";
+    /** Presenting API key ID when authenticated via a user key, or null for browser sessions. */
+    apiKeyId: string | null;
+    /** Authentication method used for the request (session or user_key). */
+    authMethod: AuthMethod;
     role: OrganizationRole | null;
   };
 }

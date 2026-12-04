@@ -1,5 +1,5 @@
-import type { MemoryGraphView } from "@runelay/shared";
 import { useRouter } from "@tanstack/react-router";
+import type { MemoryGraphView } from "@toolway/shared";
 import ForceGraph from "force-graph";
 import { useCallback, useRef } from "react";
 import { maskName, readNamesHidden, subscribeNamesHidden } from "@/lib/hidden-names";

@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { cliEnv } from "@/config/env";
+import { DATA_DIR } from "@/constants/cli.constants";
 import type { ManualMemoryStep, NativeMemoryTarget } from "@/types/native-memory.types";
 
 export const nativeMemoryTargetsFor = (home: string): NativeMemoryTarget[] => [
@@ -75,8 +76,8 @@ export const manualMemoryStepsFor = (home: string): ManualMemoryStep[] => [
   },
 ];
 
-export const NATIVE_MEMORY_TARGETS = nativeMemoryTargetsFor(cliEnv.RUNELAY_HOME);
+export const NATIVE_MEMORY_TARGETS = nativeMemoryTargetsFor(cliEnv.TOOLWAY_HOME);
 
-export const MANUAL_MEMORY_STEPS = manualMemoryStepsFor(cliEnv.RUNELAY_HOME);
+export const MANUAL_MEMORY_STEPS = manualMemoryStepsFor(cliEnv.TOOLWAY_HOME);
 
-export const ARCHIVE_DIR = join(cliEnv.RUNELAY_HOME, ".runelay", "archive");
+export const ARCHIVE_DIR = join(DATA_DIR, "archive");

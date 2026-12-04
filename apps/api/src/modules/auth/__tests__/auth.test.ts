@@ -1,13 +1,16 @@
 import { afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { type MeView, PROFILE_IMAGE_MAX_LENGTH } from "@runelay/shared";
+import { type MeView, PROFILE_IMAGE_MAX_LENGTH } from "@toolway/shared";
+import { Hono } from "hono";
 import { env } from "@/config/env";
 import { db } from "@/db/connection";
+import { createApiKey as createKey } from "@/modules/api-keys/services/api-key.service";
 import {
   PROFILE_INVALID_MESSAGE,
   SETUP_TOKEN_REQUIRED_MESSAGE,
   SIGNUP_CLOSED_MESSAGE,
 } from "@/modules/auth/constants/auth.constants";
 import { auth } from "@/modules/auth/lib/better-auth";
+import { requireAccount, requireSession } from "@/modules/auth/middlewares/authenticate";
 import { isSetupToken, SETUP_TOKEN, setupUrl } from "@/modules/auth/lib/setup-token";
 import {
   ensurePersonalOrganization,
@@ -17,6 +20,7 @@ import {
 } from "@/modules/auth/repositories/membership.repository";
 import { activeOrganizationOf, hasBearer, principalFromApiKey, sessionOf } from "@/modules/auth/services/auth.service";
 import { slugify } from "@/modules/auth/utils/slugify";
+import type { AccountEnv, SessionEnv } from "@/shared/types/app.types";
 import {
   setActiveOrganization,
   signIn,
@@ -26,12 +30,12 @@ import {
 } from "../../../../test/auth-helpers";
 import { body, call, createApiKey, resetDatabase, signUp, type TestAccount } from "../../../../test/helpers";
 
-const originalAllowSignup = env.ALLOW_SIGNUP;
-const originalRateLimit = env.RUNELAY_RATE_LIMIT_PER_MINUTE;
+const originalAllowSignup = env.TOOLWAY_ALLOW_SIGNUP;
+const originalRateLimit = env.TOOLWAY_RATE_LIMIT_PER_MINUTE;
 
 afterEach(() => {
-  env.ALLOW_SIGNUP = originalAllowSignup;
-  env.RUNELAY_RATE_LIMIT_PER_MINUTE = originalRateLimit;
+  env.TOOLWAY_ALLOW_SIGNUP = originalAllowSignup;
+  env.TOOLWAY_RATE_LIMIT_PER_MINUTE = originalRateLimit;
 });
 
 describe("first access", () => {
@@ -68,7 +72,7 @@ describe("first access", () => {
   });
 
   test("sign up is refused when signup is closed", async () => {
-    env.ALLOW_SIGNUP = false;
+    env.TOOLWAY_ALLOW_SIGNUP = false;
     const response = await signUpRequest(uniqueEmail("closed"));
     expect(response.status).toBe(403);
     expect(await response.text()).toContain(SIGNUP_CLOSED_MESSAGE);
@@ -122,7 +126,7 @@ describe("middlewares", () => {
     key = (await createApiKey(account, "middleware")).key;
   });
 
-  test("requireAccount rejects anonymous and bearer requests", async () => {
+  test("requireAccount rejects anonymous and agent key requests", async () => {
     const anonymous = await call("/v1/organizations");
     expect(anonymous.status).toBe(401);
     expect((await body(anonymous)).error?.code).toBe("SESSION_REQUIRED");
@@ -130,9 +134,68 @@ describe("middlewares", () => {
     expect((await body(bearer)).error?.code).toBe("SESSION_REQUIRED");
   });
 
-  test("requireSession rejects anonymous and bearer requests", async () => {
+  test("requireSession rejects anonymous and agent key requests", async () => {
     expect((await body(await call("/v1/me"))).error?.code).toBe("SESSION_REQUIRED");
     expect((await body(await call("/v1/me", { bearer: key }))).error?.code).toBe("SESSION_REQUIRED");
+  });
+
+  describe("user keys", () => {
+    const sessionProbe = new Hono<SessionEnv>().use(requireSession).get("/", (c) =>
+      c.json({ userId: c.var.userId, role: c.var.role, authMethod: c.var.authMethod, organizationId: c.var.organizationId }),
+    );
+    const accountProbe = new Hono<AccountEnv>()
+      .use(requireAccount)
+      .get("/", (c) => c.json({ userId: c.var.userId, organizationId: c.var.sessionOrganizationId }));
+    const probe = (app: Hono<SessionEnv> | Hono<AccountEnv>, bearer: string) =>
+      app.request("/", { headers: { authorization: `Bearer ${bearer}` } });
+    const userKey = async (owner: TestAccount) => {
+      const created = await createKey(owner.organizationId, owner.userId, "cli", { userId: owner.userId });
+      if (created.error) throw new Error(created.error.message);
+      return created.data.key;
+    };
+    const setRole = (owner: TestAccount, role: string) =>
+      db
+        .query("UPDATE member SET role = ? WHERE userId = ? AND organizationId = ?")
+        .run(role, owner.userId, owner.organizationId);
+
+    test("pass requireSession and requireAccount with the user's id and role", async () => {
+      const cliKey = await userKey(account);
+      expect(await (await probe(sessionProbe, cliKey)).json()).toEqual({
+        userId: account.userId,
+        role: "owner",
+        authMethod: "user_key",
+        organizationId: account.organizationId,
+      });
+      expect(await (await probe(accountProbe, cliKey)).json()).toEqual({
+        userId: account.userId,
+        organizationId: account.organizationId,
+      });
+    });
+
+    test("an agent key still gets SESSION_REQUIRED", async () => {
+      expect((await body(await probe(sessionProbe, key))).error?.code).toBe("SESSION_REQUIRED");
+      expect((await body(await probe(accountProbe, key))).error?.code).toBe("SESSION_REQUIRED");
+    });
+
+    test("a role change applies on the next request", async () => {
+      const owner = await signUp("Troca de Papel");
+      const cliKey = await userKey(owner);
+      const role = async () => ((await (await probe(sessionProbe, cliKey)).json()) as { role: string }).role;
+      expect(await role()).toBe("owner");
+      setRole(owner, "member");
+      expect(await role()).toBe("member");
+    });
+
+    test("removing the membership makes the next request FORBIDDEN", async () => {
+      const owner = await signUp("Sem Membro");
+      const cliKey = await userKey(owner);
+      expect((await probe(sessionProbe, cliKey)).status).toBe(200);
+      db.query("DELETE FROM member WHERE userId = ?").run(owner.userId);
+      for (const app of [sessionProbe, accountProbe]) {
+        expect((await body(await probe(app, cliKey))).error?.code).toBe("FORBIDDEN");
+      }
+      expect((await body(await call("/v1/memories", { bearer: cliKey }))).error?.code).toBe("FORBIDDEN");
+    });
   });
 
   test("requireSession and requireOrganization need an active organization", async () => {
@@ -182,7 +245,7 @@ describe("middlewares", () => {
 
   test("api key calls over the limit get 429 with retry-after", async () => {
     const created = await createApiKey(account, "limited");
-    env.RUNELAY_RATE_LIMIT_PER_MINUTE = 1;
+    env.TOOLWAY_RATE_LIMIT_PER_MINUTE = 1;
     expect((await call("/v1/memories", { bearer: created.key })).status).toBe(200);
     const blocked = await call("/v1/memories", { bearer: created.key });
     expect(blocked.status).toBe(429);
@@ -323,7 +386,7 @@ describe("setup token and slugify", () => {
   });
 
   test("setupUrl points at the signup page with the token", () => {
-    expect(setupUrl()).toBe(`${env.PUBLIC_URL}/login?mode=signup&token=${SETUP_TOKEN}`);
+    expect(setupUrl()).toBe(`${env.TOOLWAY_URL}/login?mode=signup&token=${SETUP_TOKEN}`);
   });
 
   test("slugify strips accents and falls back for empty names", () => {

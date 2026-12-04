@@ -1,5 +1,5 @@
-import type { OrganizationView } from "@runelay/shared";
 import { useMutation } from "@tanstack/react-query";
+import type { OrganizationView } from "@toolway/shared";
 import { translate, translateError } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { deleteOrganization } from "@/modules/organizations/api/organizations.api";

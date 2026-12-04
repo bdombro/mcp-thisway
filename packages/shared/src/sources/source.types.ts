@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type { CatalogAuth } from "../catalog/catalog.types";
 import type {
+  callSourceToolSchema,
   createSourceSchema,
   detectSourceAuthSchema,
   googleConfigSchema,
@@ -34,6 +35,7 @@ export type ImportSourceInput = z.infer<typeof importSourceSchema>;
 export type OAuthClientInput = z.infer<typeof oauthClientSchema>;
 export type ImportedOAuthInput = z.infer<typeof importedOAuthSchema>;
 export type ListSourcesInput = z.infer<typeof listSourcesSchema>;
+export type CallSourceToolInput = z.infer<typeof callSourceToolSchema>;
 export type SourceAuthKind = z.infer<typeof sourceAuthKindSchema>;
 export type DetectSourceAuthInput = z.infer<typeof detectSourceAuthSchema>;
 
@@ -82,4 +84,37 @@ export interface SourcesSummaryView {
 
 export interface SourceAuthDetectionView {
   auth: SourceAuthKind;
+}
+
+export interface SourceToolView {
+  /** Name on the source server. */
+  name: string;
+  /** Gateway-qualified name. */
+  fullName: string;
+  /** Description supplied by the source. */
+  description: string;
+  /** JSON Schema for the tool arguments. */
+  inputSchema: Record<string, unknown>;
+}
+
+export interface SourceMetaView {
+  /** Negotiated MCP protocol version, if known. */
+  protocolVersion: string | null;
+  /** Transport used to reach the source. */
+  transport: string | null;
+  /** Source-reported server name. */
+  serverName: string | null;
+  /** Source-reported server version. */
+  serverVersion: string | null;
+  /** Capabilities advertised by the source. */
+  capabilities: string[];
+}
+
+export interface SourceToolsView {
+  /** Handshake metadata, when available. */
+  meta: SourceMetaView | null;
+  /** Source-reported instructions, when available. */
+  instructions: string | null;
+  /** Tools exposed by this source. */
+  tools: SourceToolView[];
 }

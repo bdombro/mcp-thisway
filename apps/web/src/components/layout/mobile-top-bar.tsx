@@ -5,7 +5,9 @@ import { IconAction } from "@/components/ui/action/icon-action";
 import { useT } from "@/lib/i18n";
 
 interface MobileTopBarProps {
+  /** Opens the navigation menu. */
   onMenu: () => void;
+  /** Opens search. */
   onSearch: () => void;
 }
 
@@ -19,7 +21,7 @@ export function MobileTopBar({ onMenu, onSearch }: MobileTopBarProps) {
         <span className="flex size-7 items-center justify-center rounded-md bg-app-icon shadow-xs">
           <LogoMark className="size-4" />
         </span>
-        runelay
+        Toolway
       </Link>
       <div className="ml-auto">
         <IconAction icon={Search01Icon} label={t("layout.shell.search")} onClick={onSearch} />

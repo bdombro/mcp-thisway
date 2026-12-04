@@ -1,5 +1,5 @@
-import type { SourceView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { SourceView } from "@toolway/shared";
 import { cn } from "@/lib/utils";
 import { ConnectorIcon } from "@/modules/catalog/components/connector-icon";
 import { SourceStatusDot } from "@/modules/sources/components/source-status-dot";

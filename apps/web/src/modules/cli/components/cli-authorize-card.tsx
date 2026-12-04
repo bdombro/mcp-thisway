@@ -1,6 +1,6 @@
-import type { CliAuthRequestView } from "@runelay/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import type { CliAuthRequestView } from "@toolway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { Button } from "@/components/ui/action/button";

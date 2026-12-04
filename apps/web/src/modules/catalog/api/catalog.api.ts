@@ -1,5 +1,5 @@
-import type { CatalogView, SourceView } from "@runelay/shared";
 import { queryOptions } from "@tanstack/react-query";
+import type { CatalogView, SourceView } from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 export const catalogQuery = (query: string) =>

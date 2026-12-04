@@ -1,4 +1,4 @@
-import type { AuditEventView } from "@runelay/shared";
+import type { AuditEventView } from "@toolway/shared";
 
 export interface AuditRecord {
   organizationId: string;

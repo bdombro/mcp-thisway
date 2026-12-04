@@ -8,7 +8,7 @@ export const memorySlugSchema = z
   .trim()
   .min(1)
   .max(120)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use letras minúsculas, números e hífen");
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens");
 
 const memoryFields = {
   name: z.string().trim().min(1).max(200),
@@ -28,7 +28,7 @@ export const createMemorySchema = z.object({
 export const updateMemorySchema = z
   .object(memoryFields)
   .partial()
-  .refine((body) => Object.keys(body).length > 0, "Envie ao menos um campo");
+  .refine((body) => Object.keys(body).length > 0, "Send at least one field");
 
 export const listMemoriesSchema = paginationSchema.extend({
   query: z.string().trim().max(200).optional(),

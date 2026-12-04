@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
+import {
+  type JSONRPCNotification,
+  type JSONRPCRequest,
+  LATEST_PROTOCOL_VERSION,
+} from "@modelcontextprotocol/sdk/types.js";
 import { env } from "@/config/env";
 import { connectMcpRemote, connectStdio } from "@/modules/connectors/clients/mcp.client";
 import type { Connection } from "@/modules/connectors/types/connector.types";
@@ -7,7 +12,7 @@ import { startMcpUpstream } from "../../../../../test/gateway-helpers";
 
 const upstream = startMcpUpstream();
 const key = { organizationId: "org-mcp-client", name: "upstream" };
-const previousAllowPrivate = env.RUNELAY_ALLOW_PRIVATE_URLS;
+const previousAllowPrivate = env.TOOLWAY_ALLOW_PRIVATE_URLS;
 const fixture = join(import.meta.dir, "../../../../../test/fixtures/mcp-stdio-server.ts");
 
 const remote = (path: string, headers: Record<string, string> = {}) =>
@@ -22,7 +27,7 @@ const callOf = (connection: Connection, name: string) => {
 let connection: Connection;
 
 beforeAll(async () => {
-  env.RUNELAY_ALLOW_PRIVATE_URLS = true;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = true;
   const connected = await remote("/mcp", { "x-upstream": "yes" });
   if (connected.error) throw new Error(connected.error.message);
   connection = connected.data;
@@ -30,7 +35,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await connection.close();
-  env.RUNELAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
+  env.TOOLWAY_ALLOW_PRIVATE_URLS = previousAllowPrivate;
   upstream.server.stop(true);
 });
 
@@ -81,11 +86,155 @@ describe("connectMcpRemote", () => {
     expect(result.error?.code).toBe("NEEDS_AUTH");
   });
 
+  test.each(["Authorization", "authorization"])(
+    "does not start OAuth when %s is configured explicitly",
+    async (header) => {
+      const result = await remote("/locked", { [header]: "Bearer invalid" });
+      expect(result.error?.code).toBe("CONNECTION_FAILED");
+      expect(result.error?.message).toBe("Authentication required: the token is invalid or has expired.");
+      expect(result.error?.message).not.toContain("OAuth error response");
+    },
+  );
+
+  test("explains forbidden authentication responses", async () => {
+    const result = await remote("/forbidden", { Authorization: "Bearer invalid" });
+    expect(result.error?.message).toBe(
+      "Access denied (403): The server rejected your request. The token may be invalid or expired.",
+    );
+  });
+
+  test("explains an upstream authentication error with no description", async () => {
+    const result = await remote("/invalid-client", { Authorization: "Bearer invalid" });
+    expect(result.error).toMatchObject({
+      code: "CONNECTION_FAILED",
+      message: "Authentication failed: invalid_client.",
+    });
+  });
+
+  test("explains a TLS negotiation failure", async () => {
+    const url = new URL(upstream.url("/mcp"));
+    url.protocol = "https:";
+    const result = await connectMcpRemote(key, { kind: "mcp", url: url.href, headers: {} });
+    expect(result.error?.code).toBe("CONNECTION_FAILED");
+    expect(result.error?.message).toContain(`Could not establish a verified TLS connection to ${url.host}`);
+  });
+
   test("returns CONNECTION_FAILED with the streamable error when both transports fail", async () => {
     const result = await remote("/nowhere");
     expect(result.error?.code).toBe("CONNECTION_FAILED");
-    expect(result.error?.message).toContain("Streamable HTTP error");
+    expect(result.error?.message).toBe("not found");
   });
+
+  test.each(["concurrent expiry", "repeated rejection", "failed renewal", "lost reply", "stateless 404"] as const)(
+    "handles %s without duplicate tool execution",
+    async (scenario) => {
+      const initializationSessions: (string | null)[] = [];
+      const calls: (string | null)[] = [];
+      let executions = 0;
+      const bothExpiredCalls = Promise.withResolvers<void>();
+      const server = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch: async (request) => {
+          if (request.method !== "POST") return new Response(null, { status: 405 });
+          if (
+            request.headers.get("x-upstream") !== "recovery-test" ||
+            request.headers.get("authorization") !== "Bearer recovery-fixture"
+          ) {
+            return new Response(null, { status: 403 });
+          }
+          const session = request.headers.get("mcp-session-id");
+          const message = (await request.json()) as JSONRPCRequest | JSONRPCNotification;
+          if (!("id" in message)) return new Response(null, { status: 202 });
+          const result = (value: unknown, headers?: ResponseInit["headers"]) =>
+            Response.json({ jsonrpc: "2.0", id: message.id, result: value }, { headers });
+          if (message.method === "initialize") {
+            initializationSessions.push(session);
+            if (scenario === "failed renewal" && initializationSessions.length === 2) {
+              return new Response("Temporarily unavailable", { status: 503 });
+            }
+            return result(
+              {
+                protocolVersion: LATEST_PROTOCOL_VERSION,
+                capabilities: { tools: {} },
+                serverInfo: { name: "fixture", version: "1" },
+              },
+              scenario === "stateless 404"
+                ? undefined
+                : { "mcp-session-id": `session-${initializationSessions.length}` },
+            );
+          }
+          if (message.method === "tools/list") {
+            return result({ tools: [{ name: "increment", inputSchema: { type: "object" } }] });
+          }
+          calls.push(session);
+          if (scenario === "concurrent expiry" && session === "session-1") {
+            if (calls.length === 2) bothExpiredCalls.resolve();
+            await bothExpiredCalls.promise;
+            return new Response(
+              new ReadableStream({
+                start(controller) {
+                  controller.enqueue(new TextEncoder().encode("Session not found"));
+                },
+              }),
+              { status: 404 },
+            );
+          }
+          if (scenario === "repeated rejection" || scenario === "stateless 404") {
+            return new Response("Not found", { status: 404 });
+          }
+          if (scenario === "failed renewal" && session === "session-1") {
+            return new Response("Session not found", { status: 404 });
+          }
+          executions++;
+          if (scenario === "lost reply") {
+            return new Response("{", { headers: { "content-type": "application/json" } });
+          }
+          return result({ content: [], structuredContent: { incremented: true } });
+        },
+      });
+      try {
+        const connected = await connectMcpRemote(key, {
+          kind: "mcp",
+          url: server.url.href,
+          headers: { "x-upstream": "recovery-test", Authorization: "Bearer recovery-fixture" },
+        });
+        if (connected.error) throw new Error(connected.error.message);
+        try {
+          const increment = callOf(connected.data, "increment");
+          if (scenario === "concurrent expiry") {
+            expect(await Promise.all([increment({}), increment({})])).toEqual([
+              { data: { incremented: true }, error: null },
+              { data: { incremented: true }, error: null },
+            ]);
+            expect(initializationSessions).toEqual([null, null]);
+            expect(calls).toEqual(["session-1", "session-1", "session-2", "session-2"]);
+            expect(executions).toBe(2);
+          } else if (scenario === "failed renewal") {
+            expect((await increment({})).error?.message).toContain("Temporarily unavailable");
+            expect(calls).toEqual(["session-1"]);
+            expect(await increment({})).toEqual({ data: { incremented: true }, error: null });
+            expect(initializationSessions).toEqual([null, null, null]);
+            expect(calls).toEqual(["session-1", "session-3"]);
+            expect(executions).toBe(1);
+          } else {
+            expect((await increment({})).error?.code).toBe("TOOL_FAILED");
+            expect(initializationSessions).toEqual(scenario === "repeated rejection" ? [null, null] : [null]);
+            expect(calls).toEqual(
+              scenario === "repeated rejection"
+                ? ["session-1", "session-2"]
+                : [scenario === "stateless 404" ? null : "session-1"],
+            );
+            expect(executions).toBe(scenario === "lost reply" ? 1 : 0);
+          }
+        } finally {
+          await connected.data.close();
+        }
+      } finally {
+        server.stop(true);
+      }
+    },
+  );
 });
 
 describe("connectStdio", () => {
@@ -103,7 +252,7 @@ describe("connectStdio", () => {
   test("fails with CONNECTION_FAILED when the command does not exist", async () => {
     const result = await connectStdio(
       { organizationId: "org-mcp-client", name: "missing" },
-      { kind: "stdio", command: "/nonexistent/runelay-command", args: [], env: {} },
+      { kind: "stdio", command: "/nonexistent/toolway-command", args: [], env: {} },
     );
     expect(result.error?.code).toBe("CONNECTION_FAILED");
   });

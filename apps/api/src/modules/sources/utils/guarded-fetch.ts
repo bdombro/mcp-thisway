@@ -3,10 +3,11 @@ import { MAX_REDIRECTS } from "@/modules/sources/constants/network.constants";
 import { resolvesToPrivateAddress } from "@/modules/sources/utils/private-address";
 
 const assertPublic = async (url: URL) => {
-  if (url.protocol !== "https:" && url.protocol !== "http:")
-    throw new Error(`Protocolo não permitido: ${url.protocol}`);
-  if (!env.RUNELAY_ALLOW_PRIVATE_URLS && (await resolvesToPrivateAddress(url.hostname))) {
-    throw new Error(`${url.hostname} aponta para a rede interna. Libere com RUNELAY_ALLOW_PRIVATE_URLS=true.`);
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error(`Protocol not allowed: ${url.protocol}`);
+  if (!env.TOOLWAY_ALLOW_PRIVATE_URLS && (await resolvesToPrivateAddress(url.hostname))) {
+    throw new Error(
+      `${url.hostname} resolves to a private network address. Allow it with TOOLWAY_ALLOW_PRIVATE_URLS=true.`,
+    );
   }
 };
 
@@ -26,5 +27,5 @@ export const guardedFetch = async (input: string | URL, init?: RequestInit): Pro
       request = { ...request, method: "GET", body: undefined };
     }
   }
-  throw new Error(`Redirecionamentos demais a partir de ${String(input)}`);
+  throw new Error(`Too many redirects from ${String(input)}`);
 };

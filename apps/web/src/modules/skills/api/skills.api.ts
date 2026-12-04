@@ -1,3 +1,4 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type {
   GithubSkillCandidate,
   Page,
@@ -5,8 +6,7 @@ import type {
   SkillListItemView,
   SkillView,
   UpdateSkillInput,
-} from "@runelay/shared";
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+} from "@toolway/shared";
 import { api } from "@/lib/api-client";
 
 const PAGE_SIZE = 30;

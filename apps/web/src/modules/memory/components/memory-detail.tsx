@@ -1,7 +1,7 @@
 import { ArrowLeft02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { MemoryView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { MemoryView } from "@toolway/shared";
 import { useState } from "react";
 import { IconAction } from "@/components/ui/action/icon-action";
 import { formatDate } from "@/lib/format";

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { MonogramTile } from "@/components/ui/display/monogram-tile";
 import { cn } from "@/lib/utils";
-import { FULL_BLEED_ICONS, SIMPLE_ICONS_URL } from "@/modules/catalog/constants/catalog.constants";
+import { FULL_BLEED_ICONS } from "@/modules/catalog/constants/catalog.constants";
 
 interface ConnectorIconProps {
+  /** Connector name used for the fallback monogram. */
   name: string;
+  /** Local asset path or Simple Icons slug. */
   icon: string | null;
+  /** Tile size. */
   size?: "sm" | "md" | "lg";
 }
 
@@ -33,34 +36,17 @@ export function ConnectorIcon({ name, icon, size = "md" }: ConnectorIconProps) {
       />
     );
 
-  if (icon.startsWith("/"))
-    return (
-      <span aria-hidden className={cn("flex shrink-0 items-center justify-center bg-muted", sizes.tile)}>
-        <span
-          className={cn("bg-foreground", sizes.image)}
-          style={{
-            mask: `url(${icon}) center / contain no-repeat`,
-            WebkitMask: `url(${icon}) center / contain no-repeat`,
-          }}
-        />
-      </span>
-    );
+  const src = icon.startsWith("/") ? icon : `/logos/simple-icons/${icon}.svg`;
 
   return (
     <span aria-hidden className={cn("flex shrink-0 items-center justify-center bg-muted", sizes.tile)}>
-      <img
-        src={`${SIMPLE_ICONS_URL}/${icon}/111111`}
-        alt=""
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className={cn("dark:hidden", sizes.image)}
-      />
-      <img
-        src={`${SIMPLE_ICONS_URL}/${icon}/eeeeee`}
-        alt=""
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className={cn("hidden dark:block", sizes.image)}
+      <img src={src} alt="" onError={() => setFailed(true)} className="sr-only" />
+      <span
+        className={cn("bg-foreground", sizes.image)}
+        style={{
+          mask: `url(${src}) center / contain no-repeat`,
+          WebkitMask: `url(${src}) center / contain no-repeat`,
+        }}
       />
     </span>
   );

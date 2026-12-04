@@ -1,14 +1,16 @@
 import {
   addSourceAccountSchema,
+  callSourceToolSchema,
   createSourceSchema,
   detectSourceAuthSchema,
   importSourcesSchema,
   listSourcesSchema,
   ok,
   updateSourceSchema,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { Hono } from "hono";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";
+import { callSourceTool, listSourceTools } from "@/modules/connectors/services/connection.service";
 import { startLogin } from "@/modules/oauth/services/oauth.service";
 import { detectSourceAuth } from "@/modules/sources/services/auth-detection.service";
 import {
@@ -33,7 +35,7 @@ export const sourcesRoutes = new Hono<AppEnv>()
   .use(requireOrganization)
   .get("/", validate("query", listSourcesSchema), (c) => {
     const views = listSourceViews(c.var.organizationId, c.req.valid("query").status);
-    return respond(c, views.error || c.var.authMethod === "session" ? views : ok(views.data.map(redactView)));
+    return respond(c, views.error || c.var.authMethod !== "api_key" ? views : ok(views.data.map(redactView)));
   })
   .post("/", validate("json", createSourceSchema), async (c) =>
     respond(c, await createSource(c.var.organizationId, c.req.valid("json"), actorOf(c.var)), 201),
@@ -47,8 +49,22 @@ export const sourcesRoutes = new Hono<AppEnv>()
   )
   .get("/:name", (c) => {
     const view = findSourceView({ organizationId: c.var.organizationId, name: c.req.param("name") });
-    return respond(c, view.error || c.var.authMethod === "session" ? view : ok(redactView(view.data)));
+    return respond(c, view.error || c.var.authMethod !== "api_key" ? view : ok(redactView(view.data)));
   })
+  .get("/:name/tools", async (c) =>
+    respond(c, await listSourceTools({ organizationId: c.var.organizationId, name: c.req.param("name") })),
+  )
+  .post("/:name/tools/:tool/call", validate("json", callSourceToolSchema), async (c) =>
+    respond(
+      c,
+      await callSourceTool(
+        { organizationId: c.var.organizationId, apiKeyId: c.var.apiKeyId },
+        c.req.param("name"),
+        c.req.param("tool"),
+        c.req.valid("json").args,
+      ),
+    ),
+  )
   .patch("/:name", validate("json", updateSourceSchema), async (c) =>
     respond(
       c,

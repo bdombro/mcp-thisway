@@ -9,7 +9,7 @@ import {
   type RankedCountView,
   type RecentUsageView,
   type Result,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { db } from "@/db/connection";
 import { EMPTY_TOTALS, RANKING_LIMIT, RESERVED_SOURCES } from "@/modules/activity/constants/activity.constants";
 import type { ActivityTotalsRow, OnboardingRow, ToolCallRecord } from "@/modules/activity/types/activity.types";
@@ -32,7 +32,7 @@ const RESERVED_SQL = Object.values(RESERVED_SOURCES)
 const KIND_SQL = `CASE source
   WHEN '${RESERVED_SOURCES.skills}' THEN 'skills'
   WHEN '${RESERVED_SOURCES.memories}' THEN 'memories'
-  WHEN '${RESERVED_SOURCES.runelay}' THEN 'search'
+  WHEN '${RESERVED_SOURCES.toolway}' THEN 'search'
   ELSE 'connectors' END`;
 
 const CONNECTORS_ONLY = `AND source NOT IN (${RESERVED_SQL})`;

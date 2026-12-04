@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
-import type { GithubSkillCandidate, SkillView } from "@runelay/shared";
+import type { GithubSkillCandidate, SkillView } from "@toolway/shared";
 import { body, call, createApiKey, signUp, type TestAccount } from "../../../../test/helpers";
 
 const COMMIT = "a".repeat(40);
@@ -19,7 +19,7 @@ const entries = [
   file(`${SKILL_PATH}/SKILL.md`),
   file(`${SKILL_PATH}/references/pattern notes.md`),
   file(`${SKILL_PATH}/sample.png`),
-  file(`${SKILL_PATH}/.runelay`),
+  file(`${SKILL_PATH}/.toolway`),
   { ...file(`${SKILL_PATH}/link`), mode: "120000" },
   file("skills/test/SKILL.md"),
   { path: "skills", type: "tree", mode: "040000" },

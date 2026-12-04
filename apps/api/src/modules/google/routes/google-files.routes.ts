@@ -22,14 +22,14 @@ export const googleFilesRoutes = new Hono().get("/files/:token", async (c) => {
   const meta = await googleFetch(`${fileUrl}?fields=name&supportsAllDrives=true`, {
     headers: { authorization, accept: "application/json" },
   }).catch(() => null);
-  if (!meta?.ok) return respondError(c, "NOT_FOUND", "Arquivo não encontrado no Drive.");
+  if (!meta?.ok) return respondError(c, "NOT_FOUND", "File not found in Drive.");
   const { name } = (await meta.json().catch(() => ({}))) as { name?: string };
   const range = c.req.header("range");
   const upstream = await googleFetch(`${fileUrl}?alt=media&supportsAllDrives=true`, {
     headers: { authorization, ...(range ? { range } : {}) },
   }).catch(() => null);
   if (!upstream?.ok) {
-    return respondError(c, "TOOL_FAILED", `Google: HTTP ${upstream?.status ?? "sem resposta"}`);
+    return respondError(c, "TOOL_FAILED", `Google: HTTP ${upstream?.status ?? "no response"}`);
   }
   const headers = new Headers({ "content-disposition": attachment(name ?? link.data.fileId) });
   for (const header of PASSED_HEADERS) {

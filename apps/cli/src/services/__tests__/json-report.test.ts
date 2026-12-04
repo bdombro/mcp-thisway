@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-json-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "toolway-json-"));
+process.env.TOOLWAY_HOME = home;
 
 const { buildAgentReports, toCheckReport } = await import("../agent-report.service");
 const { runDoctor } = await import("../doctor.service");
@@ -25,9 +25,9 @@ const runCli = (args: string[], root: string) => {
   const env: Record<string, string> = {
     PATH: process.env.PATH ?? "",
     HOME: root,
-    RUNELAY_HOME: root,
+    TOOLWAY_HOME: root,
     XDG_CONFIG_HOME: join(root, ".config"),
-    RUNELAY_SKIP_KEYCHAIN: "1",
+    TOOLWAY_SKIP_KEYCHAIN: "1",
     NO_COLOR: "1",
   };
   const result = Bun.spawnSync(["bun", cliEntry, ...args], { env, stdout: "pipe", stderr: "pipe" });
@@ -37,7 +37,7 @@ const runCli = (args: string[], root: string) => {
 
 test("reports every known agent with a stable shape", () => {
   const root = mkdtempSync(join(home, "agents-"));
-  write(join(root, ".claude.json"), JSON.stringify({ mcpServers: { runelay: { type: "http" } } }));
+  write(join(root, ".claude.json"), JSON.stringify({ mcpServers: { toolway: { type: "http" } } }));
   write(join(root, ".claude", "settings.json"), JSON.stringify({ autoMemoryEnabled: false }));
   write(join(root, ".codex", "config.toml"), "[features]\nmemories = true\n");
   mkdirSync(join(root, ".gemini", "antigravity"), { recursive: true });
@@ -91,17 +91,26 @@ test("doctor checks carry a kind and the files to open", () => {
 });
 
 test("doctor --json prints one JSON object on stdout", () => {
+  type Agent = {
+    /** Agent identifier. */
+    id: string;
+  };
+  type Check = {
+    /** Doctor check category. */
+    kind: string;
+  };
   const root = mkdtempSync(join(home, "cli-doctor-"));
   write(join(root, ".claude", "settings.json"), "{}");
   const { lines, parsed } = runCli(["doctor", "--json"], root);
   expect(lines).toHaveLength(1);
-  expect(parsed).toMatchObject({ command: "doctor", ok: false });
+  expect(parsed).toMatchObject({ command: "doctor" });
+  expect("ok" in parsed).toBe(false);
   expect(parsed.warnings).toBeGreaterThan(0);
-  expect(parsed.agents.find((agent: { id: string }) => agent.id === "claude")).toMatchObject({
+  expect(parsed.agents.find((agent: Agent) => agent.id === "claude")).toMatchObject({
     detected: true,
     nativeMemory: "on",
   });
-  expect(parsed.checks.every((check: { kind: string }) => typeof check.kind === "string")).toBe(true);
+  expect(parsed.checks.every((check: Check) => typeof check.kind === "string")).toBe(true);
 });
 
 test("connect and migrate --json without a login print a JSON failure", () => {
@@ -110,6 +119,7 @@ test("connect and migrate --json without a login print a JSON failure", () => {
     const { exitCode, lines, parsed } = runCli([command, "--json"], root);
     expect(exitCode).toBe(1);
     expect(lines).toHaveLength(1);
-    expect(parsed).toMatchObject({ ok: false, error: { code: "UNAUTHORIZED" } });
+    expect(parsed).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+    expect("ok" in parsed).toBe(false);
   }
 });

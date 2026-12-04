@@ -9,3 +9,5 @@ export const sendLogsToStderr = () => {
 export const printJson = (value: unknown) => {
   process.stdout.write(`${JSON.stringify(value)}\n`);
 };
+
+export const isYes = (args: string[]) => args.includes("--yes");

@@ -1,4 +1,4 @@
-import type { AppError } from "@runelay/shared";
+import type { AppError } from "@toolway/shared";
 import {
   CLEAR_LINE,
   HIDE_CURSOR,
@@ -44,11 +44,17 @@ const toneGlyph = (tone: Tone, symbols: SymbolSet) =>
 export const toneMark = (tone: Tone, symbols: SymbolSet = glyphs) => TONE_PAINT[tone](toneGlyph(tone, symbols));
 
 export interface StepLine {
+  /** Status controlling the glyph and color. */
   tone: Tone;
+  /** Main step text. */
   label: string;
+  /** Optional detail following the label. */
   detail?: string;
+  /** Elapsed time in milliseconds. */
   elapsedMs?: number;
+  /** Available width in terminal columns. */
   width: number;
+  /** Terminal glyphs to use. */
   symbols?: SymbolSet;
 }
 
@@ -60,11 +66,17 @@ export const formatStepLine = ({ tone, label, detail, elapsedMs, width, symbols 
 };
 
 export interface RowInput {
+  /** Status controlling the glyph and color. */
   tone: Tone;
+  /** Name shown in the first column. */
   name: string;
+  /** Message shown after the name. */
   message: string;
+  /** Available width in terminal columns. */
   width?: number;
+  /** Width of the name column. */
   nameWidth?: number;
+  /** Terminal glyphs to use. */
   symbols?: SymbolSet;
 }
 
@@ -85,10 +97,15 @@ export const formatRow = ({
 export const formatNote = (text: string, width = terminalColumns()) => truncate(`    ${dim(text)}`, width);
 
 export interface Step {
+  /** Print or buffer a row under the step. */
   row: (text: string) => void;
+  /** Finish the step successfully. */
   done: (detail?: string) => void;
+  /** Finish the step with a warning. */
   warn: (detail?: string) => void;
+  /** Finish the step with an error. */
   fail: (detail?: string) => void;
+  /** Finish the step as skipped. */
   skip: (detail?: string) => void;
 }
 
@@ -158,9 +175,13 @@ export const startStep = (label: string): Step => {
 };
 
 export interface CardInput {
+  /** Heading displayed above the statistics. */
   title: string;
+  /** Label and value pairs to display. */
   stats: [string, string][];
+  /** Optional next action. */
   next?: string;
+  /** Optional footer displayed in boxed output. */
   footer?: string;
 }
 
@@ -168,7 +189,15 @@ export const NEXT_STEP_LABEL = "Next step:";
 
 export const renderCard = (
   { title, stats, next, footer }: CardInput,
-  { width = terminalColumns(), boxed = decorated }: { width?: number; boxed?: boolean } = {},
+  {
+    width = terminalColumns(),
+    boxed = decorated,
+  }: {
+    /** Available width in terminal columns. */
+    width?: number;
+    /** Whether to draw a border. */
+    boxed?: boolean;
+  } = {},
 ) => {
   const labelWidth = Math.max(0, ...stats.map(([label]) => visibleWidth(label)));
   if (!boxed)
@@ -186,9 +215,13 @@ export const renderCard = (
 export const printCard = (input: CardInput) => console.log(["", ...renderCard(input)].join("\n"));
 
 export interface ErrorView {
+  /** Error message shown to the user. */
   what: string;
+  /** Explanation of the error. */
   why: string;
+  /** Suggested recovery action. */
   fix: string;
+  /** Optional diagnostic details. */
   details?: string;
 }
 
@@ -201,13 +234,21 @@ export const describeError = (
   return {
     what: error.message,
     why: hint.why,
-    fix: error.code === "INVALID_INPUT" && command ? `runelay ${command} --help` : hint.fix,
+    fix: error.code === "INVALID_INPUT" && command ? `toolway ${command} --help` : hint.fix,
   };
 };
 
 export const renderErrorBox = (
   { what, why, fix, details }: ErrorView,
-  { width = terminalColumns(), boxed = decorated }: { width?: number; boxed?: boolean } = {},
+  {
+    width = terminalColumns(),
+    boxed = decorated,
+  }: {
+    /** Available width in terminal columns. */
+    width?: number;
+    /** Whether to draw a border. */
+    boxed?: boolean;
+  } = {},
 ) => {
   const extra = details ? details.split("\n") : [];
   if (!boxed) return [`error: ${what}`, `why: ${why}`, `fix: ${fix}`, ...extra];

@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import type { MeView, OrganizationView } from "@runelay/shared";
+import type { CliAuthPollView, CliAuthStartView, MeView, OrganizationView } from "@toolway/shared";
 import { db } from "@/db/connection";
 import { auth } from "@/modules/auth/lib/better-auth";
 import {
@@ -7,7 +7,7 @@ import {
   describeMe,
   switchOrganization,
 } from "@/modules/organizations/services/organization.service";
-import { body, call, signUp, type TestAccount } from "../../../../test/helpers";
+import { body, call, createApiKey, signUp, type TestAccount } from "../../../../test/helpers";
 
 let account: TestAccount;
 
@@ -250,4 +250,65 @@ test("refuses to delete when another member has no other organization", async ()
   const response = await call(`/v1/organizations/${team.id}`, { method: "DELETE", cookie: owner.cookie });
   expect(response.status).toBe(409);
   expect((await body(response)).error?.code).toBe("MEMBERS_WITHOUT_ORGANIZATION");
+});
+
+const issueUserKey = async (owner: TestAccount) => {
+  const ip = `10.42.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const started = await call("/v1/cli/auth", {
+    method: "POST",
+    json: { device: "orgs" },
+    headers: { "x-forwarded-for": ip },
+  });
+  const { code, pollToken } = (await body<CliAuthStartView>(started)).data;
+  await call("/v1/cli/auth/approve", { method: "POST", cookie: owner.cookie, json: { code } });
+  return (await body<CliAuthPollView>(await call(`/v1/cli/auth/${pollToken}`))).data.apiKey as string;
+};
+
+test("a user key lists, creates, renames, and removes organizations", async () => {
+  const owner = await signUp("Chave");
+  const key = await issueUserKey(owner);
+  const listed = await call("/v1/organizations", { bearer: key });
+  expect(listed.status).toBe(200);
+  expect((await body<OrganizationView[]>(listed)).data.map((organization) => organization.id)).toContain(
+    owner.organizationId,
+  );
+  const slug = uniqueSlug("key");
+  const created = await call("/v1/organizations", { method: "POST", bearer: key, json: { name: "Por chave", slug } });
+  expect(created.status).toBe(201);
+  const team = (await body<OrganizationView>(created)).data;
+  expect(team).toMatchObject({ name: "Por chave", slug, role: "owner" });
+  const renamed = await call(`/v1/organizations/${team.id}`, { method: "PATCH", bearer: key, json: { name: "Novo" } });
+  expect(renamed.status).toBe(200);
+  expect((await body<OrganizationView>(renamed)).data.name).toBe("Novo");
+  const removed = await call(`/v1/organizations/${team.id}`, { method: "DELETE", bearer: key });
+  expect(removed.status).toBe(200);
+  const after = await body<OrganizationView[]>(await call("/v1/organizations", { bearer: key }));
+  expect(after.data.map((organization) => organization.id)).not.toContain(team.id);
+});
+
+test("a user key cannot switch the active organization", async () => {
+  const owner = await signUp("Chave ativa");
+  const key = await issueUserKey(owner);
+  const response = await call("/v1/organizations/active", {
+    method: "POST",
+    bearer: key,
+    json: { organizationId: owner.organizationId },
+  });
+  expect(response.status).toBe(401);
+  expect((await body(response)).error?.code).toBe("SESSION_REQUIRED");
+});
+
+test("an agent key gets SESSION_REQUIRED on organization routes", async () => {
+  const owner = await signUp("Agente");
+  const { key } = await createApiKey(owner);
+  const requests = [
+    call("/v1/organizations", { bearer: key }),
+    call("/v1/organizations", { method: "POST", bearer: key, json: { name: "X", slug: uniqueSlug("agent") } }),
+    call("/v1/organizations/active", { method: "POST", bearer: key, json: { organizationId: owner.organizationId } }),
+    call(`/v1/organizations/${owner.organizationId}`, { method: "PATCH", bearer: key, json: { name: "X" } }),
+    call(`/v1/organizations/${owner.organizationId}`, { method: "DELETE", bearer: key }),
+  ];
+  for (const response of await Promise.all(requests)) {
+    expect((await body(response)).error?.code).toBe("SESSION_REQUIRED");
+  }
 });

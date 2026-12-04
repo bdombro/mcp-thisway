@@ -1,13 +1,15 @@
-import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
-import { ok } from "@runelay/shared";
+import { afterAll, beforeAll, expect, setSystemTime, spyOn, test } from "bun:test";
+import { fail, ok } from "@toolway/shared";
 import * as openapiClient from "@/modules/connectors/clients/openapi.client";
 import {
   connectSource,
   disconnectSource,
   findTool,
   listLiveTools,
+  listSourceTools,
 } from "@/modules/connectors/services/connection.service";
-import { updateEnabled, upsertSource } from "@/modules/sources/repositories/source.repository";
+import { SOURCE_RETRY_COOLDOWN_MS } from "@/modules/gateway/constants/gateway.constants";
+import { findSource, updateEnabled, upsertSource } from "@/modules/sources/repositories/source.repository";
 import { signUp, type TestAccount } from "../../../../../test/helpers";
 import { closedUrl, type FakeMcpServer, INLINE_SPEC, startFakeMcp, withEnv } from "../../../../../test/sources-helpers";
 
@@ -19,7 +21,7 @@ let restore: () => void;
 const key = (name: string) => ({ organizationId: account.organizationId, name });
 
 beforeAll(async () => {
-  restore = withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true);
+  restore = withEnv("TOOLWAY_ALLOW_PRIVATE_URLS", true);
   account = await signUp("Connections");
   server = startFakeMcp();
   locked = startFakeMcp({ requireToken: true });
@@ -62,13 +64,43 @@ test("connects on demand when the tool source is not live", async () => {
 });
 
 test("rejects names without a source prefix", async () => {
-  expect((await findTool(account.organizationId, "echo")).error?.code).toBe("TOOL_NOT_FOUND");
+  const missingPrefix = await findTool(account.organizationId, "echo");
+  expect(missingPrefix.error).toMatchObject({ code: "TOOL_NOT_FOUND", message: 'Use the full source.tool name (got "echo").' });
   expect((await findTool(account.organizationId, ".echo")).error?.code).toBe("TOOL_NOT_FOUND");
 });
 
 test("reports unknown tools on a live source", async () => {
   const result = await findTool(account.organizationId, "remote.missing");
-  expect(result.error?.message).toContain("remote.missing");
+  expect(result.error).toMatchObject({
+    code: "TOOL_NOT_FOUND",
+    message: 'Tool "remote.missing" not found. Use search_tools.',
+  });
+});
+
+test("lists connector details after opening a fresh connection to a saved source", async () => {
+  upsertSource(account.organizationId, {
+    name: "fresh",
+    config: { kind: "mcp", url: server.mcpUrl, headers: {} },
+  });
+  try {
+    const result = await listSourceTools(key("fresh"));
+    expect(result.data).toMatchObject({
+      meta: { transport: "streamable-http" },
+      tools: [{ fullName: "fresh.echo" }],
+    });
+  } finally {
+    await disconnectSource(key("fresh"));
+    updateEnabled(key("fresh"), false);
+  }
+});
+
+test("lists no tools when opening a saved source fails", async () => {
+  upsertSource(account.organizationId, {
+    name: "unreachable",
+    config: { kind: "mcp", url: closedUrl(), headers: {} },
+  });
+  const result = await listSourceTools(key("unreachable"));
+  expect(result.data).toEqual({ meta: null, instructions: null, tools: [] });
 });
 
 test("fails when the source cannot connect", async () => {
@@ -85,5 +117,64 @@ test("ignores errors while closing a connection", async () => {
     await disconnectSource(key("api"));
   } finally {
     spy.mockRestore();
+  }
+});
+
+test("skips errored sources during the retry cooldown and retries them after it", async () => {
+  upsertSource(account.organizationId, {
+    name: "flaky",
+    config: { kind: "openapi", spec: INLINE_SPEC, baseUrl: null, headers: {}, query: {} },
+  });
+  let healthy = false;
+  let flakyConnects = 0;
+  const spy = spyOn(openapiClient, "connectOpenApi").mockImplementation(async (source) => {
+    if (source.name !== "flaky") return ok({ tools: [], close: async () => {} });
+    flakyConnects++;
+    if (!healthy) return fail("CONNECTION_FAILED", "upstream down");
+    const call = async () => ok("pong");
+    return ok({ tools: [{ name: "ping", source: "flaky", description: "", inputSchema: {}, call }], close: async () => {} });
+  });
+  try {
+    expect((await connectSource(key("flaky"))).error?.code).toBe("CONNECTION_FAILED");
+    expect(findSource(key("flaky")).data?.status).toBe("error");
+    expect(flakyConnects).toBe(1);
+
+    healthy = true;
+    const cooling = await listLiveTools(account.organizationId);
+    expect(flakyConnects).toBe(1);
+    expect(cooling.data?.some((tool) => tool.source === "flaky")).toBe(false);
+
+    setSystemTime(new Date(Date.now() + SOURCE_RETRY_COOLDOWN_MS + 1_000));
+    const retried = await listLiveTools(account.organizationId);
+    expect(flakyConnects).toBe(2);
+    expect(retried.data?.some((tool) => tool.source === "flaky" && tool.name === "ping")).toBe(true);
+    expect(findSource(key("flaky")).data?.status).toBe("ok");
+  } finally {
+    setSystemTime();
+    spy.mockRestore();
+    await disconnectSource(key("flaky"));
+    updateEnabled(key("flaky"), false);
+  }
+});
+
+test("connects explicitly even while an errored source is cooling down", async () => {
+  upsertSource(account.organizationId, {
+    name: "retry-now",
+    config: { kind: "openapi", spec: INLINE_SPEC, baseUrl: null, headers: {}, query: {} },
+  });
+  let healthy = false;
+  const spy = spyOn(openapiClient, "connectOpenApi").mockImplementation(async () =>
+    healthy ? ok({ tools: [], close: async () => {} }) : fail("CONNECTION_FAILED", "upstream down"),
+  );
+  try {
+    await connectSource(key("retry-now"));
+    expect(findSource(key("retry-now")).data?.status).toBe("error");
+    healthy = true;
+    expect((await connectSource(key("retry-now"))).error).toBeNull();
+    expect(findSource(key("retry-now")).data?.status).toBe("ok");
+  } finally {
+    spy.mockRestore();
+    await disconnectSource(key("retry-now"));
+    updateEnabled(key("retry-now"), false);
   }
 });

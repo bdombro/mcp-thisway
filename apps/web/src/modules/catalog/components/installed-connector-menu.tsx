@@ -6,8 +6,8 @@ import {
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { CatalogConnectorView } from "@runelay/shared";
 import { useNavigate } from "@tanstack/react-router";
+import type { CatalogConnectorView } from "@toolway/shared";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/action/button";
 import { ConfirmPopover } from "@/components/ui/overlay/confirm-popover";

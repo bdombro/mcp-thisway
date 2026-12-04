@@ -5,7 +5,7 @@ import { body, call } from "../../test/helpers";
 test("static files are served from the web dist", async () => {
   const response = await call("/index.html");
   expect(response.status).toBe(200);
-  expect(await response.text()).toContain("<title>runelay</title>");
+  expect(await response.text()).toContain("<title>toolway</title>");
 });
 
 test("non GET requests outside the api return NOT_FOUND", async () => {

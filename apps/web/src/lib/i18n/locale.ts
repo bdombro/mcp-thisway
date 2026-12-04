@@ -6,7 +6,7 @@ export type Locale = "pt-BR" | "en";
 
 export const LOCALES: Locale[] = ["pt-BR", "en"];
 
-const STORAGE_KEY = "runelay-locale";
+const STORAGE_KEY = "toolway-locale";
 const listeners = new Set<() => void>();
 
 const detectLocale = (): Locale => (navigator.language.toLowerCase().startsWith("pt") ? "pt-BR" : "en");

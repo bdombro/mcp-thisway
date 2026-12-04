@@ -1,6 +1,7 @@
-import type { SourceConfig, SourceView } from "@runelay/shared";
+import type { SourceConfig, SourceView } from "@toolway/shared";
 
-const HIDDEN = "••••••";
+/** Redaction placeholder for hidden credential values. */
+export const HIDDEN = "••••••";
 
 const hide = (map: Record<string, string>) => Object.fromEntries(Object.keys(map).map((key) => [key, HIDDEN]));
 

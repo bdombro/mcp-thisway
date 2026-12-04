@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
-import type { OAuthStartView, SourceView } from "@runelay/shared";
+import type { OAuthStartView, SourceView } from "@toolway/shared";
 import { GOOGLE_SERVICE_SCOPES, GOOGLE_SERVICES } from "@/modules/google/constants/google.constants";
 import { googleTransport } from "@/modules/google/utils/google-fetch";
 import { scopesFor } from "@/modules/google/utils/google-scopes";
-import { encodeBrokerState } from "@/modules/oauth/utils/oauth-broker";
 import { findSource, updateOAuth } from "@/modules/sources/repositories/source.repository";
 import { connectGateway, textOf } from "../../../../../test/gateway-helpers";
 import { type FakeGoogle, GOOGLE_ACCESS, GOOGLE_CODE, startFakeGoogle } from "../../../../../test/google-helpers";
@@ -57,7 +56,8 @@ test("login asks Google for the selected services and the callback connects", as
   expect(url.searchParams.get("prompt")).toBe("consent select_account");
   google.grantedScope = scopesFor(["gmail", "meet"]).join(" ");
   google.routes.set("GET openidconnect.googleapis.com/v1/userinfo", () => ({ body: { email: "ana@example.com" } }));
-  const response = await call(`/v1/oauth/callback?state=${encodeBrokerState("google")}&code=${GOOGLE_CODE}`, {
+  const state = url.searchParams.get("state");
+  const response = await call(`/v1/oauth/callback?state=${state}&code=${GOOGLE_CODE}`, {
     cookie: account.cookie,
   });
   expect(response.headers.get("location")).toBe("/connectors/google?oauth=done");
@@ -66,10 +66,10 @@ test("login asks Google for the selected services and the callback connects", as
     toolCount: 10,
     google: { email: "ana@example.com", grantedServices: ["gmail", "meet"] },
   });
-  const repeated = await call(`/v1/oauth/callback?state=${encodeBrokerState("google")}&code=used`, {
+  const repeated = await call(`/v1/oauth/callback?state=${state}&code=used`, {
     cookie: account.cookie,
   });
-  expect(repeated.headers.get("location")).toBe("/connectors/google?oauth=done");
+  expect(repeated.status).toBe(400);
 });
 
 test("adding services asks for an incremental login with only the new scopes", async () => {
@@ -80,7 +80,7 @@ test("adding services asks for an incremental login with only the new scopes", a
   });
   expect((await body<SourceView>(patched)).data).toMatchObject({
     status: "needs_auth",
-    error: "Conecte o Google para liberar: Formulários.",
+    error: "Connect Google to enable: Forms.",
   });
   const url = new URL((await start()) ?? "");
   expect(url.searchParams.get("scope")).toBe(GOOGLE_SERVICE_SCOPES.forms.join(" "));
@@ -88,7 +88,9 @@ test("adding services asks for an incremental login with only the new scopes", a
   expect(url.searchParams.get("include_granted_scopes")).toBe("true");
   google.grantedScope = GOOGLE_SERVICE_SCOPES.forms.join(" ");
   google.tokenReply = () => ({ body: { access_token: "after-forms", expires_in: 3600, scope: google.grantedScope } });
-  await call(`/v1/oauth/callback?state=${encodeBrokerState("google")}&code=${GOOGLE_CODE}`, { cookie: account.cookie });
+  await call(`/v1/oauth/callback?state=${url.searchParams.get("state")}&code=${GOOGLE_CODE}`, {
+    cookie: account.cookie,
+  });
   google.tokenReply = null;
   expect(findSource(key()).data?.oauth.tokens).toMatchObject({ access_token: "after-forms" });
   expect(findSource(key()).data?.oauth.tokens?.refresh_token).toBeTruthy();
@@ -102,12 +104,13 @@ test("a failed exchange redirects with the error", async () => {
     json: { config: { kind: "google", services: ["calendar"] } },
   });
   google.tokenReply = () => ({ status: 400, body: { error: "invalid_grant", error_description: "Code expired" } });
-  const response = await call(`/v1/oauth/callback?state=${encodeBrokerState("google")}&code=old`, {
+  const url = new URL((await start()) ?? "");
+  const response = await call(`/v1/oauth/callback?state=${url.searchParams.get("state")}&code=old`, {
     cookie: account.cookie,
   });
   google.tokenReply = null;
   expect(response.headers.get("location")).toBe(
-    "/connectors/google?oauth=done&oauth_error=O+Google+recusou+o+login%3A+Code+expired",
+    "/connectors/google?oauth=done&oauth_error=Google+rejected+the+sign-in%3A+Code+expired",
   );
 });
 

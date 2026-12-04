@@ -10,7 +10,7 @@ interface Note {
   slide?: number;
 }
 
-const STORAGE_KEY = "runelay-sound";
+const STORAGE_KEY = "toolway-sound";
 const VOLUME = 0.016;
 const listeners = new Set<() => void>();
 

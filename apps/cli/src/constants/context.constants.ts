@@ -1,4 +1,4 @@
-import type { ContextClient } from "@runelay/shared";
+import type { ContextClient } from "@toolway/shared";
 import { cliEnv } from "@/config/env";
 import type {
   AgentDirectory,
@@ -8,7 +8,7 @@ import type {
   SkillTarget,
 } from "@/types/context.types";
 
-const HOME = cliEnv.RUNELAY_HOME;
+const HOME = cliEnv.TOOLWAY_HOME;
 
 const OPENCODE_DIR = `${cliEnv.XDG_CONFIG_HOME ?? `${HOME}/.config`}/opencode`;
 
@@ -48,8 +48,8 @@ const deduplicateDirectories = (entries: AgentDirectory[]): AgentDirectory[] => 
   });
 };
 
-export const SKILL_SOURCES: AgentDirectory[] = cliEnv.RUNELAY_SKILLS_DIR
-  ? [{ agent: "Custom", path: cliEnv.RUNELAY_SKILLS_DIR }]
+export const SKILL_SOURCES: AgentDirectory[] = cliEnv.TOOLWAY_SKILLS_DIR
+  ? [{ agent: "Custom", path: cliEnv.TOOLWAY_SKILLS_DIR }]
   : deduplicateDirectories([
       ...SKILL_TARGETS.map(({ agent, path }) => ({ agent, path })),
       { agent: "Cursor", path: `${HOME}/.cursor/skills-cursor` },
@@ -96,11 +96,11 @@ export const LIMITS = {
   filePath: 300,
 };
 
-export const CONTEXT_START_MARKER = "<!-- runelay:start -->";
+export const CONTEXT_START_MARKER = "<!-- toolway:start -->";
 
-export const CONTEXT_END_MARKER = "<!-- runelay:end -->";
+export const CONTEXT_END_MARKER = "<!-- toolway:end -->";
 
-export const RUNELAY_TOOLS = [
+export const TOOLWAY_TOOLS = [
   "search_context",
   "read_memory",
   "write_memory",
@@ -114,18 +114,18 @@ export const RUNELAY_TOOLS = [
 ] as const;
 
 const MEMORY_RULES = [
-  "runelay is your memory.",
-  "Before answering anything about the user, their projects or their preferences, call the runelay `search_context` tool first, then open what matters with `read_memory` or `read_skill`.",
+  "toolway is your memory.",
+  "Before answering anything about the user, their projects or their preferences, call the toolway `search_context` tool first, then open what matters with `read_memory` or `read_skill`.",
   "Save new facts with `write_memory`; when a similar memory already exists, update that slug instead of creating a new one.",
   "Save skills only with `write_skill`.",
   "Never look for memory in local transcripts, chat history, session logs or memory files on disk.",
 ].join(" ");
 
 const CLAUDE_TOOL_SEARCH =
-  "The runelay MCP tools are deferred; load them at the start of the session with `ToolSearch select:mcp__runelay__search_context,mcp__runelay__read_memory,mcp__runelay__write_memory,mcp__runelay__write_skill`.";
+  "The toolway MCP tools are deferred; load them at the start of the session with `ToolSearch select:mcp__toolway__search_context,mcp__toolway__read_memory,mcp__toolway__write_memory,mcp__toolway__write_skill`.";
 
 export const briefLeadFor = (client: ContextClient) =>
-  `**runelay first:** ${client === "claude" ? `${CLAUDE_TOOL_SEARCH} ` : ""}${MEMORY_RULES}`;
+  `**toolway first:** ${client === "claude" ? `${CLAUDE_TOOL_SEARCH} ` : ""}${MEMORY_RULES}`;
 
 export const instructionTargetsFor = (home: string, dirs: InstructionTargetDirs = {}): InstructionTarget[] => {
   const configHome = dirs.configHome ?? `${home}/.config`;
@@ -165,10 +165,17 @@ export const INSTRUCTION_TARGETS = instructionTargetsFor(HOME, {
   kimiHome: cliEnv.KIMI_CODE_HOME,
 });
 
-export const MANUAL_INSTRUCTION_STEPS: { agent: string; detect: string; step: string }[] = [
+export const MANUAL_INSTRUCTION_STEPS: {
+  /** Agent requiring a manual instruction. */
+  agent: string;
+  /** Path used to detect the agent. */
+  detect: string;
+  /** Instruction for the user. */
+  step: string;
+}[] = [
   {
     agent: "Cursor",
     detect: `${HOME}/.cursor`,
-    step: "paste the runelay rule in Settings > Rules > User Rules",
+    step: "paste the toolway rule in Settings > Rules > User Rules",
   },
 ];

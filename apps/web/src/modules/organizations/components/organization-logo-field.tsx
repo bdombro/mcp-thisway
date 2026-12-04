@@ -1,6 +1,6 @@
 import { Camera01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { OrganizationView } from "@runelay/shared";
+import type { OrganizationView } from "@toolway/shared";
 import { type ChangeEvent, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/action/button";
 import { ConfirmPopover } from "@/components/ui/overlay/confirm-popover";

@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-archive-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "toolway-archive-"));
+process.env.TOOLWAY_HOME = home;
 
 const { archiveImportedMemories } = await import("../memory-archive.service");
 const { readMemories } = await import("../context-reader.service");
@@ -32,11 +32,11 @@ test("moves only fully imported flat memory dirs into a timestamped archive", ()
     sent: [...readMemories(imported), ...readMemories(codex), ...readMemories(nested)],
     directories: [imported, different, codex, nested, empty, join(home, "missing")],
     home,
-    archiveRoot: join(home, ".runelay", "archive"),
+    archiveRoot: join(home, ".local", "share", "toolway", "archive"),
     now: new Date("2026-11-16T10:00:00.000Z"),
   });
 
-  const archiveDir = join(home, ".runelay", "archive", "2026-11-16T10-00-00-000Z");
+  const archiveDir = join(home, ".local", "share", "toolway", "archive", "2026-11-16T10-00-00-000Z");
   expect(result.data).toEqual({ archiveDir, moved: [imported, codex], kept: [different, nested] });
   expect(existsSync(imported)).toBe(false);
   const archivedIndex = join(archiveDir, ".claude", "projects", "-Users-me-app", "memory", "MEMORY.md");
@@ -53,7 +53,7 @@ test("archives nothing when nothing was sent", () => {
     sent: [],
     directories: [directory],
     home,
-    archiveRoot: join(home, ".runelay", "archive"),
+    archiveRoot: join(home, ".local", "share", "toolway", "archive"),
     now: new Date(),
   });
   expect(result.data).toEqual({ archiveDir: null, moved: [], kept: [directory] });

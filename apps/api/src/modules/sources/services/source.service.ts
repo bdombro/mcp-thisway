@@ -1,5 +1,8 @@
+import { isDeepStrictEqual } from "node:util";
 import {
+  attemptSync,
   type CreateSourceInput,
+  effectiveCallbackPath,
   fail,
   type ImportedOAuthInput,
   type ImportSourceInput,
@@ -8,10 +11,13 @@ import {
   type OAuthClientInput,
   ok,
   type Result,
+  type SourceConfig,
   type SourceView,
+  sourceConfigSchema,
   type UpdateSourceInput,
-} from "@runelay/shared";
-import { parseClientConfig } from "@runelay/shared/importers";
+} from "@toolway/shared";
+import { parseClientConfig } from "@toolway/shared/importers";
+import { db } from "@/db/connection";
 import { connectSource, disconnectSource } from "@/modules/connectors/services/connection.service";
 import {
   deleteSource,
@@ -20,48 +26,149 @@ import {
   insertSource,
   renameSource,
   updateEnabled,
-  updateOAuth,
+  updateStatus,
   upsertSource,
-  upsertSources,
 } from "@/modules/sources/repositories/source.repository";
 import { checkSourcePolicy } from "@/modules/sources/services/source-policy.service";
-import type { OAuthState, SourceKey } from "@/modules/sources/types/source.types";
+import type { OAuthState, Source, SourceKey } from "@/modules/sources/types/source.types";
 import type { SourceActor } from "@/modules/sources/types/source-policy.types";
+import { HIDDEN } from "@/modules/sources/utils/redact-config";
+import { seal } from "@/shared/crypto";
 
 export { findSourceView, listSourceViews, summarizeSources } from "@/modules/sources/repositories/source.repository";
-
-const CLEARED_LOGIN: Partial<OAuthState> = { client: undefined, tokens: undefined, verifier: undefined };
 
 const OWN_CLIENT_KINDS = new Set(["mcp", "google"]);
 
 const GOOGLE_SECRET_REQUIRED = "O Google exige o client secret do seu cliente OAuth.";
+const SIGN_IN_AGAIN = "Sign in again to connect this source directly.";
 
-// Swapping the client invalidates the old tokens and, for Google, the scopes they carried.
-const clearedLogin = (kind: string): Partial<OAuthState> =>
-  kind === "google" ? { ...CLEARED_LOGIN, google: undefined } : CLEARED_LOGIN;
+/** Roll back storage writes even when a repository reports failure as a result. */
+const sourceTransaction = <T>(run: () => Result<T>): Result<T> => {
+  let failure: Result<T> | undefined;
+  const saved = attemptSync(
+    db.transaction(() => {
+      const result = run();
+      if (result.error) {
+        failure = result;
+        throw new Error(result.error.message);
+      }
+      return result;
+    }),
+    "STORAGE_FAILED",
+  );
+  return failure ?? (saved.error ? saved : saved.data);
+};
+
+/** Attempts belong to a source name and cannot survive its OAuth identity changing. */
+const deleteSourceAttempts = (key: SourceKey) =>
+  db.query("DELETE FROM oauth_attempts WHERE organization_id = ? AND source_name = ?").run(key.organizationId, key.name)
+    .changes;
+
+const sameOAuthProvider = (previous: SourceConfig, next: SourceConfig) =>
+  (previous.kind === "google" && next.kind === "google") ||
+  (previous.kind === "mcp" && next.kind === "mcp" && previous.url === next.url);
+
+const oauthConfigChanged = (previous: SourceConfig, next: SourceConfig): boolean => {
+  if (previous.kind === "mcp" && next.kind === "mcp") {
+    return (
+      previous.url !== next.url ||
+      effectiveCallbackPath(previous.callbackPath) !== effectiveCallbackPath(next.callbackPath) ||
+      !isDeepStrictEqual(previous.headers, next.headers)
+    );
+  }
+  if (previous.kind === "google" && next.kind === "google") {
+    return effectiveCallbackPath(previous.callbackPath) !== effectiveCallbackPath(next.callbackPath);
+  }
+  return previous.kind !== next.kind && (OWN_CLIENT_KINDS.has(previous.kind) || OWN_CLIENT_KINDS.has(next.kind));
+};
+
+/** Replace stale OAuth state atomically with the config and attempt changes; retain only usable credentials. */
+const saveSourceConfig = (
+  key: SourceKey,
+  current: Source | undefined,
+  config: SourceConfig,
+  clientSetting?: OAuthClientInput | null,
+  importedOAuth?: ImportedOAuthInput,
+): Result<boolean> => {
+  const storedClient = current?.oauth.customClient;
+  const reusableClient = current && sameOAuthProvider(current.config, config) ? storedClient : undefined;
+  const customClient =
+    clientSetting !== undefined && OWN_CLIENT_KINDS.has(config.kind)
+      ? keepStoredSecret(clientSetting, reusableClient)
+      : reusableClient;
+  if (config.kind === "google" && customClient && !customClient.clientSecret) {
+    return fail("INVALID_INPUT", GOOGLE_SECRET_REQUIRED);
+  }
+  const saved = upsertSource(key.organizationId, { name: key.name, config });
+  if (saved.error) return saved;
+  if (
+    !importedOAuth &&
+    isDeepStrictEqual(storedClient, customClient) &&
+    !(current && oauthConfigChanged(current.config, config))
+  ) {
+    return ok(false);
+  }
+
+  const deletedAttempts = deleteSourceAttempts(key);
+  const oauth: OAuthState = importedOAuth ? oauthStateFromImport(importedOAuth) : {};
+  if (customClient) oauth.customClient = customClient;
+  db.query("UPDATE sources SET oauth = ? WHERE organization_id = ? AND name = ?").run(
+    seal(oauth),
+    key.organizationId,
+    key.name,
+  );
+
+  const callbackChanged =
+    current?.config.kind === "mcp" &&
+    config.kind === "mcp" &&
+    effectiveCallbackPath(current.config.callbackPath) !== effectiveCallbackPath(config.callbackPath);
+  const hadOAuth =
+    deletedAttempts > 0 ||
+    current?.status === "needs_auth" ||
+    Boolean(current?.oauth.client || current?.oauth.tokens || storedClient) ||
+    callbackChanged;
+  const needsAuth =
+    !importedOAuth &&
+    (config.kind === "google" ||
+      (config.kind === "mcp" &&
+        (Boolean(customClient) ||
+          (hadOAuth && !Object.keys(config.headers).some((name) => name.toLowerCase() === "authorization")))));
+  if (needsAuth) {
+    const stored = updateStatus(key, { status: "needs_auth", error: SIGN_IN_AGAIN, toolCount: 0 });
+    if (stored.error) return stored;
+  }
+  return ok(needsAuth);
+};
 
 export const createSource = async (
   organizationId: string,
   input: CreateSourceInput,
   actor: SourceActor,
-  { oauth, createOnly }: { oauth?: Partial<OAuthState>; createOnly?: boolean } = {},
+  {
+    createOnly,
+  }: {
+    /** Refuse to overwrite an existing source. */
+    createOnly?: boolean;
+  } = {},
 ): Promise<Result<SourceView>> => {
   const allowed = await checkSourcePolicy(input.config, actor);
   if (allowed.error) return allowed;
-  if (input.config.kind === "google" && input.oauthClient && !input.oauthClient.clientSecret) {
-    return fail("INVALID_INPUT", GOOGLE_SECRET_REQUIRED);
-  }
-  const saved = createOnly ? insertSource(organizationId, input) : upsertSource(organizationId, input);
+  const key = { organizationId, name: input.name };
+  const saved = sourceTransaction(() => {
+    if (createOnly) {
+      const inserted = insertSource(organizationId, input);
+      if (inserted.error) return inserted;
+      if (!input.oauthClient) return ok(false);
+      return saveSourceConfig(key, undefined, input.config, input.oauthClient);
+    }
+    const current = findSource(key);
+    if (current.error && current.error.code !== "SOURCE_NOT_FOUND") return current;
+    return saveSourceConfig(key, current.data ?? undefined, input.config, input.oauthClient);
+  });
   if (saved.error) return saved;
-  if (oauth) updateOAuth({ organizationId, name: input.name }, oauth);
-  if (input.oauthClient && OWN_CLIENT_KINDS.has(input.config.kind)) {
-    updateOAuth(
-      { organizationId, name: input.name },
-      { ...clearedLogin(input.config.kind), customClient: input.oauthClient },
-    );
-  }
-  await connectSource({ organizationId, name: input.name });
-  return findSourceView({ organizationId, name: input.name });
+  if (saved.data) await disconnectSource(key);
+  else await connectSource(key);
+  return findSourceView(key);
 };
 
 export const addSourceAccount = async (
@@ -82,10 +189,8 @@ export const addSourceAccount = async (
 
   const source = findSource(key);
   if (source.error) return source;
-  const { broker, customClient } = source.data.oauth;
-  return createSource(key.organizationId, { name, config, oauthClient: customClient }, actor, {
+  return createSource(key.organizationId, { name, config, oauthClient: source.data.oauth.customClient }, actor, {
     createOnly: true,
-    oauth: { broker },
   });
 };
 
@@ -97,55 +202,79 @@ const keepStoredSecret = (next: OAuthClientInput | null, stored: OAuthClientInpu
     : next;
 };
 
+const SECRET_RECORDS = ["headers", "query", "env"] as const;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Merge a partial config onto the stored one; HIDDEN entries in secret records keep their stored values. */
+const mergeSourceConfig = (current: SourceConfig, patch: Record<string, unknown>): Result<SourceConfig> => {
+  // A kind change starts from scratch so fields of the old kind don't leak into the new one.
+  const base: Record<string, unknown> = patch.kind === undefined || patch.kind === current.kind ? { ...current } : {};
+  const merged: Record<string, unknown> = { ...base, ...patch };
+  for (const field of SECRET_RECORDS) {
+    const next = patch[field];
+    if (!isRecord(next)) continue;
+    const stored = isRecord(base[field]) ? base[field] : {};
+    merged[field] = Object.fromEntries(
+      Object.entries(next).flatMap(([name, value]) => {
+        if (value !== HIDDEN) return [[name, value]];
+        return name in stored ? [[name, stored[name]]] : [];
+      }),
+    );
+  }
+  const parsed = sourceConfigSchema.safeParse(merged);
+  if (!parsed.success) return fail("INVALID_INPUT", parsed.error.issues[0]?.message, parsed.error.issues);
+  return ok(parsed.data);
+};
+
 export const updateSource = async (
   key: SourceKey,
   input: UpdateSourceInput,
   actor: SourceActor,
 ): Promise<Result<SourceView>> => {
-  const current = findSource(key);
-  if (current.error) return current;
+  let config: SourceConfig | undefined;
   if (input.config) {
-    const allowed = await checkSourcePolicy(input.config, actor);
+    const current = findSource(key);
+    if (current.error) return current;
+    const merged = mergeSourceConfig(current.data.config, input.config);
+    if (merged.error) return merged;
+    const allowed = await checkSourcePolicy(merged.data, actor);
     if (allowed.error) return allowed;
+    config = merged.data;
   }
-  const kind = (input.config ?? current.data.config).kind;
-  const ownClient = input.oauthClient !== undefined && OWN_CLIENT_KINDS.has(kind);
-  const customClient = ownClient
-    ? keepStoredSecret(input.oauthClient ?? null, current.data.oauth.customClient)
-    : undefined;
-  if (kind === "google" && customClient && !customClient.clientSecret) {
-    return fail("INVALID_INPUT", GOOGLE_SECRET_REQUIRED);
-  }
-  const renamed = await renameTo(key, input.name);
-  if (renamed.error) return renamed;
-  const target = renamed.data;
-  if (input.config) {
-    const saved = upsertSource(target.organizationId, { name: target.name, config: input.config });
-    if (saved.error) return saved;
-  }
-  if (ownClient) {
-    const stored = updateOAuth(target, { ...clearedLogin(kind), customClient });
-    if (stored.error) return stored;
-  }
-  if (input.enabled !== undefined) {
-    const toggled = updateEnabled(target, input.enabled);
-    if (toggled.error) return toggled;
-  }
-  const renameOnly = input.config === undefined && input.enabled === undefined && input.oauthClient === undefined;
-  if (input.enabled === false) await disconnectSource(target);
-  else if (!renameOnly || current.data.enabled) await connectSource(target);
+  const target = { organizationId: key.organizationId, name: input.name ?? key.name };
+  const renamed = target.name !== key.name;
+  const saved = sourceTransaction(() => {
+    const current = findSource(key);
+    if (current.error) return current;
+    if (renamed) {
+      const taken = findSource(target);
+      if (!taken.error) return fail("ALREADY_EXISTS", `A connection named "${target.name}" already exists.`);
+      if (taken.error.code !== "SOURCE_NOT_FOUND") return taken;
+      const stored = renameSource(key, target.name);
+      if (stored.error) return stored;
+      deleteSourceAttempts(key);
+    }
+    const configChanged = config !== undefined || input.oauthClient !== undefined;
+    const auth = configChanged
+      ? saveSourceConfig(target, current.data, config ?? current.data.config, input.oauthClient)
+      : ok(false);
+    if (auth.error) return auth;
+    if (input.enabled !== undefined) {
+      const toggled = updateEnabled(target, input.enabled);
+      if (toggled.error) return toggled;
+    }
+    return ok({
+      enabled: input.enabled ?? current.data.enabled,
+      needsAuth: auth.data,
+    });
+  });
+  if (saved.error) return saved;
+  if (renamed) await disconnectSource(key);
+  if (saved.data.enabled && !saved.data.needsAuth) await connectSource(target);
+  else await disconnectSource(target);
   return findSourceView(target);
-};
-
-const renameTo = async (key: SourceKey, name: string | undefined): Promise<Result<SourceKey>> => {
-  if (name === undefined || name === key.name) return ok(key);
-  const target = { organizationId: key.organizationId, name };
-  const taken = findSource(target);
-  if (!taken.error) return fail("ALREADY_EXISTS", `Já existe uma conexão chamada "${name}".`);
-  if (taken.error.code !== "SOURCE_NOT_FOUND") return taken;
-  await disconnectSource(key);
-  const renamed = renameSource(key, name);
-  return renamed.error ? renamed : ok(target);
 };
 
 export const testSource = async (key: SourceKey): Promise<Result<SourceView>> => {
@@ -154,10 +283,15 @@ export const testSource = async (key: SourceKey): Promise<Result<SourceView>> =>
 };
 
 export const removeSource = async (key: SourceKey): Promise<Result<null>> => {
-  const current = findSource(key);
-  if (current.error) return current;
+  const removed = sourceTransaction(() => {
+    const current = findSource(key);
+    if (current.error) return current;
+    deleteSourceAttempts(key);
+    return deleteSource(key);
+  });
+  if (removed.error) return removed;
   await disconnectSource(key);
-  return deleteSource(key);
+  return removed;
 };
 
 const oauthStateFromImport = (oauth: ImportedOAuthInput, now = Date.now()): OAuthState => {
@@ -171,19 +305,8 @@ const oauthStateFromImport = (oauth: ImportedOAuthInput, now = Date.now()): OAut
       ...(oauth.scope ? { scope: oauth.scope } : {}),
       ...(expiresIn !== undefined && expiresIn > 0 ? { expires_in: expiresIn } : {}),
     },
-    verifier: undefined,
     imported: true,
   };
-};
-
-const importOne = async (organizationId: string, source: ImportSourceInput) => {
-  const key = { organizationId, name: source.name };
-  if (source.oauth && source.config.kind === "mcp") {
-    const stored = updateOAuth(key, oauthStateFromImport(source.oauth));
-    if (stored.error) return false;
-  }
-  const connected = await connectSource(key);
-  return !connected.error;
 };
 
 export const importSources = async (
@@ -206,12 +329,35 @@ export const importSources = async (
     const reason = checks[index]?.error?.message;
     return reason ? [{ name: source.name, reason }] : [];
   });
-  const saved = upsertSources(
-    organizationId,
-    allowed.map(({ name, config }) => ({ name, config })),
-  );
+  const saved = sourceTransaction(() => {
+    const signIn = new Set<string>();
+    for (const { name, config, oauth } of allowed) {
+      const key = { organizationId, name };
+      const current = findSource(key);
+      if (current.error && current.error.code !== "SOURCE_NOT_FOUND") return current;
+      const stored = saveSourceConfig(
+        key,
+        current.data ?? undefined,
+        config,
+        undefined,
+        config.kind === "mcp" ? oauth : undefined,
+      );
+      if (stored.error) return stored;
+      if (stored.data) signIn.add(name);
+    }
+    return ok(signIn);
+  });
   if (saved.error) return saved;
-  const results = await Promise.all(allowed.map((source) => importOne(organizationId, source)));
+  const results = await Promise.all(
+    allowed.map(async ({ name }) => {
+      const key = { organizationId, name };
+      if (saved.data.has(name)) {
+        await disconnectSource(key);
+        return false;
+      }
+      return !(await connectSource(key)).error;
+    }),
+  );
   return ok({
     imported: permitted.map((source) => source.name),
     connected: [...alreadyConnected, ...allowed.filter((_, index) => results[index]).map((source) => source.name)],

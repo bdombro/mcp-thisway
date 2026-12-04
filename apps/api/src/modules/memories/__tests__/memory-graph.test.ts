@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
-import type { MemoryGraphView } from "@runelay/shared";
+import type { MemoryGraphView } from "@toolway/shared";
 import { db } from "@/db/connection";
 import { describeGraph } from "@/modules/memories/repositories/memory.repository";
 import { body, call, createApiKey, resetDatabase, signUp, type TestAccount } from "../../../../test/helpers";

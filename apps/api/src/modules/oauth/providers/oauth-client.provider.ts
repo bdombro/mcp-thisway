@@ -1,44 +1,23 @@
+import { randomUUID } from "node:crypto";
 import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
+import { callbackUrl } from "@toolway/shared";
 import { env } from "@/config/env";
 import {
   AUTHORIZATION_HOSTS_WITHOUT_RESOURCE,
   AUTHORIZATION_PARAMS_BY_HOST,
-  OAUTH_CALLBACK_PATH,
   OAUTH_CLIENT_NAME,
   TOKEN_URLS_WITHOUT_RESOURCE,
 } from "@/modules/oauth/constants/oauth.constants";
-import {
-  brokerAuthorizationUrl,
-  brokerCallbackUrl,
-  brokerFetch,
-  clientMetadataUrl,
-  encodeBrokerState,
-  relayCallbackUrl,
-} from "@/modules/oauth/utils/oauth-broker";
+import { createOAuthAttempt, type OAuthAttempt } from "@/modules/oauth/repositories/oauth-attempt.repository";
 import { findSource, markConnected, updateOAuth } from "@/modules/sources/repositories/source.repository";
 import type { OAuthState, SourceKey } from "@/modules/sources/types/source.types";
+import { seal, unseal } from "@/shared/crypto";
 
-const redirectUrl = `${env.PUBLIC_URL}${OAUTH_CALLBACK_PATH}`;
-
-const CLEARED_BY_SCOPE: Record<"all" | "client" | "tokens" | "verifier" | "discovery", Partial<OAuthState>> = {
-  all: { client: undefined, tokens: undefined, verifier: undefined },
+const CLEARED_BY_SCOPE = {
+  all: { client: undefined, tokens: undefined },
   client: { client: undefined },
   tokens: { tokens: undefined },
-  verifier: { verifier: undefined },
-  discovery: {},
-};
-
-const isRelayClient = ({ client }: OAuthState = {}) =>
-  Boolean(
-    client &&
-      (client.client_id === clientMetadataUrl() ||
-        ("redirect_uris" in client && client.redirect_uris.includes(relayCallbackUrl()))),
-  );
-
-const httpsClientMetadataUrl = () => {
-  const url = clientMetadataUrl();
-  return url.startsWith("https://") ? url : undefined;
-};
+} satisfies Record<"all" | "client" | "tokens", Partial<OAuthState>>;
 
 const customClientInformation = (oauth: OAuthState | undefined) =>
   oauth?.customClient && {
@@ -63,52 +42,81 @@ const withoutResource = (init?: RequestInit): RequestInit | undefined => {
   return { ...init, body };
 };
 
-export const createOAuthFetch = (key: SourceKey): ReturnType<typeof brokerFetch> => {
-  const send = brokerFetch(findSource(key).data?.oauth.broker);
-  return (input, init) =>
-    send(input, TOKEN_URLS_WITHOUT_RESOURCE.has(new URL(input).href) ? withoutResource(init) : init);
-};
+/** Sends OAuth requests directly, with token endpoint-specific parameter handling. */
+export const createOAuthFetch =
+  (_key: SourceKey): ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) =>
+  (input, init) => {
+    const url = input instanceof Request ? input.url : new URL(input).href;
+    return fetch(input, TOKEN_URLS_WITHOUT_RESOURCE.has(url) ? withoutResource(init) : init);
+  };
 
+/** Starts direct authorization or exchanges a code using a validated persisted attempt. */
 export const createOAuthProvider = (
   key: SourceKey,
   onRedirect?: (url: URL) => void,
-  { relay = false } = {},
+  attempt?: OAuthAttempt,
 ): OAuthClientProvider => {
-  const oauth = () => findSource(key).data?.oauth;
+  const source = () => findSource(key).data;
+  const oauth = () => source()?.oauth;
   const save = (patch: Partial<OAuthState>) => {
-    updateOAuth(key, patch);
+    const result = updateOAuth(key, patch);
+    if (result.error) throw new Error(result.error.message);
   };
-  const broker = oauth()?.broker;
-  const relayed = !broker && !oauth()?.customClient && (relay || isRelayClient(oauth()));
-  const callbackUrl = broker ? brokerCallbackUrl(broker.provider) : relayed ? relayCallbackUrl() : redirectUrl;
+  const config = source()?.config;
+  const redirectUri =
+    attempt?.redirectUri ?? callbackUrl(env.TOOLWAY_URL, config?.kind === "mcp" ? config.callbackPath : undefined);
+  const state = attempt?.id ?? randomUUID();
+  let savedAttempt = false;
+
   return {
-    redirectUrl: callbackUrl,
-    clientMetadataUrl: relayed ? httpsClientMetadataUrl() : undefined,
+    redirectUrl: redirectUri,
     clientMetadata: {
       client_name: OAUTH_CLIENT_NAME,
-      redirect_uris: [callbackUrl],
+      redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
     },
-    state: () => (broker || relayed ? encodeBrokerState(key.name) : key.name),
-    clientInformation: () =>
-      broker ? { client_id: broker.clientId } : (customClientInformation(oauth()) ?? oauth()?.client),
+    state: () => state,
+    clientInformation: () => {
+      const current = oauth();
+      return customClientInformation(current) ?? current?.client;
+    },
     saveClientInformation: (client) => {
-      if (!broker && !oauth()?.customClient) save({ client });
+      if (!oauth()?.customClient) save({ client });
     },
     tokens: () => oauth()?.tokens,
     saveTokens: (tokens) => {
       const previous = oauth()?.tokens?.refresh_token;
       save({ tokens: tokens.refresh_token || !previous ? tokens : { ...tokens, refresh_token: previous } });
-      markConnected(key);
+      // The callback connects the source only after it consumes the attempt.
+      if (!attempt) markConnected(key);
     },
-    redirectToAuthorization: (url) =>
-      onRedirect?.(
-        broker ? brokerAuthorizationUrl(url, broker) : withProviderParams(url, oauth()?.customClient?.scopes),
-      ),
-    saveCodeVerifier: (verifier) => save({ verifier }),
-    codeVerifier: () => oauth()?.verifier ?? "",
-    invalidateCredentials: (scope) => save(CLEARED_BY_SCOPE[scope]),
+    redirectToAuthorization: (url) => {
+      if (!savedAttempt) throw new Error("OAuth attempt must be saved before redirecting");
+      onRedirect?.(withProviderParams(url, oauth()?.customClient?.scopes));
+    },
+    saveCodeVerifier: (verifier) => {
+      if (attempt) throw new Error("Cannot replace the verifier for an existing OAuth attempt");
+      const result = createOAuthAttempt({
+        id: state,
+        organizationId: key.organizationId,
+        sourceName: key.name,
+        sealedVerifier: seal(verifier),
+        redirectUri,
+        createdAt: new Date().toISOString(),
+      });
+      if (result.error) throw new Error(result.error.message);
+      savedAttempt = true;
+    },
+    codeVerifier: () => {
+      if (!attempt) throw new Error("OAuth attempt is required to exchange a code");
+      const result = unseal<string>(attempt.sealedVerifier);
+      if (result.error) throw new Error(result.error.message);
+      return result.data;
+    },
+    invalidateCredentials: (scope) => {
+      if (scope === "all" || scope === "client" || scope === "tokens") save(CLEARED_BY_SCOPE[scope]);
+    },
   };
 };

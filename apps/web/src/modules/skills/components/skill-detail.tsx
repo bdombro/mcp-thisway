@@ -1,7 +1,7 @@
 import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { SkillView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { SkillView } from "@toolway/shared";
 import { MonogramTile } from "@/components/ui/display/monogram-tile";
 import { Switch } from "@/components/ui/form/switch";
 import { formatDate } from "@/lib/format";

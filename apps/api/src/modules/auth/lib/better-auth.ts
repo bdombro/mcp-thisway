@@ -1,5 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
-import { updateProfileSchema } from "@runelay/shared";
+import { updateProfileSchema } from "@toolway/shared";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { organization } from "better-auth/plugins/organization";
@@ -8,6 +8,7 @@ import { db } from "@/db/connection";
 import {
   API_KEY_PREFIX,
   AUTH_BASE_PATH,
+  DEV_WEB_ORIGIN,
   PROFILE_INVALID_MESSAGE,
   SETUP_TOKEN_REQUIRED_MESSAGE,
   SIGNUP_CLOSED_MESSAGE,
@@ -18,17 +19,17 @@ import { ensurePersonalOrganization } from "@/modules/auth/repositories/membersh
 import { countUsers } from "@/modules/auth/repositories/user.repository";
 
 export const auth = betterAuth({
-  appName: "runelay",
-  baseURL: env.PUBLIC_URL,
+  appName: "toolway",
+  baseURL: env.TOOLWAY_URL,
   basePath: AUTH_BASE_PATH,
-  secret: env.RUNELAY_SECRET,
+  secret: env.TOOLWAY_SECRET,
   database: db,
-  trustedOrigins: [env.PUBLIC_URL],
+  trustedOrigins: [env.TOOLWAY_URL, ...(env.NODE_ENV === "development" ? [DEV_WEB_ORIGIN] : [])],
   emailAndPassword: { enabled: true },
   socialProviders: {
-    ...(env.GITHUB_CLIENT_ID &&
-      env.GITHUB_CLIENT_SECRET && {
-        github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET },
+    ...(env.TOOLWAY_GITHUB_LOGIN_CLIENT_ID &&
+      env.TOOLWAY_GITHUB_LOGIN_CLIENT_SECRET && {
+        github: { clientId: env.TOOLWAY_GITHUB_LOGIN_CLIENT_ID, clientSecret: env.TOOLWAY_GITHUB_LOGIN_CLIENT_SECRET },
       }),
   },
   databaseHooks: {
@@ -39,7 +40,7 @@ export const auth = betterAuth({
             if (isSetupToken(context?.headers?.get(SETUP_TOKEN_HEADER))) return { data: user };
             throw new APIError("FORBIDDEN", { message: SETUP_TOKEN_REQUIRED_MESSAGE });
           }
-          if (env.ALLOW_SIGNUP) return { data: user };
+          if (env.TOOLWAY_ALLOW_SIGNUP) return { data: user };
           throw new APIError("FORBIDDEN", { message: SIGNUP_CLOSED_MESSAGE });
         },
         after: async (user) => {
@@ -73,6 +74,7 @@ export const auth = betterAuth({
       defaultPrefix: API_KEY_PREFIX,
       references: "organization",
       maximumNameLength: 64,
+      enableMetadata: true,
       rateLimit: { enabled: false },
     }),
   ],

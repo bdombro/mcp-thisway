@@ -1,6 +1,6 @@
 import { Camera01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { AuthUser } from "@runelay/shared";
+import type { AuthUser } from "@toolway/shared";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ChangeEvent, useState } from "react";
 import { UserAvatar } from "@/components/layout/user-avatar";

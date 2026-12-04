@@ -5,35 +5,58 @@ import { guardedFetch } from "@/modules/sources/utils/guarded-fetch";
 export const GOOGLE_CODE = "google-code";
 export const GOOGLE_ACCESS = "google-access";
 export const GOOGLE_REFRESH = "google-refresh";
+export const GOOGLE_CLIENT_ID = "test.apps.googleusercontent.com";
 
 export interface RecordedRequest {
+  /** Request method. */
   method: string;
+  /** Original Google host. */
   host: string;
+  /** Original request path. */
   path: string;
+  /** Request query parameters. */
   query: URLSearchParams;
+  /** Authorization header, if present. */
   authorization: string | null;
+  /** Content type header, if present. */
   contentType: string | null;
+  /** Request body. */
   body: string;
 }
 
 export type FakeReply = {
+  /** HTTP status, defaulting to success. */
   status?: number;
+  /** JSON response body. */
   body?: unknown;
+  /** Text response body. */
   text?: string;
+  /** Binary response body. */
   bytes?: Uint8Array;
+  /** Response headers. */
   headers?: Record<string, string>;
 };
 
 export interface FakeGoogle {
+  /** Local fake server origin. */
   base: string;
+  /** Recorded API requests. */
   requests: RecordedRequest[];
+  /** Recorded token request forms. */
   tokenForms: Record<string, string>[];
+  /** Scopes returned in successful token responses. */
   grantedScope: string;
+  /** Optional token response override. */
   tokenReply: ((form: Record<string, string>) => FakeReply) | null;
+  /** API response handlers keyed by method, host and path. */
   routes: Map<string, (request: RecordedRequest) => FakeReply>;
+  /** Hosts returning server errors. */
   failingHosts: Set<string>;
+  /** Returns the latest recorded request, optionally for a host. */
   last: (host?: string) => RecordedRequest;
+  /** Installs the transport and returns a restoration function. */
   install: () => () => void;
+  /** Stops the fake server. */
   stop: () => void;
 }
 
@@ -75,7 +98,7 @@ export const startFakeGoogle = (): FakeGoogle => {
     hostname: "127.0.0.1",
     fetch: async (request) => {
       const url = new URL(request.url);
-      if (url.pathname === "/broker/google/token" || url.pathname === "/oauth2.googleapis.com/token") {
+      if (url.pathname === "/oauth2.googleapis.com/token") {
         return reply(tokenEndpoint(Object.fromEntries(new URLSearchParams(await request.text()))));
       }
       const [, host = "", ...rest] = url.pathname.split("/");
@@ -105,18 +128,18 @@ export const startFakeGoogle = (): FakeGoogle => {
   };
   fake.install = () => {
     const previousFetch = googleTransport.fetch;
-    const previousBroker = env.RUNELAY_OAUTH_BROKER_URL;
-    const previousPrivate = env.RUNELAY_ALLOW_PRIVATE_URLS;
-    env.RUNELAY_OAUTH_BROKER_URL = `${fake.base}/broker`;
-    env.RUNELAY_ALLOW_PRIVATE_URLS = true;
+    const previousClientId = env.TOOLWAY_GOOGLE_CLIENT_ID;
+    const previousPrivate = env.TOOLWAY_ALLOW_PRIVATE_URLS;
+    env.TOOLWAY_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID;
+    env.TOOLWAY_ALLOW_PRIVATE_URLS = true;
     googleTransport.fetch = (input, init) => {
       const url = new URL(input);
       return guardedFetch(`${fake.base}/${url.host}${url.pathname}${url.search}`, init);
     };
     return () => {
       googleTransport.fetch = previousFetch;
-      env.RUNELAY_OAUTH_BROKER_URL = previousBroker;
-      env.RUNELAY_ALLOW_PRIVATE_URLS = previousPrivate;
+      env.TOOLWAY_GOOGLE_CLIENT_ID = previousClientId;
+      env.TOOLWAY_ALLOW_PRIVATE_URLS = previousPrivate;
     };
   };
   fake.stop = () => server.stop(true);

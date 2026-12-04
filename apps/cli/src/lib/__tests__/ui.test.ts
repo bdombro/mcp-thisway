@@ -26,9 +26,9 @@ test("truncates a step line but keeps the elapsed time visible", () => {
 });
 
 test("aligns agent rows on the name column", () => {
-  const first = formatRow({ tone: "ok", name: "Codex", message: "now uses runelay", symbols: UNICODE_SYMBOLS });
+  const first = formatRow({ tone: "ok", name: "Codex", message: "now uses toolway", symbols: UNICODE_SYMBOLS });
   const second = formatRow({ tone: "skip", name: "Claude Code", message: "skipped", symbols: UNICODE_SYMBOLS });
-  expect(first).toBe("  ✓ Codex          now uses runelay");
+  expect(first).toBe("  ✓ Codex          now uses toolway");
   expect(first.indexOf("now")).toBe(second.indexOf("skipped"));
 });
 
@@ -39,31 +39,31 @@ test("renders a summary card boxed in a terminal and plain otherwise", () => {
       ["Memories", "3 sent"],
       ["Skills", "1 sent"],
     ] as [string, string][],
-    next: "runelay pull",
+    next: "toolway pull",
   };
   const boxed = renderCard(card, { width: 80, boxed: true });
   expect(boxed[0]?.startsWith("╭─ Pushed")).toBe(true);
   expect(boxed.at(-1)?.startsWith("╰")).toBe(true);
-  expect(boxed.some((line) => line.includes("Next step: runelay pull"))).toBe(true);
+  expect(boxed.some((line) => line.includes("Next step: toolway pull"))).toBe(true);
   expect(new Set(boxed.map(visibleWidth)).size).toBe(1);
   expect(renderCard(card, { boxed: false })).toEqual([
     "Pushed",
     "  Memories: 3 sent",
     "  Skills: 1 sent",
-    "Next step: runelay pull",
+    "Next step: toolway pull",
   ]);
 });
 
 test("explains an error with why and fix, never a stack by default", () => {
   const view = describeError({ code: "UNAUTHORIZED", message: "You're not logged in." }, "status");
-  expect(view.fix).toBe("runelay login");
-  expect(describeError({ code: "INVALID_INPUT", message: "bad" }, "migrate").fix).toBe("runelay migrate --help");
+  expect(view.fix).toBe("toolway login");
+  expect(describeError({ code: "INVALID_INPUT", message: "bad" }, "migrate").fix).toBe("toolway migrate --help");
   expect(describeError({ code: "INTERNAL", message: "boom" }).fix).toContain("--verbose");
   const plain = renderErrorBox(view, { boxed: false });
   expect(plain).toEqual([
     "error: You're not logged in.",
-    "why: This computer has no valid runelay key.",
-    "fix: runelay login",
+    "why: This computer has no valid toolway key.",
+    "fix: toolway login",
   ]);
   const boxed = renderErrorBox({ ...view, details: "stack line" }, { boxed: true, width: 60 });
   expect(boxed.some((line) => line.includes("stack line"))).toBe(true);
@@ -74,7 +74,7 @@ test("shows the card footer only inside a terminal box", () => {
   const card = {
     title: "All set",
     stats: [["Agents", "3"]] as [string, string][],
-    footer: "Enjoying runelay? Sponsor: x",
+    footer: "Enjoying toolway? Sponsor: x",
   };
   expect(renderCard(card, { boxed: true, width: 80 }).some((line) => line.includes("Sponsor"))).toBe(true);
   expect(renderCard(card, { boxed: false }).some((line) => line.includes("Sponsor"))).toBe(false);

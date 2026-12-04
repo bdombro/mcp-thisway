@@ -8,7 +8,9 @@ import { toast } from "@/lib/toast";
 import { importSources, sourcesQuery } from "@/modules/sources/api/sources.api";
 
 interface ImportDialogProps {
+  /** Whether the import dialog is open. */
   open: boolean;
+  /** Updates the dialog's open state. */
   onOpenChange: (open: boolean) => void;
 }
 
@@ -58,7 +60,7 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
           required
         />
         <p className="text-xs text-muted-foreground">
-          {t("sources.import.local")} <code className="rounded bg-muted px-1">runelay migrate</code>
+          {t("sources.import.local")} <code className="rounded bg-muted px-1">toolway migrate</code>
         </p>
         <div className="flex justify-end">
           <Button

@@ -1,5 +1,5 @@
-import type { CatalogConnectorView } from "@runelay/shared";
 import { useIsMutating } from "@tanstack/react-query";
+import type { CatalogConnectorView } from "@toolway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/action/button";

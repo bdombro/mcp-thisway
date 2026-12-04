@@ -1,4 +1,4 @@
-import type { SourceStatus } from "@runelay/shared";
+import type { SourceStatus } from "@toolway/shared";
 import { Tooltip } from "@/components/ui/overlay/tooltip";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

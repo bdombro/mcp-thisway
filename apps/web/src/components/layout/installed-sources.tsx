@@ -1,6 +1,6 @@
-import type { SourceView } from "@runelay/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { SourceView } from "@toolway/shared";
 import { AnimatePresence, motion } from "motion/react";
 import { Skeleton } from "@/components/ui/display/skeleton";
 import { UI_SPRING } from "@/components/ui/display/spring";

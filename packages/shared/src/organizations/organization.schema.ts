@@ -6,7 +6,7 @@ export const organizationSlugSchema = z
   .trim()
   .min(2)
   .max(48)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use letras minúsculas, números e hífen");
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens");
 
 export const createOrganizationSchema = z.object({
   name: z.string().trim().min(1).max(80),

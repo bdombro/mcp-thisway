@@ -1,6 +1,7 @@
-import { createOrganizationSchema, setActiveOrganizationSchema, updateOrganizationSchema } from "@runelay/shared";
+import { createOrganizationSchema, setActiveOrganizationSchema, updateOrganizationSchema } from "@toolway/shared";
 import { Hono } from "hono";
 import { requireAccount, requireSession } from "@/modules/auth/middlewares/authenticate";
+import { hasBearer } from "@/modules/auth/services/auth.service";
 import {
   createOrganization,
   describeMe,
@@ -9,7 +10,7 @@ import {
   switchOrganization,
   updateOrganization,
 } from "@/modules/organizations/services/organization.service";
-import { respond } from "@/shared/http";
+import { respond, respondError } from "@/shared/http";
 import type { AccountEnv, SessionEnv } from "@/shared/types/app.types";
 import { validate } from "@/shared/validator";
 
@@ -23,8 +24,13 @@ export const organizationsRoutes = new Hono<AccountEnv>()
   .post("/", validate("json", createOrganizationSchema), async (c) =>
     respond(c, await createOrganization(c.req.raw.headers, c.var.userId, c.req.valid("json")), 201),
   )
-  .post("/active", validate("json", setActiveOrganizationSchema), async (c) =>
-    respond(c, await switchOrganization(c.req.raw.headers, c.var.user, c.req.valid("json").organizationId)),
+  // Switching changes the cookie session's active org, which keys don't have.
+  .post(
+    "/active",
+    async (c, next) => (hasBearer(c.req.raw.headers) ? respondError(c, "SESSION_REQUIRED") : next()),
+    validate("json", setActiveOrganizationSchema),
+    async (c) =>
+      respond(c, await switchOrganization(c.req.raw.headers, c.var.user, c.req.valid("json").organizationId)),
   )
   .patch("/:id", validate("json", updateOrganizationSchema), (c) =>
     respond(c, updateOrganization(c.var.userId, c.req.param("id"), c.req.valid("json"))),

@@ -1,5 +1,5 @@
 import wasmPath from "@jitl/quickjs-wasmfile-release-sync/wasm" with { type: "file" };
-import { attempt, attemptSync, errorMessage, fail, ok, type Result } from "@runelay/shared";
+import { attempt, attemptSync, errorMessage, fail, ok, type Result } from "@toolway/shared";
 import {
   newQuickJSWASMModule,
   newVariant,

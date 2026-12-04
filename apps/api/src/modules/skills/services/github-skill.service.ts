@@ -7,7 +7,7 @@ import {
   ok,
   type Result,
   SKILL_DOCUMENT_LIMIT,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { z } from "zod";
 import { installSkillDocument } from "@/modules/skills/services/skill.service";
 
@@ -84,7 +84,7 @@ const download = async (url: string, limit: number, signal: AbortSignal) => {
   const response = await fetch(url, {
     redirect: "error",
     signal,
-    headers: { "user-agent": "runelay-skill-installer" },
+    headers: { "user-agent": "toolway-skill-installer" },
   });
   if (!response.ok || !response.body) throw new Error(`GitHub returned HTTP ${response.status}.`);
   const reader = response.body.getReader();
@@ -177,7 +177,7 @@ export const installGithubSkill = async (organizationId: string, source: string,
     );
   });
   if (assets.length > MAX_FILES || assets.reduce((sum, { size }) => sum + (size ?? 0), 0) > PACKAGE_LIMIT)
-    return fail("INVALID_INPUT", "This skill exceeds the Runelay package size or file count limit.");
+    return fail("INVALID_INPUT", "This skill exceeds the Toolway package size or file count limit.");
 
   const downloaded = await attempt(async () => {
     const sourceUrl = `${GITHUB_RAW}/${repository}/${sha}`;

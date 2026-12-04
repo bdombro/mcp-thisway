@@ -1,4 +1,4 @@
-import type { GoogleConfig, OAuthClientInput, SourceConfig, SourceView } from "@runelay/shared";
+import type { GoogleConfig, OAuthClientInput, SourceConfig, SourceView } from "@toolway/shared";
 import type { DraftKind, SourceDraft } from "@/modules/sources/schemas/source-draft.schema";
 import { formatKeyValueLines } from "@/modules/sources/utils/key-value-lines";
 
@@ -10,6 +10,7 @@ const EMPTY_DRAFT: SourceDraft = {
   baseUrl: "",
   headers: "",
   env: "",
+  callbackPath: "",
   oauthClientId: "",
   oauthClientSecret: "",
   oauthClientScopes: "",
@@ -35,7 +36,12 @@ export const draftFromConfig = (config: Exclude<SourceConfig, GoogleConfig>): So
       headers: formatKeyValueLines(config.headers, ": "),
     };
   }
-  return { ...EMPTY_DRAFT, url: config.url, headers: formatKeyValueLines(config.headers, ": ") };
+  return {
+    ...EMPTY_DRAFT,
+    url: config.url,
+    headers: formatKeyValueLines(config.headers, ": "),
+    callbackPath: config.callbackPath ?? "",
+  };
 };
 
 export const draftFromSource = (source: SourceView, config: Exclude<SourceConfig, GoogleConfig>): SourceDraft => ({

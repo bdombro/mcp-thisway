@@ -1,15 +1,17 @@
+import type { OAuthClientInput, SourceConfig, SourceStatus, SourceView } from "@toolway/shared";
 import type { OAuthClientInformationMixed, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
-import type { OAuthClientInput, SourceConfig, SourceStatus, SourceView } from "@runelay/shared";
 import type { GoogleOAuthState } from "@/modules/google/types/google.types";
-import type { OAuthBroker } from "@/modules/oauth/types/oauth.types";
 
 export interface OAuthState {
+  /** Client information used to authorize with the provider. */
   client?: OAuthClientInformationMixed;
+  /** Tokens issued by the provider for the source connection. */
   tokens?: OAuthTokens;
-  verifier?: string;
+  /** Whether the source OAuth credentials were imported. */
   imported?: boolean;
-  broker?: OAuthBroker;
+  /** Google-specific authorization state for the source. */
   google?: GoogleOAuthState;
+  /** User-supplied OAuth client configuration. */
   customClient?: OAuthClientInput;
 }
 

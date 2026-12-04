@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { OAuthStartView, SourceView } from "@runelay/shared";
+import type { OAuthStartView, SourceView } from "@toolway/shared";
 import { createOAuthFetch, createOAuthProvider } from "@/modules/oauth/providers/oauth-client.provider";
 import { findSource, findSourceView } from "@/modules/sources/repositories/source.repository";
 import { body, call, signUp, type TestAccount } from "../../../../../test/helpers";
@@ -9,10 +9,11 @@ const CLIENT = { clientId: "own-client.apps.test", clientSecret: "own-secret" };
 
 let account: TestAccount;
 let server: FakeMcpServer;
+let state: string;
 const restores: (() => void)[] = [];
 
 beforeAll(async () => {
-  restores.push(withEnv("RUNELAY_ALLOW_PRIVATE_URLS", true));
+  restores.push(withEnv("TOOLWAY_ALLOW_PRIVATE_URLS", true));
   account = await signUp("Custom Client Owner");
   server = startFakeMcp({
     requireToken: true,
@@ -59,12 +60,14 @@ test("login uses the custom client instead of registering one", async () => {
   expect(url.origin + url.pathname).toBe(`${server.base}/authorize`);
   expect(url.searchParams.get("client_id")).toBe(CLIENT.clientId);
   expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:4312/v1/oauth/callback");
-  expect(url.searchParams.get("state")).toBe("drive");
+  state = url.searchParams.get("state") ?? "";
+  expect(state).toBeTruthy();
+  expect(state).not.toBe("drive");
   expect(server.requests).not.toContain("POST /register");
 });
 
 test("the code is exchanged with the custom client secret", async () => {
-  const response = await call(`/v1/oauth/callback?state=drive&code=${GOOD_CODE}`, { cookie: account.cookie });
+  const response = await call(`/v1/oauth/callback?state=${state}&code=${GOOD_CODE}`, { cookie: account.cookie });
   expect(response.headers.get("location")).toBe("/connectors/drive?oauth=done");
   expect(server.tokenRequests.at(-1)?.form).toMatchObject({
     grant_type: "authorization_code",
@@ -87,7 +90,6 @@ test("the custom client survives invalidation and client saves", async () => {
 });
 
 test("changing the client drops the old login", async () => {
-  await call(`/v1/oauth/callback?state=drive&code=${GOOD_CODE}`, { cookie: account.cookie });
   const response = await patch({ oauthClient: { clientId: "other-client" } });
   const { data } = await body<SourceView>(response);
   expect(data.oauthClientId).toBe("other-client");
@@ -123,6 +125,7 @@ test("Google logins ask for a refresh token", async () => {
   const provider = createOAuthProvider(key(), (url) => {
     redirected = url;
   });
+  await provider.saveCodeVerifier("verifier");
   await provider.redirectToAuthorization(new URL("https://accounts.google.com/o/oauth2/v2/auth?client_id=x"));
   expect(redirected?.searchParams.get("access_type")).toBe("offline");
   expect(redirected?.searchParams.get("prompt")).toBe("consent");
@@ -135,6 +138,7 @@ test("Google logins drop the resource parameter and other providers keep it", as
   const provider = createOAuthProvider(key(), (url) => {
     redirected = url;
   });
+  await provider.saveCodeVerifier("verifier");
   const resource = "resource=https%3A%2F%2Fmcp.test%2Fmcp";
   await provider.redirectToAuthorization(
     new URL(`https://accounts.google.com/o/oauth2/v2/auth?client_id=x&${resource}`),
@@ -280,4 +284,42 @@ test("a Google source keeps its own client, needs the secret and drops the old l
   expect(stored?.customClient).toEqual({ clientId: CLIENT.clientId, clientSecret: CLIENT.clientSecret });
   expect(stored?.tokens).toBeUndefined();
   expect(stored?.google).toBeUndefined();
+});
+
+test("custom callback path completes login on the configured path", async () => {
+  await call("/v1/sources", {
+    method: "POST",
+    cookie: account.cookie,
+    json: {
+      name: "slack_compat",
+      config: { kind: "mcp", url: server.mcpUrl, callbackPath: "/custom/callback" },
+      oauthClient: CLIENT,
+    },
+  });
+  const login = await call("/v1/sources/slack_compat/oauth", { method: "POST", cookie: account.cookie });
+  const url = new URL((await body<OAuthStartView>(login)).data.authorizationUrl ?? "");
+  expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:4312/custom/callback");
+
+  const callback = await call(`/custom/callback?state=${url.searchParams.get("state")}&code=${GOOD_CODE}`, {
+    cookie: account.cookie,
+  });
+  expect(callback.status).toBe(302);
+  expect(callback.headers.get("location")).toBe("/connectors/slack_compat?oauth=done");
+  expect(server.tokenRequests.at(-1)?.form).toMatchObject({
+    grant_type: "authorization_code",
+    code: GOOD_CODE,
+    redirect_uri: "http://localhost:4312/custom/callback",
+    client_id: CLIENT.clientId,
+  });
+  expect(findSourceView({ organizationId: account.organizationId, name: "slack_compat" }).data?.status).toBe("ok");
+
+  const toggled = await call("/v1/sources/slack_compat", {
+    method: "PATCH",
+    cookie: account.cookie,
+    json: { config: { kind: "mcp", url: server.mcpUrl, callbackPath: "" } },
+  });
+  expect((await body<SourceView>(toggled)).data.status).toBe("needs_auth");
+  const oauth = findSource({ organizationId: account.organizationId, name: "slack_compat" }).data?.oauth;
+  expect(oauth?.tokens).toBeUndefined();
+  expect(oauth?.customClient).toEqual(CLIENT);
 });

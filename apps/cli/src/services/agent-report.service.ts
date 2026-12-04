@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cliEnv } from "@/config/env";
 import { manualMemoryStepsFor, nativeMemoryTargetsFor } from "@/constants/agent-memory.constants";
 import { agentSpecsFor } from "@/constants/agent-report.constants";
-import { TOML_RUNELAY_HEADER } from "@/constants/clients.constants";
+import { TOML_TOOLWAY_HEADER } from "@/constants/clients.constants";
 import { mcpTargetsFor } from "@/constants/mcp-targets.constants";
 import { isMcpTargetInstalled, readMcpRegistration } from "@/services/mcp-registration.service";
 import { inspectNativeMemory, installedManualSteps } from "@/services/native-memory.service";
@@ -17,7 +17,7 @@ import type {
 import type { McpRegistration } from "@/types/mcp-target.types";
 
 export const defaultAgentReportInput = (): AgentReportInput => ({
-  home: cliEnv.RUNELAY_HOME,
+  home: cliEnv.TOOLWAY_HOME,
   which: (command) => Bun.which(command),
   dirs: { configHome: cliEnv.XDG_CONFIG_HOME, kimiHome: cliEnv.KIMI_CODE_HOME },
 });
@@ -27,15 +27,26 @@ const readRegistration = ({ mcpFile, mcpFormat }: AgentSpec): McpRegistration =>
   try {
     const content = readFileSync(mcpFile, "utf8");
     if (mcpFormat === "toml")
-      return { registered: content.split("\n").some((line) => line.trim() === TOML_RUNELAY_HEADER), message: null };
-    const parsed = (content.trim() ? JSON.parse(content) : {}) as { mcpServers?: Record<string, unknown> };
-    return { registered: Boolean(parsed.mcpServers?.runelay), message: null };
+      return { registered: content.split("\n").some((line) => line.trim() === TOML_TOOLWAY_HEADER), message: null };
+    const parsed = (content.trim() ? JSON.parse(content) : {}) as {
+      /** MCP servers configured by name. */
+      mcpServers?: Record<string, unknown>;
+    };
+    return { registered: Boolean(parsed.mcpServers?.["toolway"]), message: null };
   } catch (error) {
     return { registered: false, message: `Couldn't read ${mcpFile}: ${(error as Error).message}` };
   }
 };
 
-const readNativeMemory = (spec: AgentSpec, home: string): { state: NativeMemoryState; message: string | null } => {
+const readNativeMemory = (
+  spec: AgentSpec,
+  home: string,
+): {
+  /** Detected native-memory state. */
+  state: NativeMemoryState;
+  /** Error or manual action, when applicable. */
+  message: string | null;
+} => {
   const target = nativeMemoryTargetsFor(home).find((candidate) => candidate.agent === spec.name);
   if (target) {
     const [outcome] = inspectNativeMemory([target]);

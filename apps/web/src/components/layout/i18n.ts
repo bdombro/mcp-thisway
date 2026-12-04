@@ -42,7 +42,7 @@ export const layoutMessages = defineMessages(
       categories: "Categorias",
       openPanel: "Abrir painel",
       collapsePanel: "Recolher painel",
-      logoLabel: "runelay, visão geral",
+      logoLabel: "Toolway, visão geral",
       noConnectors: "Nenhum conector ainda. Abrir catálogo",
     },
     account: {
@@ -50,7 +50,7 @@ export const layoutMessages = defineMessages(
       options: "Opções da conta",
       signOut: "Sair",
       contribute: "Apoie o projeto",
-      signOutTitle: "Sair do runelay?",
+      signOutTitle: "Sair do Toolway?",
       signOutDescription: "Você vai precisar entrar de novo para acessar o painel.",
       signOutConfirmation: "Confirmação de saída",
     },
@@ -61,7 +61,7 @@ export const layoutMessages = defineMessages(
       tooltip: "{label}. Clique para trocar.",
     },
     update: {
-      available: "runelay {version} disponível",
+      available: "Toolway {version} disponível",
       updatingTo: "Atualizando para a {version}",
       updatingToast: "Atualizando para a {version}. A página recarrega sozinha.",
       unfinished: "A atualização não terminou. Veja os logs do servidor.",
@@ -125,7 +125,7 @@ export const layoutMessages = defineMessages(
       categories: "Categories",
       openPanel: "Open panel",
       collapsePanel: "Collapse panel",
-      logoLabel: "runelay, overview",
+      logoLabel: "Toolway, overview",
       noConnectors: "No connectors yet. Open catalog",
     },
     account: {
@@ -133,7 +133,7 @@ export const layoutMessages = defineMessages(
       options: "Account options",
       signOut: "Sign out",
       contribute: "Support the project",
-      signOutTitle: "Sign out of runelay?",
+      signOutTitle: "Sign out of Toolway?",
       signOutDescription: "You'll need to sign in again to access the panel.",
       signOutConfirmation: "Sign-out confirmation",
     },
@@ -144,7 +144,7 @@ export const layoutMessages = defineMessages(
       tooltip: "{label}. Click to switch.",
     },
     update: {
-      available: "runelay {version} available",
+      available: "Toolway {version} available",
       updatingTo: "Updating to {version}",
       updatingToast: "Updating to {version}. The page will reload on its own.",
       unfinished: "The update didn't finish. Check the server logs.",

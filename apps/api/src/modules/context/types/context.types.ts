@@ -1,4 +1,4 @@
-import type { MemoryType } from "@runelay/shared";
+import type { MemoryType } from "@toolway/shared";
 
 export interface PinnedMemoryRow {
   slug: string;

@@ -1,5 +1,5 @@
-import type { SkillListItemView } from "@runelay/shared";
 import { Link } from "@tanstack/react-router";
+import type { SkillListItemView } from "@toolway/shared";
 import { MaskedName } from "@/components/ui/display/masked-name";
 import { MonogramTile } from "@/components/ui/display/monogram-tile";
 import { Switch } from "@/components/ui/form/switch";

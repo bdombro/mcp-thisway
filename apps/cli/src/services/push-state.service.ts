@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { attemptSync, type Result } from "@runelay/shared";
+import { attemptSync, type Result } from "@toolway/shared";
 import { PUSH_STATE_FILE } from "@/constants/cli.constants";
 
 const readState = (file: string): Record<string, unknown> => {

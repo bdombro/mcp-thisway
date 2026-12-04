@@ -4,7 +4,7 @@ import {
   importMemoriesSchema,
   listMemoriesSchema,
   updateMemorySchema,
-} from "@runelay/shared";
+} from "@toolway/shared";
 import { Hono } from "hono";
 import { requireOrganization } from "@/modules/auth/middlewares/authenticate";
 import {

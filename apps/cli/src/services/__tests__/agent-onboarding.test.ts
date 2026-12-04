@@ -9,14 +9,14 @@ import {
   fail,
   ok,
   type Result,
-} from "@runelay/shared";
+} from "@toolway/shared";
 
-const home = mkdtempSync(join(tmpdir(), "runelay-onboarding-"));
-process.env.RUNELAY_HOME = home;
+const home = mkdtempSync(join(tmpdir(), "toolway-onboarding-"));
+process.env.TOOLWAY_HOME = home;
 
 const { readSkills, listLocalSkillSlugs } = await import("../context-reader.service");
 const { writeBriefs, withBlock } = await import("../brief-writer.service");
-const { briefLeadFor, instructionTargetsFor, RUNELAY_TOOLS, CONTEXT_START_MARKER, CONTEXT_END_MARKER } = await import(
+const { briefLeadFor, instructionTargetsFor, TOOLWAY_TOOLS, CONTEXT_START_MARKER, CONTEXT_END_MARKER } = await import(
   "../../constants/context.constants"
 );
 const { agentKeyName, bearerKey, hostLabel, remoteAgentKeyDeps, resolveAgentKey } = await import(
@@ -27,8 +27,6 @@ const { allowClaudeTools, allowCursorTools, codexToolApprovals, cursorToolPermis
 const { tomlAuthorization, tomlBlock, withKeyNames, withTomlBlock } = await import("../../commands/connect.command");
 const { mcpTargetsFor } = await import("../../constants/mcp-targets.constants");
 const { readMcpAuthorization } = await import("../mcp-registration.service");
-const { needsSignIn } = await import("../../commands/setup.command");
-const { PROCEED_QUESTION } = await import("../../commands/migrate.command");
 
 const write = (path: string, content: string) => {
   mkdirSync(join(path, ".."), { recursive: true });
@@ -53,14 +51,14 @@ test("skills inside hidden folders such as .trash are never collected", () => {
   expect([...listLocalSkillSlugs([root])]).toEqual(["live"]);
 });
 
-test("every brief lead tells the agent to search runelay first and never read local history", () => {
+test("every brief lead tells the agent to search toolway first and never read local history", () => {
   for (const client of ["claude", "codex", "grok"] as ContextClient[]) {
     const lead = briefLeadFor(client);
-    expect(lead).toContain("call the runelay `search_context` tool first");
+    expect(lead).toContain("call the toolway `search_context` tool first");
     expect(lead).toContain("update that slug instead of creating a new one");
     expect(lead).toContain("Never look for memory in local transcripts");
   }
-  expect(briefLeadFor("claude")).toContain("ToolSearch select:mcp__runelay__search_context");
+  expect(briefLeadFor("claude")).toContain("ToolSearch select:mcp__toolway__search_context");
   expect(briefLeadFor("codex")).not.toContain("ToolSearch");
 });
 
@@ -97,14 +95,14 @@ test("briefs are written between the markers only, once, and only for installed 
   expect(status).toMatchObject({ codex: "written", kimi: "written", openclaw: "written", claude: "skipped" });
   expect(calls).toEqual(["codex"]);
   const kimi = readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8");
-  expect(kimi.startsWith("# Mine\n\nkeep this\n\n<!-- runelay:start -->")).toBe(true);
+  expect(kimi.startsWith("# Mine\n\nkeep this\n\n<!-- toolway:start -->")).toBe(true);
   expect(kimi).toContain("brief for codex");
   expect(existsSync(join(root, ".openclaw", "workspace", "AGENTS.md"))).toBe(true);
   const second = await writeBriefs(fetcher, targets);
   expect(
     second.filter((outcome) => outcome.status !== "skipped").every((outcome) => outcome.status === "unchanged"),
   ).toBe(true);
-  expect(readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8").match(/runelay:start/g)).toHaveLength(1);
+  expect(readFileSync(join(root, ".kimi-code", "AGENTS.md"), "utf8").match(/toolway:start/g)).toHaveLength(1);
 });
 
 test("a brief that fails to load or to write is reported per agent", async () => {
@@ -137,11 +135,12 @@ test("agent keys are named per agent and host, reused when valid and issued othe
   expect(hostLabel("")).toBe("computer");
   expect(agentKeyName("Cursor", "MacBook-Pro")).toBe("Cursor · MacBook-Pro");
   expect(agentKeyName("A".repeat(80), "h")).toHaveLength(64);
-  expect(bearerKey("Bearer rnl_abc")).toBe("rnl_abc");
+  expect(bearerKey("Bearer tw_abc")).toBe("tw_abc");
+  expect(bearerKey("Bearer rnl_existing")).toBe("rnl_existing");
   expect(bearerKey("Basic x")).toBeNull();
   expect(bearerKey(undefined)).toBeNull();
   const names: string[] = [];
-  const deps = (works: boolean, result = issued("rnl_new", "Cursor · mac")) => ({
+  const deps = (works: boolean, result = issued("tw_new", "Cursor · mac")) => ({
     host: "mac",
     works: async (_keyName: string, _apiKey: string) => works,
     issue: async (name: string) => {
@@ -149,17 +148,17 @@ test("agent keys are named per agent and host, reused when valid and issued othe
       return result;
     },
   });
-  expect(await resolveAgentKey(connection, "Cursor", "rnl_mine", deps(true))).toEqual({
-    apiKey: "rnl_mine",
+  expect(await resolveAgentKey(connection, "Cursor", "tw_mine", deps(true))).toEqual({
+    apiKey: "tw_mine",
     keyName: "Cursor · mac",
   });
   expect(names).toEqual([]);
-  expect(await resolveAgentKey(connection, "Cursor", "rnl_dead", deps(false))).toEqual({
-    apiKey: "rnl_new",
+  expect(await resolveAgentKey(connection, "Cursor", "tw_dead", deps(false))).toEqual({
+    apiKey: "tw_new",
     keyName: "Cursor · mac",
   });
-  expect(await resolveAgentKey(connection, "Cursor", "computer", deps(true))).toMatchObject({ apiKey: "rnl_new" });
-  expect(await resolveAgentKey(connection, "Cursor", null, deps(true, issued("rnl_x", "")))).toMatchObject({
+  expect(await resolveAgentKey(connection, "Cursor", "computer", deps(true))).toMatchObject({ apiKey: "tw_new" });
+  expect(await resolveAgentKey(connection, "Cursor", null, deps(true, issued("tw_x", "")))).toMatchObject({
     keyName: "",
   });
   expect(await resolveAgentKey(connection, "Cursor", null, deps(true, fail("NOT_FOUND", "old server")))).toEqual({
@@ -170,9 +169,16 @@ test("agent keys are named per agent and host, reused when valid and issued othe
 });
 
 test("agent key checks and rotations authenticate with the computer key, never the agent key", async () => {
-  const connection = { url: "https://r.test", apiKey: "rnl_computer", fromEnv: false };
-  const calls: { path: string; authorization: string | null; body: unknown }[] = [];
-  const valid = new Set(["rnl_agent_ok"]);
+  const connection = { url: "https://r.test", apiKey: "tw_computer", fromEnv: false };
+  const calls: {
+    /** Requested API path. */
+    path: string;
+    /** Authorization header. */
+    authorization: string | null;
+    /** Parsed request body. */
+    body: unknown;
+  }[] = [];
+  const valid = new Set(["tw_agent_ok"]);
   const original = globalThis.fetch;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const path = new URL(String(input)).pathname;
@@ -181,17 +187,17 @@ test("agent key checks and rotations authenticate with the computer key, never t
     const data =
       path === "/v1/api-keys/agent/check"
         ? { valid: valid.has(body.key) }
-        : { key: "rnl_fresh", name: body.name, rotated: 1 };
+        : { key: "tw_fresh", name: body.name, rotated: 1 };
     return Response.json({ data, error: null });
   }) as typeof fetch;
   try {
     const deps = { ...remoteAgentKeyDeps(connection), host: "mac" };
-    expect(await resolveAgentKey(connection, "Cursor", "rnl_agent_ok", deps)).toEqual({
-      apiKey: "rnl_agent_ok",
+    expect(await resolveAgentKey(connection, "Cursor", "tw_agent_ok", deps)).toEqual({
+      apiKey: "tw_agent_ok",
       keyName: "Cursor · mac",
     });
-    expect(await resolveAgentKey(connection, "Codex", "rnl_agent_dead", deps)).toEqual({
-      apiKey: "rnl_fresh",
+    expect(await resolveAgentKey(connection, "Codex", "tw_agent_dead", deps)).toEqual({
+      apiKey: "tw_fresh",
       keyName: "Codex · mac",
     });
   } finally {
@@ -202,17 +208,17 @@ test("agent key checks and rotations authenticate with the computer key, never t
     "/v1/api-keys/agent/check",
     "/v1/api-keys/agent",
   ]);
-  expect(calls.every(({ authorization }) => authorization === "Bearer rnl_computer")).toBe(true);
-  expect(calls[0]?.body).toEqual({ name: "Cursor · mac", key: "rnl_agent_ok" });
+  expect(calls.every(({ authorization }) => authorization === "Bearer tw_computer")).toBe(true);
+  expect(calls[0]?.body).toEqual({ name: "Cursor · mac", key: "tw_agent_ok" });
 });
 
-test("codex approvals cover only runelay memory tools, never call_tool or execute", () => {
+test("codex approvals cover only toolway memory tools, never call_tool or execute", () => {
   const block = codexToolApprovals();
-  for (const tool of RUNELAY_TOOLS)
-    expect(block).toContain(`[mcp_servers.runelay.tools.${tool}]\napproval_mode = "approve"`);
+  for (const tool of TOOLWAY_TOOLS)
+    expect(block).toContain(`[mcp_servers.toolway.tools.${tool}]\napproval_mode = "approve"`);
   expect(block).not.toContain("call_tool");
   expect(block).not.toContain("execute");
-  expect(cursorToolPermissions(["read_memory"])).toEqual(["Mcp(runelay:read_memory)"]);
+  expect(cursorToolPermissions(["read_memory"])).toEqual(["Mcp(toolway:read_memory)"]);
 });
 
 test("cursor cli permissions are merged once and keep the user's entries", () => {
@@ -223,19 +229,19 @@ test("cursor cli permissions are merged once and keep the user's entries", () =>
   const config = JSON.parse(readFileSync(file, "utf8"));
   expect(config.permissions.deny).toEqual(["Shell(rm)"]);
   expect(config.permissions.allow[0]).toBe("Shell(ls)");
-  expect(config.permissions.allow).toContain("Mcp(runelay:search_context)");
-  expect(config.permissions.allow).not.toContain("Mcp(runelay:call_tool)");
+  expect(config.permissions.allow).toContain("Mcp(toolway:search_context)");
+  expect(config.permissions.allow).not.toContain("Mcp(toolway:call_tool)");
   expect(allowCursorTools(file).data).toBe(false);
   const fresh = join(root, "fresh.json");
   expect(allowCursorTools(fresh).data).toBe(true);
-  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(RUNELAY_TOOLS.length);
+  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(TOOLWAY_TOOLS.length);
   expect(() => withCursorPermissions('{"permissions": []}', "x")).toThrow("not an object");
   expect(() => withCursorPermissions('{"permissions": {"allow": "all"}}', "x")).toThrow("not a list");
   write(join(root, "broken.json"), "{");
   expect(allowCursorTools(join(root, "broken.json")).error?.code).toBe("STORAGE_FAILED");
 });
 
-test("claude settings get runelay memory tools once and keep every other key", () => {
+test("claude settings get toolway memory tools once and keep every other key", () => {
   const root = caseDir("claude");
   const file = join(root, "settings.json");
   write(file, JSON.stringify({ model: "opus", permissions: { allow: ["Bash(ls)"], deny: ["Bash(rm)"] } }));
@@ -244,44 +250,44 @@ test("claude settings get runelay memory tools once and keep every other key", (
   expect(config.model).toBe("opus");
   expect(config.permissions.deny).toEqual(["Bash(rm)"]);
   expect(config.permissions.allow[0]).toBe("Bash(ls)");
-  for (const tool of RUNELAY_TOOLS) expect(config.permissions.allow).toContain(`mcp__runelay__${tool}`);
-  expect(config.permissions.allow).not.toContain("mcp__runelay__call_tool");
-  expect(config.permissions.allow).not.toContain("mcp__runelay__execute");
+  for (const tool of TOOLWAY_TOOLS) expect(config.permissions.allow).toContain(`mcp__toolway__${tool}`);
+  expect(config.permissions.allow).not.toContain("mcp__toolway__call_tool");
+  expect(config.permissions.allow).not.toContain("mcp__toolway__execute");
   expect(allowClaudeTools(file).data).toBe(false);
   const fresh = join(root, "fresh.json");
   expect(allowClaudeTools(fresh).data).toBe(true);
-  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(RUNELAY_TOOLS.length);
+  expect(JSON.parse(readFileSync(fresh, "utf8")).permissions.allow).toHaveLength(TOOLWAY_TOOLS.length);
 });
 
-test("the toml block replaces runelay and its tool tables but keeps other tables", () => {
+test("the toml block replaces toolway and its tool tables but keeps other tables", () => {
   const current = [
     'model = "gpt"',
     "",
-    "[mcp_servers.runelay]",
+    "[mcp_servers.toolway]",
     'url = "old"',
-    'http_headers = { Authorization = "Bearer rnl_old" }',
+    'http_headers = { Authorization = "Bearer tw_old" }',
     "",
-    "[mcp_servers.runelay.tools.search_context]",
+    "[mcp_servers.toolway.tools.search_context]",
     'approval_mode = "approve"',
     "",
     "[mcp_servers.github]",
     'url = "gh"',
     "",
   ].join("\n");
-  expect(tomlAuthorization(current)).toBe("Bearer rnl_old");
+  expect(tomlAuthorization(current)).toBe("Bearer tw_old");
   expect(tomlAuthorization('model = "x"\n')).toBeNull();
-  expect(tomlAuthorization('[mcp_servers.runelay]\nurl = "u"\n')).toBeNull();
-  const next = withTomlBlock(current, tomlBlock("codex", "https://r.test/v1/mcp", "Bearer rnl_new"));
-  expect(next.match(/\[mcp_servers\.runelay\.tools\.search_context\]/g)).toHaveLength(1);
-  expect(next).toContain('http_headers = { Authorization = "Bearer rnl_new" }');
+  expect(tomlAuthorization('[mcp_servers.toolway]\nurl = "u"\n')).toBeNull();
+  const next = withTomlBlock(current, tomlBlock("codex", "https://r.test/v1/mcp", "Bearer tw_new"));
+  expect(next.match(/\[mcp_servers\.toolway\.tools\.search_context\]/g)).toHaveLength(1);
+  expect(next).toContain('http_headers = { Authorization = "Bearer tw_new" }');
   expect(next).toContain("[mcp_servers.github]");
-  expect(next).not.toContain("rnl_old");
-  expect(withTomlBlock(next, tomlBlock("codex", "https://r.test/v1/mcp", "Bearer rnl_new"))).toBe(next);
+  expect(next).not.toContain("tw_old");
+  expect(withTomlBlock(next, tomlBlock("codex", "https://r.test/v1/mcp", "Bearer tw_new"))).toBe(next);
   const grok = tomlBlock("grok", "u", "Bearer k");
   expect(grok).toContain('headers = { Authorization = "Bearer k" }');
   expect(grok).not.toContain("approval_mode");
-  expect(withTomlBlock("", "[mcp_servers.runelay]\n")).toBe("\n[mcp_servers.runelay]\n");
-  expect(withTomlBlock("a = 1", "[mcp_servers.runelay]\n")).toBe("a = 1\n\n[mcp_servers.runelay]\n");
+  expect(withTomlBlock("", "[mcp_servers.toolway]\n")).toBe("\n[mcp_servers.toolway]\n");
+  expect(withTomlBlock("a = 1", "[mcp_servers.toolway]\n")).toBe("a = 1\n\n[mcp_servers.toolway]\n");
 });
 
 test("the authorization already saved in an agent config is read back", () => {
@@ -291,16 +297,16 @@ test("the authorization already saved in an agent config is read back", () => {
   expect(readMcpAuthorization(target("cursor"))).toBeNull();
   write(
     join(root, ".cursor", "mcp.json"),
-    JSON.stringify({ mcpServers: { runelay: { headers: { Authorization: "Bearer a" } } } }),
+    JSON.stringify({ mcpServers: { toolway: { headers: { Authorization: "Bearer a" } } } }),
   );
   expect(readMcpAuthorization(target("cursor"))).toBe("Bearer a");
-  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { runelay: { url: "u" } } }));
+  write(join(root, ".gemini", "settings.json"), JSON.stringify({ mcpServers: { toolway: { url: "u" } } }));
   expect(readMcpAuthorization(target("gemini"))).toBeNull();
   write(join(root, ".openclaw", "openclaw.json"), "{");
   expect(readMcpAuthorization(target("openclaw"))).toBeNull();
   write(
     join(root, ".hermes", "config.yaml"),
-    'mcp_servers:\n  runelay:\n    url: "u"\n    headers:\n      Authorization: "Bearer y"\n',
+    'mcp_servers:\n  toolway:\n    url: "u"\n    headers:\n      Authorization: "Bearer y"\n',
   );
   expect(readMcpAuthorization(target("hermes"))).toBe("Bearer y");
   write(join(root, ".hermes", "config.yaml"), "mcp_servers:\n  other:\n    url: u\n");
@@ -317,13 +323,4 @@ test("json agent rows carry the key name connect used", () => {
   );
   expect(rows.map((row) => row.keyName)).toEqual(["Cursor · mac", null]);
   expect(withKeyNames([{ id: "x", keyName: null }] as never)[0]?.keyName).toBeNull();
-});
-
-test("setup signs in only when not connected or pointed at another server", () => {
-  const connected = ok({ url: "https://r.test", apiKey: "k", fromEnv: false });
-  expect(needsSignIn(connected, undefined)).toBe(false);
-  expect(needsSignIn(connected, "https://r.test/")).toBe(false);
-  expect(needsSignIn(connected, "https://other.test")).toBe(true);
-  expect(needsSignIn(fail("UNAUTHORIZED", "no"), undefined)).toBe(true);
-  expect(PROCEED_QUESTION).toBe("Send everything to your runelay account?");
 });

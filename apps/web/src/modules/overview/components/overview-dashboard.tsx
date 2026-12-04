@@ -1,4 +1,4 @@
-import type { ActivitySummaryView, SourcesSummaryView } from "@runelay/shared";
+import type { ActivitySummaryView, SourcesSummaryView } from "@toolway/shared";
 import { OverviewPreview } from "./overview-preview";
 import { OverviewWidgets } from "./overview-widgets";
 

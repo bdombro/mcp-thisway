@@ -1,0 +1,3169 @@
+schema: architecture-requirements/v2
+requirements:
+  D1/R1:
+    topics:
+      - path: topics/identity.md#A2
+        satisfies: "The explicit migrator is the only old-state reader and preserves encrypted data."
+    tasks:
+      - id: T006
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+    unsatisfied: null
+  D1/R2:
+    topics:
+      - path: topics/identity.md#A1
+        satisfies: "All product-owned surfaces move to Toolway."
+      - path: topics/identity.md#A3
+        satisfies: "Protocol MCP names are explicitly preserved."
+    tasks:
+      - id: T001
+        checks: [C1]
+      - id: T002
+        checks: [C1]
+      - id: T003
+        checks: [C1]
+      - id: T004
+        checks: [C1]
+      - id: T005
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T041
+        checks: [C1]
+      - id: T042
+        checks: [C1]
+      - id: T043
+        checks: [C1]
+      - id: T044
+        checks: [C1]
+      - id: T045
+        checks: [C1]
+      - id: T046
+        checks: [C1]
+      - id: T078
+        checks: [C1]
+      - id: T079
+        checks: [C1]
+      - id: T080
+        checks: [C1]
+      - id: T081
+        checks: [C1]
+      - id: T082
+        checks: [C1]
+      - id: T083
+        checks: [C1]
+      - id: T084
+        checks: [C1]
+      - id: T085
+        checks: [C1]
+      - id: T086
+        checks: [C1]
+      - id: T087
+        checks: [C1]
+      - id: T088
+        checks: [C1]
+      - id: T089
+        checks: [C1]
+      - id: T090
+        checks: [C1]
+      - id: T091
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T094
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T097
+        checks: [C1]
+      - id: T098
+        checks: [C1]
+      - id: T099
+        checks: [C1]
+      - id: T100
+        checks: [C1]
+      - id: T101
+        checks: [C1]
+      - id: T102
+        checks: [C1]
+      - id: T103
+        checks: [C1]
+      - id: T104
+        checks: [C1]
+      - id: T105
+        checks: [C1]
+      - id: T106
+        checks: [C1]
+      - id: T107
+        checks: [C1]
+      - id: T108
+        checks: [C1]
+      - id: T109
+        checks: [C1]
+      - id: T110
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T112
+        checks: [C1]
+      - id: T113
+        checks: [C1]
+      - id: T114
+        checks: [C1]
+      - id: T115
+        checks: [C1]
+      - id: T116
+        checks: [C1]
+      - id: T117
+        checks: [C1]
+      - id: T118
+        checks: [C1]
+      - id: T119
+        checks: [C1]
+      - id: T120
+        checks: [C1]
+      - id: T121
+        checks: [C1]
+      - id: T122
+        checks: [C1]
+      - id: T123
+        checks: [C1]
+      - id: T124
+        checks: [C1]
+      - id: T125
+        checks: [C1]
+      - id: T126
+        checks: [C1]
+      - id: T127
+        checks: [C1]
+      - id: T128
+        checks: [C1]
+      - id: T129
+        checks: [C1]
+      - id: T130
+        checks: [C1]
+      - id: T131
+        checks: [C1]
+      - id: T132
+        checks: [C1]
+      - id: T133
+        checks: [C1]
+      - id: T134
+        checks: [C1]
+      - id: T135
+        checks: [C1]
+      - id: T136
+        checks: [C1]
+      - id: T137
+        checks: [C1]
+      - id: T138
+        checks: [C1]
+      - id: T139
+        checks: [C1]
+      - id: T140
+        checks: [C1]
+      - id: T141
+        checks: [C1]
+      - id: T142
+        checks: [C1]
+      - id: T143
+        checks: [C1]
+      - id: T144
+        checks: [C1]
+      - id: T145
+        checks: [C1]
+      - id: T146
+        checks: [C1]
+      - id: T147
+        checks: [C1]
+      - id: T148
+        checks: [C1]
+      - id: T149
+        checks: [C1]
+      - id: T150
+        checks: [C1]
+      - id: T151
+        checks: [C1]
+      - id: T152
+        checks: [C1]
+      - id: T153
+        checks: [C1]
+      - id: T154
+        checks: [C1]
+      - id: T155
+        checks: [C1]
+      - id: T156
+        checks: [C1]
+      - id: T157
+        checks: [C1]
+      - id: T158
+        checks: [C1]
+      - id: T159
+        checks: [C1]
+      - id: T160
+        checks: [C1]
+      - id: T161
+        checks: [C1]
+      - id: T162
+        checks: [C1]
+      - id: T163
+        checks: [C1]
+      - id: T164
+        checks: [C1]
+      - id: T165
+        checks: [C1]
+      - id: T166
+        checks: [C1]
+      - id: T167
+        checks: [C1]
+      - id: T168
+        checks: [C1]
+      - id: T169
+        checks: [C1]
+      - id: T170
+        checks: [C1]
+      - id: T171
+        checks: [C1]
+      - id: T172
+        checks: [C1]
+      - id: T173
+        checks: [C1]
+      - id: T174
+        checks: [C1]
+      - id: T175
+        checks: [C1]
+      - id: T176
+        checks: [C1]
+      - id: T177
+        checks: [C1]
+      - id: T178
+        checks: [C1]
+      - id: T179
+        checks: [C1]
+      - id: T180
+        checks: [C1]
+      - id: T181
+        checks: [C1]
+      - id: T182
+        checks: [C1]
+      - id: T183
+        checks: [C1]
+      - id: T184
+        checks: [C1]
+      - id: T185
+        checks: [C1]
+      - id: T186
+        checks: [C1]
+      - id: T187
+        checks: [C1]
+      - id: T188
+        checks: [C1]
+      - id: T189
+        checks: [C1]
+      - id: T190
+        checks: [C1]
+      - id: T191
+        checks: [C1]
+      - id: T192
+        checks: [C1]
+      - id: T193
+        checks: [C1]
+      - id: T194
+        checks: [C1]
+      - id: T195
+        checks: [C1]
+      - id: T196
+        checks: [C1]
+      - id: T197
+        checks: [C1]
+      - id: T198
+        checks: [C1]
+      - id: T199
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T201
+        checks: [C1]
+      - id: T202
+        checks: [C1]
+      - id: T203
+        checks: [C1]
+      - id: T204
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T206
+        checks: [C1]
+      - id: T207
+        checks: [C1]
+      - id: T208
+        checks: [C1]
+      - id: T209
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T211
+        checks: [C1]
+      - id: T212
+        checks: [C1]
+      - id: T213
+        checks: [C1]
+      - id: T214
+        checks: [C1]
+      - id: T215
+        checks: [C1]
+      - id: T216
+        checks: [C1]
+      - id: T217
+        checks: [C1]
+      - id: T218
+        checks: [C1]
+      - id: T219
+        checks: [C1]
+      - id: T220
+        checks: [C1]
+      - id: T221
+        checks: [C1]
+      - id: T222
+        checks: [C1]
+      - id: T223
+        checks: [C1]
+      - id: T224
+        checks: [C1]
+      - id: T225
+        checks: [C1]
+      - id: T226
+        checks: [C1]
+      - id: T227
+        checks: [C1]
+      - id: T228
+        checks: [C1]
+      - id: T229
+        checks: [C1]
+      - id: T230
+        checks: [C1]
+      - id: T231
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T233
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T235
+        checks: [C1]
+      - id: T236
+        checks: [C1]
+      - id: T237
+        checks: [C1]
+      - id: T238
+        checks: [C1]
+      - id: T239
+        checks: [C1]
+      - id: T240
+        checks: [C1]
+      - id: T241
+        checks: [C1]
+      - id: T242
+        checks: [C1]
+      - id: T243
+        checks: [C1]
+      - id: T244
+        checks: [C1]
+      - id: T245
+        checks: [C1]
+      - id: T246
+        checks: [C1]
+      - id: T247
+        checks: [C1]
+      - id: T248
+        checks: [C1]
+      - id: T249
+        checks: [C1]
+      - id: T250
+        checks: [C1]
+      - id: T251
+        checks: [C1]
+      - id: T252
+        checks: [C1]
+      - id: T253
+        checks: [C1]
+      - id: T254
+        checks: [C1]
+      - id: T255
+        checks: [C1]
+      - id: T256
+        checks: [C1]
+      - id: T257
+        checks: [C1]
+      - id: T258
+        checks: [C1]
+      - id: T259
+        checks: [C1]
+      - id: T260
+        checks: [C1]
+      - id: T261
+        checks: [C1]
+      - id: T262
+        checks: [C1]
+      - id: T263
+        checks: [C1]
+      - id: T264
+        checks: [C1]
+      - id: T265
+        checks: [C1]
+      - id: T266
+        checks: [C1]
+      - id: T267
+        checks: [C1]
+      - id: T268
+        checks: [C1]
+      - id: T269
+        checks: [C1]
+      - id: T270
+        checks: [C1]
+      - id: T271
+        checks: [C1]
+      - id: T272
+        checks: [C1]
+      - id: T273
+        checks: [C1]
+      - id: T274
+        checks: [C1]
+      - id: T275
+        checks: [C1]
+      - id: T276
+        checks: [C1]
+      - id: T277
+        checks: [C1]
+      - id: T278
+        checks: [C1]
+      - id: T279
+        checks: [C1]
+      - id: T280
+        checks: [C1]
+      - id: T281
+        checks: [C1]
+      - id: T282
+        checks: [C1]
+      - id: T283
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T286
+        checks: [C1]
+      - id: T287
+        checks: [C1]
+      - id: T288
+        checks: [C1]
+      - id: T289
+        checks: [C1]
+      - id: T290
+        checks: [C1]
+      - id: T291
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T293
+        checks: [C1]
+      - id: T294
+        checks: [C1]
+      - id: T295
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T297
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T299
+        checks: [C1]
+      - id: T300
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T303
+        checks: [C1]
+      - id: T304
+        checks: [C1]
+      - id: T305
+        checks: [C1]
+      - id: T306
+        checks: [C1]
+      - id: T307
+        checks: [C1]
+      - id: T308
+        checks: [C1]
+      - id: T309
+        checks: [C1]
+      - id: T310
+        checks: [C1]
+      - id: T311
+        checks: [C1]
+      - id: T312
+        checks: [C1]
+      - id: T313
+        checks: [C1]
+      - id: T314
+        checks: [C1]
+      - id: T315
+        checks: [C1]
+      - id: T316
+        checks: [C1]
+      - id: T317
+        checks: [C1]
+      - id: T318
+        checks: [C1]
+      - id: T319
+        checks: [C1]
+      - id: T320
+        checks: [C1]
+      - id: T321
+        checks: [C1]
+      - id: T322
+        checks: [C1]
+      - id: T323
+        checks: [C1]
+      - id: T324
+        checks: [C1]
+      - id: T325
+        checks: [C1]
+      - id: T326
+        checks: [C1]
+      - id: T327
+        checks: [C1]
+      - id: T328
+        checks: [C1]
+      - id: T329
+        checks: [C1]
+      - id: T330
+        checks: [C1]
+      - id: T331
+        checks: [C1]
+      - id: T332
+        checks: [C1]
+      - id: T333
+        checks: [C1]
+      - id: T334
+        checks: [C1]
+      - id: T335
+        checks: [C1]
+      - id: T336
+        checks: [C1]
+      - id: T337
+        checks: [C1]
+      - id: T338
+        checks: [C1]
+      - id: T339
+        checks: [C1]
+      - id: T340
+        checks: [C1]
+      - id: T341
+        checks: [C1]
+      - id: T342
+        checks: [C1]
+      - id: T343
+        checks: [C1]
+      - id: T344
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T346
+        checks: [C1]
+      - id: T347
+        checks: [C1]
+      - id: T348
+        checks: [C1]
+      - id: T349
+        checks: [C1]
+      - id: T350
+        checks: [C1]
+      - id: T351
+        checks: [C1]
+      - id: T352
+        checks: [C1]
+      - id: T353
+        checks: [C1]
+      - id: T354
+        checks: [C1]
+      - id: T355
+        checks: [C1]
+      - id: T356
+        checks: [C1]
+      - id: T357
+        checks: [C1]
+      - id: T358
+        checks: [C1]
+      - id: T359
+        checks: [C1]
+      - id: T360
+        checks: [C1]
+      - id: T361
+        checks: [C1]
+      - id: T362
+        checks: [C1]
+      - id: T363
+        checks: [C1]
+      - id: T364
+        checks: [C1]
+      - id: T365
+        checks: [C1]
+      - id: T366
+        checks: [C1]
+      - id: T367
+        checks: [C1]
+      - id: T368
+        checks: [C1]
+      - id: T369
+        checks: [C1]
+      - id: T370
+        checks: [C1]
+      - id: T371
+        checks: [C1]
+      - id: T372
+        checks: [C1]
+      - id: T373
+        checks: [C1]
+      - id: T374
+        checks: [C1]
+      - id: T375
+        checks: [C1]
+      - id: T376
+        checks: [C1]
+      - id: T377
+        checks: [C1]
+      - id: T378
+        checks: [C1]
+      - id: T379
+        checks: [C1]
+      - id: T380
+        checks: [C1]
+      - id: T381
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T383
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T385
+        checks: [C1]
+      - id: T386
+        checks: [C1]
+      - id: T387
+        checks: [C1]
+      - id: T388
+        checks: [C1]
+      - id: T389
+        checks: [C1]
+      - id: T390
+        checks: [C1]
+      - id: T391
+        checks: [C1]
+      - id: T392
+        checks: [C1]
+      - id: T393
+        checks: [C1]
+      - id: T394
+        checks: [C1]
+      - id: T395
+        checks: [C1]
+      - id: T396
+        checks: [C1]
+      - id: T397
+        checks: [C1]
+      - id: T398
+        checks: [C1]
+      - id: T399
+        checks: [C1]
+      - id: T400
+        checks: [C1]
+      - id: T401
+        checks: [C1]
+      - id: T402
+        checks: [C1]
+      - id: T403
+        checks: [C1]
+      - id: T404
+        checks: [C1]
+      - id: T405
+        checks: [C1]
+      - id: T406
+        checks: [C1]
+      - id: T407
+        checks: [C1]
+      - id: T408
+        checks: [C1]
+      - id: T409
+        checks: [C1]
+      - id: T410
+        checks: [C1]
+      - id: T411
+        checks: [C1]
+      - id: T412
+        checks: [C1]
+      - id: T413
+        checks: [C1]
+      - id: T414
+        checks: [C1]
+      - id: T415
+        checks: [C1]
+      - id: T416
+        checks: [C1]
+      - id: T417
+        checks: [C1]
+      - id: T418
+        checks: [C1]
+      - id: T419
+        checks: [C1]
+      - id: T420
+        checks: [C1]
+      - id: T421
+        checks: [C1]
+      - id: T422
+        checks: [C1]
+      - id: T423
+        checks: [C1]
+      - id: T424
+        checks: [C1]
+      - id: T425
+        checks: [C1]
+      - id: T426
+        checks: [C1]
+      - id: T427
+        checks: [C1]
+      - id: T428
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+      - id: T430
+        checks: [C1]
+      - id: T431
+        checks: [C1]
+    unsatisfied: null
+  D1/R3:
+    topics:
+      - path: topics/identity.md#A5
+        satisfies: "Release identity and URL are retargeted to bdombro/toolway."
+    tasks:
+      - id: T201
+        checks: [C1]
+      - id: T202
+        checks: [C1]
+      - id: T203
+        checks: [C1]
+      - id: T337
+        checks: [C1]
+      - id: T338
+        checks: [C1]
+      - id: T411
+        checks: [C1]
+    unsatisfied: null
+  D1/R4:
+    topics:
+      - path: topics/identity.md#A5
+        satisfies: "Old visible and hosted links are retargeted or removed."
+    tasks:
+      - id: T032
+        checks: [C1]
+      - id: T035
+        checks: [C1]
+      - id: T087
+        checks: [C1]
+      - id: T414
+        checks: [C1]
+      - id: T415
+        checks: [C1]
+      - id: T416
+        checks: [C1]
+      - id: T417
+        checks: [C1]
+      - id: T418
+        checks: [C1]
+      - id: T419
+        checks: [C1]
+      - id: T420
+        checks: [C1]
+      - id: T421
+        checks: [C1]
+      - id: T422
+        checks: [C1]
+      - id: T423
+        checks: [C1]
+      - id: T424
+        checks: [C1]
+      - id: T425
+        checks: [C1]
+      - id: T426
+        checks: [C1]
+      - id: T427
+        checks: [C1]
+    unsatisfied: null
+  D1/R5:
+    topics:
+      - path: topics/identity.md#A5
+        satisfies: "Sponsors and funding use bdombro."
+    tasks:
+      - id: T079
+        checks: [C1]
+      - id: T229
+        checks: [C1]
+    unsatisfied: null
+  D1/R6:
+    topics:
+      - path: topics/identity.md#A5
+        satisfies: "Reporting, legal identity, and support use Toolway while MIT terms remain."
+    tasks:
+      - id: T080
+        checks: [C1]
+      - id: T081
+        checks: [C1]
+      - id: T084
+        checks: [C1]
+      - id: T085
+        checks: [C1]
+      - id: T086
+        checks: [C1]
+      - id: T089
+        checks: [C1]
+    unsatisfied: null
+  D1/R7:
+    topics:
+      - path: topics/identity.md#A5
+        satisfies: "Docs, fixtures, and screenshots carry Toolway identity."
+      - path: topics/identity.md#A6
+        satisfies: "Obsolete artifacts are removed after replacement evidence."
+    tasks:
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T035
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T041
+        checks: [C1]
+      - id: T042
+        checks: [C1]
+      - id: T043
+        checks: [C1]
+      - id: T044
+        checks: [C1]
+      - id: T045
+        checks: [C1]
+      - id: T046
+        checks: [C1]
+      - id: T078
+        checks: [C1]
+      - id: T079
+        checks: [C1]
+      - id: T080
+        checks: [C1]
+      - id: T081
+        checks: [C1]
+      - id: T082
+        checks: [C1]
+      - id: T083
+        checks: [C1]
+      - id: T084
+        checks: [C1]
+      - id: T085
+        checks: [C1]
+      - id: T086
+        checks: [C1]
+      - id: T087
+        checks: [C1]
+      - id: T088
+        checks: [C1]
+      - id: T089
+        checks: [C1]
+      - id: T090
+        checks: [C1]
+      - id: T091
+        checks: [C1]
+      - id: T094
+        checks: [C1]
+      - id: T097
+        checks: [C1]
+      - id: T098
+        checks: [C1]
+      - id: T103
+        checks: [C1]
+      - id: T104
+        checks: [C1]
+      - id: T110
+        checks: [C1]
+      - id: T118
+        checks: [C1]
+      - id: T121
+        checks: [C1]
+      - id: T124
+        checks: [C1]
+      - id: T126
+        checks: [C1]
+      - id: T127
+        checks: [C1]
+      - id: T131
+        checks: [C1]
+      - id: T134
+        checks: [C1]
+      - id: T140
+        checks: [C1]
+      - id: T145
+        checks: [C1]
+      - id: T150
+        checks: [C1]
+      - id: T154
+        checks: [C1]
+      - id: T155
+        checks: [C1]
+      - id: T166
+        checks: [C1]
+      - id: T170
+        checks: [C1]
+      - id: T171
+        checks: [C1]
+      - id: T177
+        checks: [C1]
+      - id: T178
+        checks: [C1]
+      - id: T179
+        checks: [C1]
+      - id: T180
+        checks: [C1]
+      - id: T183
+        checks: [C1]
+      - id: T184
+        checks: [C1]
+      - id: T185
+        checks: [C1]
+      - id: T192
+        checks: [C1]
+      - id: T197
+        checks: [C1]
+      - id: T201
+        checks: [C1]
+      - id: T204
+        checks: [C1]
+      - id: T209
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T211
+        checks: [C1]
+      - id: T212
+        checks: [C1]
+      - id: T213
+        checks: [C1]
+      - id: T215
+        checks: [C1]
+      - id: T242
+        checks: [C1]
+      - id: T243
+        checks: [C1]
+      - id: T244
+        checks: [C1]
+      - id: T245
+        checks: [C1]
+      - id: T246
+        checks: [C1]
+      - id: T247
+        checks: [C1]
+      - id: T248
+        checks: [C1]
+      - id: T252
+        checks: [C1]
+      - id: T253
+        checks: [C1]
+      - id: T254
+        checks: [C1]
+      - id: T255
+        checks: [C1]
+      - id: T256
+        checks: [C1]
+      - id: T257
+        checks: [C1]
+      - id: T258
+        checks: [C1]
+      - id: T259
+        checks: [C1]
+      - id: T260
+        checks: [C1]
+      - id: T412
+        checks: [C1]
+      - id: T414
+        checks: [C1]
+      - id: T415
+        checks: [C1]
+      - id: T416
+        checks: [C1]
+      - id: T417
+        checks: [C1]
+      - id: T418
+        checks: [C1]
+      - id: T419
+        checks: [C1]
+      - id: T420
+        checks: [C1]
+      - id: T421
+        checks: [C1]
+      - id: T422
+        checks: [C1]
+      - id: T423
+        checks: [C1]
+      - id: T424
+        checks: [C1]
+      - id: T425
+        checks: [C1]
+      - id: T426
+        checks: [C1]
+      - id: T427
+        checks: [C1]
+    unsatisfied: null
+  D1/R8:
+    topics:
+      - path: topics/oauth.md#A1
+        satisfies: "OAuth uses direct providers with no broker, relay, or CIMD."
+    tasks:
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T017
+        checks: [C1]
+      - id: T018
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T032
+        checks: [C1]
+      - id: T033
+        checks: [C1]
+    unsatisfied: null
+  D1/R9:
+    topics:
+      - path: topics/oauth.md#A2
+        satisfies: "callbackPath replaces claudeCompat through one shared contract."
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T019
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T025
+        checks: [C1]
+      - id: T026
+        checks: [C1]
+    unsatisfied: null
+  D1/R10:
+    topics:
+      - path: topics/oauth.md#A1
+        satisfies: "Catalog and custom providers use direct OAuth."
+    tasks:
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T017
+        checks: [C1]
+      - id: T018
+        checks: [C1]
+    unsatisfied: null
+  D1/R11:
+    topics:
+      - path: topics/oauth.md#A4
+        satisfies: "OAuth runs on the one normal server origin."
+    tasks:
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+    unsatisfied: null
+  D1/R12:
+    topics:
+      - path: topics/oauth.md#A4
+        satisfies: "Default, /callback, /v1/mcp, and unrelated routes retain their precedence."
+    tasks:
+      - id: T010
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null
+  D1/R13:
+    topics:
+      - path: topics/oauth.md#A2
+        satisfies: "Shared validation rejects unsafe or colliding paths."
+      - path: topics/oauth.md#A4
+        satisfies: "F1 route order handles exact custom paths safely."
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T010
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T019
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+      - id: T077
+        checks: [C1]
+    unsatisfied: null
+  D1/R14:
+    topics:
+      - path: topics/oauth.md#A3
+        satisfies: "Opaque attempts own exact redirect and verifier state."
+    tasks:
+      - id: T008
+        checks: [C1]
+      - id: T009
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null
+  D1/R15:
+    topics:
+      - path: topics/oauth.md#A5
+        satisfies: "Migration deletes obsolete OAuth state and marks direct sign-in required."
+    tasks:
+      - id: T006
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+    unsatisfied: null
+  D1/R16:
+    topics:
+      - path: topics/oauth.md#A5
+        satisfies: "Local, provider, state, and exchange failures stay distinct."
+    tasks:
+      - id: T008
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null
+  D1/R17:
+    topics:
+      - path: topics/identity.md#A4
+        satisfies: "Inter and Simple Icons are explicitly self-hosted."
+    tasks:
+      - id: T027
+        checks: [C1]
+      - id: T028
+        checks: [C1]
+      - id: T029
+        checks: [C1]
+      - id: T047
+        checks: [C1]
+      - id: T048
+        checks: [C1]
+      - id: T049
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+      - id: T059
+        checks: [C1]
+      - id: T060
+        checks: [C1]
+      - id: T061
+        checks: [C1]
+      - id: T062
+        checks: [C1]
+      - id: T063
+        checks: [C1]
+      - id: T064
+        checks: [C1]
+      - id: T065
+        checks: [C1]
+      - id: T066
+        checks: [C1]
+      - id: T067
+        checks: [C1]
+      - id: T068
+        checks: [C1]
+      - id: T069
+        checks: [C1]
+      - id: T070
+        checks: [C1]
+      - id: T071
+        checks: [C1]
+      - id: T072
+        checks: [C1]
+      - id: T073
+        checks: [C1]
+      - id: T074
+        checks: [C1]
+      - id: T075
+        checks: [C1]
+    unsatisfied: null
+  D1/R18:
+    topics:
+      - path: topics/identity.md#A6
+        satisfies: "The completed audit has a deletion task after verification."
+    tasks:
+      - id: T034
+        checks: [C1]
+    unsatisfied: null
+  D1/R19:
+    topics:
+      - path: topics/oauth.md#A2
+        satisfies: "Shared code owns validation and formatting for API and preview."
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T019
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T025
+        checks: [C1]
+      - id: T077
+        checks: [C1]
+      - id: T432
+        checks: [C1]
+    unsatisfied: null
+  D1/R20:
+    topics:
+      - path: topics/oauth.md#A2
+        satisfies: "Callback Path is part of the own-client field group and preview."
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T025
+        checks: [C1]
+      - id: T026
+        checks: [C1]
+      - id: T077
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A1:
+    tasks:
+      - id: T001
+        checks: [C1]
+      - id: T002
+        checks: [C1]
+      - id: T003
+        checks: [C1]
+      - id: T004
+        checks: [C1]
+      - id: T005
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T041
+        checks: [C1]
+      - id: T042
+        checks: [C1]
+      - id: T043
+        checks: [C1]
+      - id: T044
+        checks: [C1]
+      - id: T045
+        checks: [C1]
+      - id: T046
+        checks: [C1]
+      - id: T078
+        checks: [C1]
+      - id: T079
+        checks: [C1]
+      - id: T080
+        checks: [C1]
+      - id: T081
+        checks: [C1]
+      - id: T082
+        checks: [C1]
+      - id: T083
+        checks: [C1]
+      - id: T084
+        checks: [C1]
+      - id: T085
+        checks: [C1]
+      - id: T086
+        checks: [C1]
+      - id: T087
+        checks: [C1]
+      - id: T088
+        checks: [C1]
+      - id: T089
+        checks: [C1]
+      - id: T090
+        checks: [C1]
+      - id: T091
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T094
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T097
+        checks: [C1]
+      - id: T098
+        checks: [C1]
+      - id: T099
+        checks: [C1]
+      - id: T100
+        checks: [C1]
+      - id: T101
+        checks: [C1]
+      - id: T102
+        checks: [C1]
+      - id: T103
+        checks: [C1]
+      - id: T104
+        checks: [C1]
+      - id: T105
+        checks: [C1]
+      - id: T106
+        checks: [C1]
+      - id: T107
+        checks: [C1]
+      - id: T108
+        checks: [C1]
+      - id: T109
+        checks: [C1]
+      - id: T110
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T112
+        checks: [C1]
+      - id: T113
+        checks: [C1]
+      - id: T114
+        checks: [C1]
+      - id: T115
+        checks: [C1]
+      - id: T116
+        checks: [C1]
+      - id: T117
+        checks: [C1]
+      - id: T118
+        checks: [C1]
+      - id: T119
+        checks: [C1]
+      - id: T120
+        checks: [C1]
+      - id: T121
+        checks: [C1]
+      - id: T122
+        checks: [C1]
+      - id: T123
+        checks: [C1]
+      - id: T124
+        checks: [C1]
+      - id: T125
+        checks: [C1]
+      - id: T126
+        checks: [C1]
+      - id: T127
+        checks: [C1]
+      - id: T128
+        checks: [C1]
+      - id: T129
+        checks: [C1]
+      - id: T130
+        checks: [C1]
+      - id: T131
+        checks: [C1]
+      - id: T132
+        checks: [C1]
+      - id: T133
+        checks: [C1]
+      - id: T134
+        checks: [C1]
+      - id: T135
+        checks: [C1]
+      - id: T136
+        checks: [C1]
+      - id: T137
+        checks: [C1]
+      - id: T138
+        checks: [C1]
+      - id: T139
+        checks: [C1]
+      - id: T140
+        checks: [C1]
+      - id: T141
+        checks: [C1]
+      - id: T142
+        checks: [C1]
+      - id: T143
+        checks: [C1]
+      - id: T144
+        checks: [C1]
+      - id: T145
+        checks: [C1]
+      - id: T146
+        checks: [C1]
+      - id: T147
+        checks: [C1]
+      - id: T148
+        checks: [C1]
+      - id: T149
+        checks: [C1]
+      - id: T150
+        checks: [C1]
+      - id: T151
+        checks: [C1]
+      - id: T152
+        checks: [C1]
+      - id: T153
+        checks: [C1]
+      - id: T154
+        checks: [C1]
+      - id: T155
+        checks: [C1]
+      - id: T156
+        checks: [C1]
+      - id: T157
+        checks: [C1]
+      - id: T158
+        checks: [C1]
+      - id: T159
+        checks: [C1]
+      - id: T160
+        checks: [C1]
+      - id: T161
+        checks: [C1]
+      - id: T162
+        checks: [C1]
+      - id: T163
+        checks: [C1]
+      - id: T164
+        checks: [C1]
+      - id: T165
+        checks: [C1]
+      - id: T166
+        checks: [C1]
+      - id: T167
+        checks: [C1]
+      - id: T168
+        checks: [C1]
+      - id: T169
+        checks: [C1]
+      - id: T170
+        checks: [C1]
+      - id: T171
+        checks: [C1]
+      - id: T172
+        checks: [C1]
+      - id: T173
+        checks: [C1]
+      - id: T174
+        checks: [C1]
+      - id: T175
+        checks: [C1]
+      - id: T176
+        checks: [C1]
+      - id: T177
+        checks: [C1]
+      - id: T178
+        checks: [C1]
+      - id: T179
+        checks: [C1]
+      - id: T180
+        checks: [C1]
+      - id: T181
+        checks: [C1]
+      - id: T182
+        checks: [C1]
+      - id: T183
+        checks: [C1]
+      - id: T184
+        checks: [C1]
+      - id: T185
+        checks: [C1]
+      - id: T186
+        checks: [C1]
+      - id: T187
+        checks: [C1]
+      - id: T188
+        checks: [C1]
+      - id: T189
+        checks: [C1]
+      - id: T190
+        checks: [C1]
+      - id: T191
+        checks: [C1]
+      - id: T192
+        checks: [C1]
+      - id: T193
+        checks: [C1]
+      - id: T194
+        checks: [C1]
+      - id: T195
+        checks: [C1]
+      - id: T196
+        checks: [C1]
+      - id: T197
+        checks: [C1]
+      - id: T198
+        checks: [C1]
+      - id: T199
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T201
+        checks: [C1]
+      - id: T202
+        checks: [C1]
+      - id: T203
+        checks: [C1]
+      - id: T204
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T206
+        checks: [C1]
+      - id: T207
+        checks: [C1]
+      - id: T208
+        checks: [C1]
+      - id: T209
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T211
+        checks: [C1]
+      - id: T212
+        checks: [C1]
+      - id: T213
+        checks: [C1]
+      - id: T214
+        checks: [C1]
+      - id: T215
+        checks: [C1]
+      - id: T216
+        checks: [C1]
+      - id: T217
+        checks: [C1]
+      - id: T218
+        checks: [C1]
+      - id: T219
+        checks: [C1]
+      - id: T220
+        checks: [C1]
+      - id: T221
+        checks: [C1]
+      - id: T222
+        checks: [C1]
+      - id: T223
+        checks: [C1]
+      - id: T224
+        checks: [C1]
+      - id: T225
+        checks: [C1]
+      - id: T226
+        checks: [C1]
+      - id: T227
+        checks: [C1]
+      - id: T228
+        checks: [C1]
+      - id: T229
+        checks: [C1]
+      - id: T230
+        checks: [C1]
+      - id: T231
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T233
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T235
+        checks: [C1]
+      - id: T236
+        checks: [C1]
+      - id: T237
+        checks: [C1]
+      - id: T238
+        checks: [C1]
+      - id: T239
+        checks: [C1]
+      - id: T240
+        checks: [C1]
+      - id: T241
+        checks: [C1]
+      - id: T242
+        checks: [C1]
+      - id: T243
+        checks: [C1]
+      - id: T244
+        checks: [C1]
+      - id: T245
+        checks: [C1]
+      - id: T246
+        checks: [C1]
+      - id: T247
+        checks: [C1]
+      - id: T248
+        checks: [C1]
+      - id: T249
+        checks: [C1]
+      - id: T250
+        checks: [C1]
+      - id: T251
+        checks: [C1]
+      - id: T252
+        checks: [C1]
+      - id: T253
+        checks: [C1]
+      - id: T254
+        checks: [C1]
+      - id: T255
+        checks: [C1]
+      - id: T256
+        checks: [C1]
+      - id: T257
+        checks: [C1]
+      - id: T258
+        checks: [C1]
+      - id: T259
+        checks: [C1]
+      - id: T260
+        checks: [C1]
+      - id: T261
+        checks: [C1]
+      - id: T262
+        checks: [C1]
+      - id: T263
+        checks: [C1]
+      - id: T264
+        checks: [C1]
+      - id: T265
+        checks: [C1]
+      - id: T266
+        checks: [C1]
+      - id: T267
+        checks: [C1]
+      - id: T268
+        checks: [C1]
+      - id: T269
+        checks: [C1]
+      - id: T270
+        checks: [C1]
+      - id: T271
+        checks: [C1]
+      - id: T272
+        checks: [C1]
+      - id: T273
+        checks: [C1]
+      - id: T274
+        checks: [C1]
+      - id: T275
+        checks: [C1]
+      - id: T276
+        checks: [C1]
+      - id: T277
+        checks: [C1]
+      - id: T278
+        checks: [C1]
+      - id: T279
+        checks: [C1]
+      - id: T280
+        checks: [C1]
+      - id: T281
+        checks: [C1]
+      - id: T282
+        checks: [C1]
+      - id: T283
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T286
+        checks: [C1]
+      - id: T287
+        checks: [C1]
+      - id: T288
+        checks: [C1]
+      - id: T289
+        checks: [C1]
+      - id: T290
+        checks: [C1]
+      - id: T291
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T293
+        checks: [C1]
+      - id: T294
+        checks: [C1]
+      - id: T295
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T297
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T299
+        checks: [C1]
+      - id: T300
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T303
+        checks: [C1]
+      - id: T304
+        checks: [C1]
+      - id: T305
+        checks: [C1]
+      - id: T306
+        checks: [C1]
+      - id: T307
+        checks: [C1]
+      - id: T308
+        checks: [C1]
+      - id: T309
+        checks: [C1]
+      - id: T310
+        checks: [C1]
+      - id: T311
+        checks: [C1]
+      - id: T312
+        checks: [C1]
+      - id: T313
+        checks: [C1]
+      - id: T314
+        checks: [C1]
+      - id: T315
+        checks: [C1]
+      - id: T316
+        checks: [C1]
+      - id: T317
+        checks: [C1]
+      - id: T318
+        checks: [C1]
+      - id: T319
+        checks: [C1]
+      - id: T320
+        checks: [C1]
+      - id: T321
+        checks: [C1]
+      - id: T322
+        checks: [C1]
+      - id: T323
+        checks: [C1]
+      - id: T324
+        checks: [C1]
+      - id: T325
+        checks: [C1]
+      - id: T326
+        checks: [C1]
+      - id: T327
+        checks: [C1]
+      - id: T328
+        checks: [C1]
+      - id: T329
+        checks: [C1]
+      - id: T330
+        checks: [C1]
+      - id: T331
+        checks: [C1]
+      - id: T332
+        checks: [C1]
+      - id: T333
+        checks: [C1]
+      - id: T334
+        checks: [C1]
+      - id: T335
+        checks: [C1]
+      - id: T336
+        checks: [C1]
+      - id: T337
+        checks: [C1]
+      - id: T338
+        checks: [C1]
+      - id: T339
+        checks: [C1]
+      - id: T340
+        checks: [C1]
+      - id: T341
+        checks: [C1]
+      - id: T342
+        checks: [C1]
+      - id: T343
+        checks: [C1]
+      - id: T344
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T346
+        checks: [C1]
+      - id: T347
+        checks: [C1]
+      - id: T348
+        checks: [C1]
+      - id: T349
+        checks: [C1]
+      - id: T350
+        checks: [C1]
+      - id: T351
+        checks: [C1]
+      - id: T352
+        checks: [C1]
+      - id: T353
+        checks: [C1]
+      - id: T354
+        checks: [C1]
+      - id: T355
+        checks: [C1]
+      - id: T356
+        checks: [C1]
+      - id: T357
+        checks: [C1]
+      - id: T358
+        checks: [C1]
+      - id: T359
+        checks: [C1]
+      - id: T360
+        checks: [C1]
+      - id: T361
+        checks: [C1]
+      - id: T362
+        checks: [C1]
+      - id: T363
+        checks: [C1]
+      - id: T364
+        checks: [C1]
+      - id: T365
+        checks: [C1]
+      - id: T366
+        checks: [C1]
+      - id: T367
+        checks: [C1]
+      - id: T368
+        checks: [C1]
+      - id: T369
+        checks: [C1]
+      - id: T370
+        checks: [C1]
+      - id: T371
+        checks: [C1]
+      - id: T372
+        checks: [C1]
+      - id: T373
+        checks: [C1]
+      - id: T374
+        checks: [C1]
+      - id: T375
+        checks: [C1]
+      - id: T376
+        checks: [C1]
+      - id: T377
+        checks: [C1]
+      - id: T378
+        checks: [C1]
+      - id: T379
+        checks: [C1]
+      - id: T380
+        checks: [C1]
+      - id: T381
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T383
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T385
+        checks: [C1]
+      - id: T386
+        checks: [C1]
+      - id: T387
+        checks: [C1]
+      - id: T388
+        checks: [C1]
+      - id: T389
+        checks: [C1]
+      - id: T390
+        checks: [C1]
+      - id: T391
+        checks: [C1]
+      - id: T392
+        checks: [C1]
+      - id: T393
+        checks: [C1]
+      - id: T394
+        checks: [C1]
+      - id: T395
+        checks: [C1]
+      - id: T396
+        checks: [C1]
+      - id: T397
+        checks: [C1]
+      - id: T398
+        checks: [C1]
+      - id: T399
+        checks: [C1]
+      - id: T400
+        checks: [C1]
+      - id: T401
+        checks: [C1]
+      - id: T402
+        checks: [C1]
+      - id: T403
+        checks: [C1]
+      - id: T404
+        checks: [C1]
+      - id: T405
+        checks: [C1]
+      - id: T406
+        checks: [C1]
+      - id: T407
+        checks: [C1]
+      - id: T408
+        checks: [C1]
+      - id: T409
+        checks: [C1]
+      - id: T410
+        checks: [C1]
+      - id: T411
+        checks: [C1]
+      - id: T412
+        checks: [C1]
+      - id: T413
+        checks: [C1]
+      - id: T414
+        checks: [C1]
+      - id: T415
+        checks: [C1]
+      - id: T416
+        checks: [C1]
+      - id: T417
+        checks: [C1]
+      - id: T418
+        checks: [C1]
+      - id: T419
+        checks: [C1]
+      - id: T420
+        checks: [C1]
+      - id: T421
+        checks: [C1]
+      - id: T422
+        checks: [C1]
+      - id: T423
+        checks: [C1]
+      - id: T424
+        checks: [C1]
+      - id: T425
+        checks: [C1]
+      - id: T426
+        checks: [C1]
+      - id: T427
+        checks: [C1]
+      - id: T428
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+      - id: T430
+        checks: [C1]
+      - id: T431
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A2:
+    tasks:
+      - id: T006
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A3:
+    tasks:
+      - id: T001
+        checks: [C1]
+      - id: T002
+        checks: [C1]
+      - id: T003
+        checks: [C1]
+      - id: T004
+        checks: [C1]
+      - id: T005
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T078
+        checks: [C1]
+      - id: T079
+        checks: [C1]
+      - id: T080
+        checks: [C1]
+      - id: T081
+        checks: [C1]
+      - id: T082
+        checks: [C1]
+      - id: T083
+        checks: [C1]
+      - id: T084
+        checks: [C1]
+      - id: T085
+        checks: [C1]
+      - id: T086
+        checks: [C1]
+      - id: T087
+        checks: [C1]
+      - id: T088
+        checks: [C1]
+      - id: T089
+        checks: [C1]
+      - id: T090
+        checks: [C1]
+      - id: T091
+        checks: [C1]
+      - id: T092
+        checks: [C1]
+      - id: T093
+        checks: [C1]
+      - id: T094
+        checks: [C1]
+      - id: T095
+        checks: [C1]
+      - id: T096
+        checks: [C1]
+      - id: T097
+        checks: [C1]
+      - id: T098
+        checks: [C1]
+      - id: T099
+        checks: [C1]
+      - id: T100
+        checks: [C1]
+      - id: T101
+        checks: [C1]
+      - id: T102
+        checks: [C1]
+      - id: T103
+        checks: [C1]
+      - id: T104
+        checks: [C1]
+      - id: T105
+        checks: [C1]
+      - id: T106
+        checks: [C1]
+      - id: T107
+        checks: [C1]
+      - id: T108
+        checks: [C1]
+      - id: T109
+        checks: [C1]
+      - id: T110
+        checks: [C1]
+      - id: T111
+        checks: [C1]
+      - id: T112
+        checks: [C1]
+      - id: T113
+        checks: [C1]
+      - id: T114
+        checks: [C1]
+      - id: T115
+        checks: [C1]
+      - id: T116
+        checks: [C1]
+      - id: T117
+        checks: [C1]
+      - id: T118
+        checks: [C1]
+      - id: T119
+        checks: [C1]
+      - id: T120
+        checks: [C1]
+      - id: T121
+        checks: [C1]
+      - id: T122
+        checks: [C1]
+      - id: T123
+        checks: [C1]
+      - id: T124
+        checks: [C1]
+      - id: T125
+        checks: [C1]
+      - id: T126
+        checks: [C1]
+      - id: T127
+        checks: [C1]
+      - id: T128
+        checks: [C1]
+      - id: T129
+        checks: [C1]
+      - id: T130
+        checks: [C1]
+      - id: T131
+        checks: [C1]
+      - id: T132
+        checks: [C1]
+      - id: T133
+        checks: [C1]
+      - id: T134
+        checks: [C1]
+      - id: T135
+        checks: [C1]
+      - id: T136
+        checks: [C1]
+      - id: T137
+        checks: [C1]
+      - id: T138
+        checks: [C1]
+      - id: T139
+        checks: [C1]
+      - id: T140
+        checks: [C1]
+      - id: T141
+        checks: [C1]
+      - id: T142
+        checks: [C1]
+      - id: T143
+        checks: [C1]
+      - id: T144
+        checks: [C1]
+      - id: T145
+        checks: [C1]
+      - id: T146
+        checks: [C1]
+      - id: T147
+        checks: [C1]
+      - id: T148
+        checks: [C1]
+      - id: T149
+        checks: [C1]
+      - id: T150
+        checks: [C1]
+      - id: T151
+        checks: [C1]
+      - id: T152
+        checks: [C1]
+      - id: T153
+        checks: [C1]
+      - id: T154
+        checks: [C1]
+      - id: T155
+        checks: [C1]
+      - id: T156
+        checks: [C1]
+      - id: T157
+        checks: [C1]
+      - id: T158
+        checks: [C1]
+      - id: T159
+        checks: [C1]
+      - id: T160
+        checks: [C1]
+      - id: T161
+        checks: [C1]
+      - id: T162
+        checks: [C1]
+      - id: T163
+        checks: [C1]
+      - id: T164
+        checks: [C1]
+      - id: T165
+        checks: [C1]
+      - id: T166
+        checks: [C1]
+      - id: T167
+        checks: [C1]
+      - id: T168
+        checks: [C1]
+      - id: T169
+        checks: [C1]
+      - id: T170
+        checks: [C1]
+      - id: T171
+        checks: [C1]
+      - id: T172
+        checks: [C1]
+      - id: T173
+        checks: [C1]
+      - id: T174
+        checks: [C1]
+      - id: T175
+        checks: [C1]
+      - id: T176
+        checks: [C1]
+      - id: T177
+        checks: [C1]
+      - id: T178
+        checks: [C1]
+      - id: T179
+        checks: [C1]
+      - id: T180
+        checks: [C1]
+      - id: T181
+        checks: [C1]
+      - id: T182
+        checks: [C1]
+      - id: T183
+        checks: [C1]
+      - id: T184
+        checks: [C1]
+      - id: T185
+        checks: [C1]
+      - id: T186
+        checks: [C1]
+      - id: T187
+        checks: [C1]
+      - id: T188
+        checks: [C1]
+      - id: T189
+        checks: [C1]
+      - id: T190
+        checks: [C1]
+      - id: T191
+        checks: [C1]
+      - id: T192
+        checks: [C1]
+      - id: T193
+        checks: [C1]
+      - id: T194
+        checks: [C1]
+      - id: T195
+        checks: [C1]
+      - id: T196
+        checks: [C1]
+      - id: T197
+        checks: [C1]
+      - id: T198
+        checks: [C1]
+      - id: T199
+        checks: [C1]
+      - id: T200
+        checks: [C1]
+      - id: T201
+        checks: [C1]
+      - id: T202
+        checks: [C1]
+      - id: T203
+        checks: [C1]
+      - id: T204
+        checks: [C1]
+      - id: T205
+        checks: [C1]
+      - id: T206
+        checks: [C1]
+      - id: T207
+        checks: [C1]
+      - id: T208
+        checks: [C1]
+      - id: T209
+        checks: [C1]
+      - id: T210
+        checks: [C1]
+      - id: T211
+        checks: [C1]
+      - id: T212
+        checks: [C1]
+      - id: T213
+        checks: [C1]
+      - id: T214
+        checks: [C1]
+      - id: T215
+        checks: [C1]
+      - id: T216
+        checks: [C1]
+      - id: T217
+        checks: [C1]
+      - id: T218
+        checks: [C1]
+      - id: T219
+        checks: [C1]
+      - id: T220
+        checks: [C1]
+      - id: T221
+        checks: [C1]
+      - id: T222
+        checks: [C1]
+      - id: T223
+        checks: [C1]
+      - id: T224
+        checks: [C1]
+      - id: T225
+        checks: [C1]
+      - id: T226
+        checks: [C1]
+      - id: T227
+        checks: [C1]
+      - id: T228
+        checks: [C1]
+      - id: T229
+        checks: [C1]
+      - id: T230
+        checks: [C1]
+      - id: T231
+        checks: [C1]
+      - id: T232
+        checks: [C1]
+      - id: T233
+        checks: [C1]
+      - id: T234
+        checks: [C1]
+      - id: T235
+        checks: [C1]
+      - id: T236
+        checks: [C1]
+      - id: T237
+        checks: [C1]
+      - id: T238
+        checks: [C1]
+      - id: T239
+        checks: [C1]
+      - id: T240
+        checks: [C1]
+      - id: T241
+        checks: [C1]
+      - id: T242
+        checks: [C1]
+      - id: T243
+        checks: [C1]
+      - id: T244
+        checks: [C1]
+      - id: T245
+        checks: [C1]
+      - id: T246
+        checks: [C1]
+      - id: T247
+        checks: [C1]
+      - id: T248
+        checks: [C1]
+      - id: T249
+        checks: [C1]
+      - id: T250
+        checks: [C1]
+      - id: T251
+        checks: [C1]
+      - id: T252
+        checks: [C1]
+      - id: T253
+        checks: [C1]
+      - id: T254
+        checks: [C1]
+      - id: T255
+        checks: [C1]
+      - id: T256
+        checks: [C1]
+      - id: T257
+        checks: [C1]
+      - id: T258
+        checks: [C1]
+      - id: T259
+        checks: [C1]
+      - id: T260
+        checks: [C1]
+      - id: T261
+        checks: [C1]
+      - id: T262
+        checks: [C1]
+      - id: T263
+        checks: [C1]
+      - id: T264
+        checks: [C1]
+      - id: T265
+        checks: [C1]
+      - id: T266
+        checks: [C1]
+      - id: T267
+        checks: [C1]
+      - id: T268
+        checks: [C1]
+      - id: T269
+        checks: [C1]
+      - id: T270
+        checks: [C1]
+      - id: T271
+        checks: [C1]
+      - id: T272
+        checks: [C1]
+      - id: T273
+        checks: [C1]
+      - id: T274
+        checks: [C1]
+      - id: T275
+        checks: [C1]
+      - id: T276
+        checks: [C1]
+      - id: T277
+        checks: [C1]
+      - id: T278
+        checks: [C1]
+      - id: T279
+        checks: [C1]
+      - id: T280
+        checks: [C1]
+      - id: T281
+        checks: [C1]
+      - id: T282
+        checks: [C1]
+      - id: T283
+        checks: [C1]
+      - id: T284
+        checks: [C1]
+      - id: T285
+        checks: [C1]
+      - id: T286
+        checks: [C1]
+      - id: T287
+        checks: [C1]
+      - id: T288
+        checks: [C1]
+      - id: T289
+        checks: [C1]
+      - id: T290
+        checks: [C1]
+      - id: T291
+        checks: [C1]
+      - id: T292
+        checks: [C1]
+      - id: T293
+        checks: [C1]
+      - id: T294
+        checks: [C1]
+      - id: T295
+        checks: [C1]
+      - id: T296
+        checks: [C1]
+      - id: T297
+        checks: [C1]
+      - id: T298
+        checks: [C1]
+      - id: T299
+        checks: [C1]
+      - id: T300
+        checks: [C1]
+      - id: T301
+        checks: [C1]
+      - id: T302
+        checks: [C1]
+      - id: T303
+        checks: [C1]
+      - id: T304
+        checks: [C1]
+      - id: T305
+        checks: [C1]
+      - id: T306
+        checks: [C1]
+      - id: T307
+        checks: [C1]
+      - id: T308
+        checks: [C1]
+      - id: T309
+        checks: [C1]
+      - id: T310
+        checks: [C1]
+      - id: T311
+        checks: [C1]
+      - id: T312
+        checks: [C1]
+      - id: T313
+        checks: [C1]
+      - id: T314
+        checks: [C1]
+      - id: T315
+        checks: [C1]
+      - id: T316
+        checks: [C1]
+      - id: T317
+        checks: [C1]
+      - id: T318
+        checks: [C1]
+      - id: T319
+        checks: [C1]
+      - id: T320
+        checks: [C1]
+      - id: T321
+        checks: [C1]
+      - id: T322
+        checks: [C1]
+      - id: T323
+        checks: [C1]
+      - id: T324
+        checks: [C1]
+      - id: T325
+        checks: [C1]
+      - id: T326
+        checks: [C1]
+      - id: T327
+        checks: [C1]
+      - id: T328
+        checks: [C1]
+      - id: T329
+        checks: [C1]
+      - id: T330
+        checks: [C1]
+      - id: T331
+        checks: [C1]
+      - id: T332
+        checks: [C1]
+      - id: T333
+        checks: [C1]
+      - id: T334
+        checks: [C1]
+      - id: T335
+        checks: [C1]
+      - id: T336
+        checks: [C1]
+      - id: T337
+        checks: [C1]
+      - id: T338
+        checks: [C1]
+      - id: T339
+        checks: [C1]
+      - id: T340
+        checks: [C1]
+      - id: T341
+        checks: [C1]
+      - id: T342
+        checks: [C1]
+      - id: T343
+        checks: [C1]
+      - id: T344
+        checks: [C1]
+      - id: T345
+        checks: [C1]
+      - id: T346
+        checks: [C1]
+      - id: T347
+        checks: [C1]
+      - id: T348
+        checks: [C1]
+      - id: T349
+        checks: [C1]
+      - id: T350
+        checks: [C1]
+      - id: T351
+        checks: [C1]
+      - id: T352
+        checks: [C1]
+      - id: T353
+        checks: [C1]
+      - id: T354
+        checks: [C1]
+      - id: T355
+        checks: [C1]
+      - id: T356
+        checks: [C1]
+      - id: T357
+        checks: [C1]
+      - id: T358
+        checks: [C1]
+      - id: T359
+        checks: [C1]
+      - id: T360
+        checks: [C1]
+      - id: T361
+        checks: [C1]
+      - id: T362
+        checks: [C1]
+      - id: T363
+        checks: [C1]
+      - id: T364
+        checks: [C1]
+      - id: T365
+        checks: [C1]
+      - id: T366
+        checks: [C1]
+      - id: T367
+        checks: [C1]
+      - id: T368
+        checks: [C1]
+      - id: T369
+        checks: [C1]
+      - id: T370
+        checks: [C1]
+      - id: T371
+        checks: [C1]
+      - id: T372
+        checks: [C1]
+      - id: T373
+        checks: [C1]
+      - id: T374
+        checks: [C1]
+      - id: T375
+        checks: [C1]
+      - id: T376
+        checks: [C1]
+      - id: T377
+        checks: [C1]
+      - id: T378
+        checks: [C1]
+      - id: T379
+        checks: [C1]
+      - id: T380
+        checks: [C1]
+      - id: T381
+        checks: [C1]
+      - id: T382
+        checks: [C1]
+      - id: T383
+        checks: [C1]
+      - id: T384
+        checks: [C1]
+      - id: T385
+        checks: [C1]
+      - id: T386
+        checks: [C1]
+      - id: T387
+        checks: [C1]
+      - id: T388
+        checks: [C1]
+      - id: T389
+        checks: [C1]
+      - id: T390
+        checks: [C1]
+      - id: T391
+        checks: [C1]
+      - id: T392
+        checks: [C1]
+      - id: T393
+        checks: [C1]
+      - id: T394
+        checks: [C1]
+      - id: T395
+        checks: [C1]
+      - id: T396
+        checks: [C1]
+      - id: T397
+        checks: [C1]
+      - id: T398
+        checks: [C1]
+      - id: T399
+        checks: [C1]
+      - id: T400
+        checks: [C1]
+      - id: T401
+        checks: [C1]
+      - id: T402
+        checks: [C1]
+      - id: T403
+        checks: [C1]
+      - id: T404
+        checks: [C1]
+      - id: T405
+        checks: [C1]
+      - id: T406
+        checks: [C1]
+      - id: T407
+        checks: [C1]
+      - id: T408
+        checks: [C1]
+      - id: T409
+        checks: [C1]
+      - id: T410
+        checks: [C1]
+      - id: T411
+        checks: [C1]
+      - id: T412
+        checks: [C1]
+      - id: T413
+        checks: [C1]
+      - id: T414
+        checks: [C1]
+      - id: T415
+        checks: [C1]
+      - id: T416
+        checks: [C1]
+      - id: T417
+        checks: [C1]
+      - id: T418
+        checks: [C1]
+      - id: T419
+        checks: [C1]
+      - id: T420
+        checks: [C1]
+      - id: T421
+        checks: [C1]
+      - id: T422
+        checks: [C1]
+      - id: T423
+        checks: [C1]
+      - id: T424
+        checks: [C1]
+      - id: T425
+        checks: [C1]
+      - id: T426
+        checks: [C1]
+      - id: T427
+        checks: [C1]
+      - id: T428
+        checks: [C1]
+      - id: T429
+        checks: [C1]
+      - id: T430
+        checks: [C1]
+      - id: T431
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A4:
+    tasks:
+      - id: T027
+        checks: [C1]
+      - id: T028
+        checks: [C1]
+      - id: T029
+        checks: [C1]
+      - id: T047
+        checks: [C1]
+      - id: T048
+        checks: [C1]
+      - id: T049
+        checks: [C1]
+      - id: T050
+        checks: [C1]
+      - id: T051
+        checks: [C1]
+      - id: T052
+        checks: [C1]
+      - id: T053
+        checks: [C1]
+      - id: T054
+        checks: [C1]
+      - id: T055
+        checks: [C1]
+      - id: T056
+        checks: [C1]
+      - id: T057
+        checks: [C1]
+      - id: T058
+        checks: [C1]
+      - id: T059
+        checks: [C1]
+      - id: T060
+        checks: [C1]
+      - id: T061
+        checks: [C1]
+      - id: T062
+        checks: [C1]
+      - id: T063
+        checks: [C1]
+      - id: T064
+        checks: [C1]
+      - id: T065
+        checks: [C1]
+      - id: T066
+        checks: [C1]
+      - id: T067
+        checks: [C1]
+      - id: T068
+        checks: [C1]
+      - id: T069
+        checks: [C1]
+      - id: T070
+        checks: [C1]
+      - id: T071
+        checks: [C1]
+      - id: T072
+        checks: [C1]
+      - id: T073
+        checks: [C1]
+      - id: T074
+        checks: [C1]
+      - id: T075
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A5:
+    tasks:
+      - id: T017
+        checks: [C1]
+      - id: T035
+        checks: [C1]
+      - id: T036
+        checks: [C1]
+      - id: T037
+        checks: [C1]
+      - id: T038
+        checks: [C1]
+      - id: T039
+        checks: [C1]
+      - id: T040
+        checks: [C1]
+      - id: T041
+        checks: [C1]
+      - id: T042
+        checks: [C1]
+      - id: T043
+        checks: [C1]
+      - id: T044
+        checks: [C1]
+      - id: T045
+        checks: [C1]
+      - id: T046
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/identity.md#A6:
+    tasks:
+      - id: T006
+        checks: [C1]
+      - id: T030
+        checks: [C1]
+      - id: T031
+        checks: [C1]
+      - id: T032
+        checks: [C1]
+      - id: T033
+        checks: [C1]
+      - id: T034
+        checks: [C1]
+      - id: T035
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/oauth.md#A1:
+    tasks:
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T017
+        checks: [C1]
+      - id: T018
+        checks: [C1]
+      - id: T032
+        checks: [C1]
+      - id: T033
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/oauth.md#A2:
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T019
+        checks: [C1]
+      - id: T022
+        checks: [C1]
+      - id: T023
+        checks: [C1]
+      - id: T024
+        checks: [C1]
+      - id: T025
+        checks: [C1]
+      - id: T026
+        checks: [C1]
+      - id: T077
+        checks: [C1]
+      - id: T432
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/oauth.md#A3:
+    tasks:
+      - id: T008
+        checks: [C1]
+      - id: T009
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/oauth.md#A4:
+    tasks:
+      - id: T007
+        checks: [C1]
+      - id: T010
+        checks: [C1]
+      - id: T011
+        checks: [C1]
+      - id: T012
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null
+  architecture/topics/oauth.md#A5:
+    tasks:
+      - id: T006
+        checks: [C1]
+      - id: T008
+        checks: [C1]
+      - id: T013
+        checks: [C1]
+      - id: T014
+        checks: [C1]
+      - id: T015
+        checks: [C1]
+      - id: T016
+        checks: [C1]
+      - id: T020
+        checks: [C1]
+      - id: T021
+        checks: [C1]
+      - id: T076
+        checks: [C1]
+    unsatisfied: null

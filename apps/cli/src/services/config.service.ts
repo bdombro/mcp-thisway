@@ -1,12 +1,11 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { attemptSync, fail, ok, type Result } from "@runelay/shared";
+import { attemptSync, fail, ok, type Result } from "@toolway/shared";
 import { z } from "zod";
 import { cliEnv } from "@/config/env";
-import { CONFIG_DIR, CONFIG_FILE } from "@/constants/cli.constants";
+import { CONFIG_FILE, DATA_DIR } from "@/constants/cli.constants";
 import type { Connection, StoredConfig } from "@/types/config.types";
 
 const storedConfigSchema = z.object({
-  url: z.string().min(1),
   apiKey: z.string().min(1),
   organizationName: z.string(),
 });
@@ -14,14 +13,14 @@ const storedConfigSchema = z.object({
 export const readStoredConfig = (): Result<StoredConfig | null> => {
   if (!existsSync(CONFIG_FILE)) return ok(null);
   const raw = attemptSync(() => JSON.parse(readFileSync(CONFIG_FILE, "utf8")) as unknown, "INVALID_INPUT");
-  if (raw.error) return fail("INVALID_INPUT", `Couldn't read ${CONFIG_FILE}. Run runelay login again.`);
+  if (raw.error) return fail("INVALID_INPUT", `Couldn't read ${CONFIG_FILE}. Run toolway login again.`);
   const parsed = storedConfigSchema.safeParse(raw.data);
-  return parsed.success ? ok(parsed.data) : fail("INVALID_INPUT", `${CONFIG_FILE} is incomplete. Run runelay login.`);
+  return parsed.success ? ok(parsed.data) : fail("INVALID_INPUT", `${CONFIG_FILE} is incomplete. Run toolway login.`);
 };
 
 export const saveConfig = (config: StoredConfig): Result<null> =>
   attemptSync(() => {
-    mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
+    mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
     writeFileSync(CONFIG_FILE, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
     chmodSync(CONFIG_FILE, 0o600);
     return null;
@@ -36,8 +35,7 @@ export const clearConfig = (): Result<null> =>
 export const resolveConnection = (): Result<Connection> => {
   const stored = readStoredConfig();
   if (stored.error) return stored;
-  const url = cliEnv.RUNELAY_URL ?? stored.data?.url;
-  const apiKey = cliEnv.RUNELAY_API_KEY ?? stored.data?.apiKey;
-  if (!url || !apiKey) return fail("UNAUTHORIZED", "You're not logged in. Run runelay login first.");
-  return ok({ url, apiKey, fromEnv: Boolean(cliEnv.RUNELAY_URL || cliEnv.RUNELAY_API_KEY) });
+  const apiKey = cliEnv.TOOLWAY_API_KEY ?? stored.data?.apiKey;
+  if (!apiKey) return fail("UNAUTHORIZED", "You're not logged in. Run toolway login first.");
+  return ok({ url: cliEnv.TOOLWAY_URL, apiKey, fromEnv: Boolean(cliEnv.TOOLWAY_API_KEY) });
 };
